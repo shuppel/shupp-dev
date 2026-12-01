@@ -138,8 +138,10 @@ const json = JSON.stringify(atlas).replace(/</g, '\\u003c');
       // Render the page at desktop width, then shrink it into the box.
       const frame = $('term-frame') as HTMLIFrameElement;
       const k = (PREVIEW.w * s) / 1280;
-      // zoom (not transform) so the iframe's layout box shrinks with it.
-      Object.assign(frame.style, { width: '1280px', height: `${(PREVIEW.h * s) / k}px`, zoom: String(k) });
+      // transform, not zoom: Safari applies zoom to the iframe box but not to
+      // the page inside, which then lays out at phone width. The box clips the
+      // unscaled layout size, so no wrapper is needed.
+      Object.assign(frame.style, { width: '1280px', height: `${(PREVIEW.h * s) / k}px`, transform: `scale(${k})` });
     }
     function showPreview(href: string) {
       previewHref = href;
@@ -509,7 +511,7 @@ const json = JSON.stringify(atlas).replace(/</g, '\\u003c');
   .term-preview { position: fixed; z-index: 2; overflow: hidden; clip-path: inset(0 round 2px); contain: strict; border-radius: 2px; pointer-events: none; background: #f1eee6; opacity: 0; transition: opacity 0.25s; }
   .term-preview.ready { opacity: 1; }
   .term-preview[hidden] { display: none; }
-  .term-preview iframe { display: block; border: 0; background: #fff; }
+  .term-preview iframe { display: block; border: 0; background: #fff; transform-origin: 0 0; }
   .term-search { position: fixed; z-index: 3; box-sizing: border-box; margin: 0; padding: 0 8px; border: 1px solid #E9EB9E; border-radius: 2px;
     background: #14080e; color: #E9EB9E; font: 16px 'Hind', system-ui, sans-serif; outline: none; }
   .term-search[hidden] { display: none; }
