@@ -1,0 +1,355 @@
+---
+// Dino Letters: a Dino World keyboard game for children aged three and up.
+//
+// A standalone document (own <html>, no site layout) because the game owns
+// the whole screen and the keyboard. Astro the explorer walks an alphabet
+// trail; at each stop a dinosaur hides behind a bush and its key glows on a
+// big on-screen keyboard that mirrors the real one. Every key press gets a
+// happy response and nothing can be failed. The game lives in
+// src/lib/dino-world/; the sound and sprite briefs are in docs/dino-world/.
+const title = 'Dino Letters: find the dinosaurs, learn the keyboard';
+const description =
+  'A gentle alphabet adventure for children aged three and up. Twenty-six friendly dinosaurs hide along a trail; press the glowing key to find each one and learn where the letters live on the keyboard.';
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta name="theme-color" content="#7cc8f2" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="/atlas/assets/fonts/Hind_600SemiBold.ttf" as="font" type="font/ttf" crossorigin />
+</head>
+<body>
+  <div id="dw" class="dw" data-state="title">
+    <main class="stage" id="stage" aria-label="Dino Letters game">
+      <div class="sky" id="sky"></div>
+      <div class="sun" aria-hidden="true"></div>
+      <div class="layer far" id="far"></div>
+      <div class="layer near" id="near"></div>
+      <div class="world" id="world"></div>
+      <div class="fx" id="fx" aria-hidden="true"></div>
+
+      <div class="hud" id="hud">
+        <button class="hud-btn book" id="bookBtn" type="button" aria-label="Open the Dinodex">
+          <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6,14 Q20,8 32,14 Q44,8 58,14 L58,54 Q44,48 32,54 Q20,48 6,54 Z" fill="#f6e3b4" stroke="#8a5a2b" stroke-width="4" stroke-linejoin="round"/><path d="M32,14 L32,54" stroke="#8a5a2b" stroke-width="3"/><ellipse cx="19" cy="30" rx="6" ry="8" fill="#6fbf73"/><circle cx="17" cy="27" r="1.6" fill="#2b2b3a"/><ellipse cx="45" cy="31" rx="7" ry="6" fill="#e07b5a"/></svg>
+        </button>
+        <div class="eggs" id="eggs" aria-label="Dinosaurs found"></div>
+        <button class="hud-btn grownup" id="grownBtn" type="button" aria-label="Grown-up settings (press and hold)">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><circle class="ring" cx="24" cy="24" r="21" fill="none" stroke-width="4"/><path d="M24 15a9 9 0 1 0 0.01 0Z M24 20a4 4 0 1 1-0.01 0Z" fill="currentColor" fill-rule="evenodd"/><g fill="currentColor">{[0,45,90,135,180,225,270,315].map((r) => <rect x="22" y="9" width="4" height="7" rx="1.5" transform={`rotate(${r} 24 24)`} />)}</g></svg>
+        </button>
+      </div>
+
+      <div class="prompt" id="prompt" aria-live="polite">
+        <span class="prompt-up" id="promptUp">A</span><span class="prompt-lo" id="promptLo">a</span>
+        <button class="speaker" id="speakerBtn" type="button" aria-label="Hear it again">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 18h8l10-8v28l-10-8H8z" fill="currentColor"/><path d="M32 16q6 8 0 16M37 11q10 13 0 26" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <div class="banner" id="banner" aria-live="polite"></div>
+
+      <section class="title" id="title">
+        <div class="title-card">
+          <h1 class="logo" aria-label="Dino Letters"><span>D</span><span>i</span><span>n</span><span>o</span> <span>L</span><span>e</span><span>t</span><span>t</span><span>e</span><span>r</span><span>s</span></h1>
+          <div class="title-dinos" id="titleDinos"></div>
+          <button class="press-key" id="startBtn" type="button" aria-label="Press any key to play">
+            <span class="press-cap">?</span>
+            <svg class="press-hand" viewBox="0 0 64 64" aria-hidden="true"><path d="M26 6c3 0 5 2 5 5v18l3-1c3-1 6 1 6 4v0l4-1c3 0 5 2 5 4l3 0c3 0 5 2 5 5v8c0 8-6 14-14 14H34c-5 0-9-3-11-7L14 40c-2-3 0-6 3-6 2 0 3 1 4 2l1 2V11c0-3 2-5 4-5z" fill="#f2c9a0" stroke="#8a5a2b" stroke-width="3" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <section class="dex" id="dex" hidden aria-label="Dinodex">
+        <div class="dex-book">
+          <button class="dex-close" id="dexClose" type="button" aria-label="Close the Dinodex">✕</button>
+          <div class="dex-grid" id="dexGrid"></div>
+          <div class="dex-card" id="dexCard" hidden></div>
+        </div>
+      </section>
+
+      <section class="party" id="party" hidden aria-label="All dinosaurs found"></section>
+
+      <section class="grown" id="grown" hidden aria-label="Grown-up settings">
+        <form class="grown-panel" id="grownForm">
+          <h2>For grown-ups</h2>
+          <p class="grown-lede">Dino Letters teaches where the letters live on a real keyboard. Every key press is answered kindly; there is no way to fail, no timer and no score.</p>
+          <fieldset>
+            <legend>Game</legend>
+            <label><input type="radio" name="mode" value="trail" /> Trail: A to Z in order</label>
+            <label><input type="radio" name="mode" value="mixed" /> Mixed up: random order</label>
+            <label><input type="radio" name="mode" value="free" /> Free play: every letter calls its dinosaur</label>
+          </fieldset>
+          <fieldset>
+            <legend>Keyboard on screen</legend>
+            <label><input type="radio" name="layout" value="qwerty" /> Like a real keyboard (QWERTY)</label>
+            <label><input type="radio" name="layout" value="abc" /> A B C order</label>
+            <label><input type="checkbox" name="lower" /> Lower-case letters on the keys</label>
+            <label><input type="checkbox" name="fingers" /> Colour the keys by finger</label>
+          </fieldset>
+          <fieldset>
+            <legend>Letters in play</legend>
+            <label class="wide">Only these letters (blank means all 26), for example a child's name:
+              <input type="text" name="letters" autocomplete="off" spellcheck="false" placeholder="e.g. MAYA" />
+            </label>
+          </fieldset>
+          <fieldset>
+            <legend>Sound</legend>
+            <label><input type="checkbox" name="voice" /> Spoken words</label>
+            <label><input type="checkbox" name="music" /> Music</label>
+            <label><input type="checkbox" name="sound" /> Sound effects</label>
+          </fieldset>
+          <fieldset>
+            <legend>Little hands</legend>
+            <label><input type="checkbox" name="lock" /> Full screen and lock the keyboard when play starts (Chrome and Edge; hold Esc to leave)</label>
+          </fieldset>
+          <div class="grown-actions">
+            <button type="button" id="restartBtn">Start the trail over</button>
+            <button type="button" id="fullBtn">Full screen now</button>
+            <button type="submit" class="primary">Back to the game</button>
+          </div>
+          <p class="grown-foot">Progress is saved on this device only. Placeholder art and voice; see the sound and sprite lists in the repo. <a href="/" target="_blank" rel="noopener">shupp.dev</a></p>
+        </form>
+      </section>
+
+      <div class="rotate" id="rotate" hidden>
+        <svg viewBox="0 0 96 96" aria-hidden="true"><rect x="30" y="14" width="36" height="64" rx="6" fill="#fff" stroke="#2b2b3a" stroke-width="4"/><path d="M14 54a34 34 0 0 0 30 30M82 42A34 34 0 0 0 52 12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+        <p>Turn sideways for a bigger keyboard</p>
+      </div>
+    </main>
+    <nav class="kb" id="kb" aria-label="On-screen keyboard"></nav>
+  </div>
+
+  <noscript><p style="padding:24px;font:20px system-ui">Dino Letters needs JavaScript to play.</p></noscript>
+
+  <script>
+    import { start } from '../lib/dino-world/game';
+    start();
+  </script>
+
+  <style is:global>
+    @font-face { font-family: 'Hind'; src: url('/atlas/assets/fonts/Hind_600SemiBold.ttf') format('truetype'); font-weight: 600 700; font-display: swap; }
+    :root {
+      --ink: #2b2b3a;
+      --cream: #fff8e8;
+      --kb-bg: #6b4f36;
+      --kb-edge: #4f3925;
+      --key: #fffaf0;
+      --key-edge: #d8ccb4;
+      --target: #ffcf3f;
+      --target-edge: #e09a00;
+      --letters: 'Hind', 'Andika', 'Comic Neue', system-ui, sans-serif;
+      --kb-h: clamp(150px, 38vh, 360px);
+      --kw: 64px;
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #7cc8f2; color: var(--ink); font-family: var(--letters); }
+    body { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    .dw { position: fixed; inset: 0; display: flex; flex-direction: column; }
+    .stage { position: relative; flex: 1 1 auto; overflow: hidden; min-height: 0; }
+
+    /* ── Sky and parallax ── */
+    .sky, .sky-fade { position: absolute; inset: 0; transition: opacity 1.4s ease; }
+    .layer { position: absolute; left: 0; right: 0; bottom: 0; background-repeat: repeat-x; background-position: 0 100%; pointer-events: none; }
+    .layer > div { position: absolute; inset: 0; background-repeat: repeat-x; background-position: inherit; background-size: inherit; transition: opacity 1.4s ease; }
+    .far { height: 62%; background-size: auto 100%; }
+    .near { height: 46%; background-size: auto 100%; }
+    .sun { position: absolute; width: 90px; height: 90px; border-radius: 50%; background: radial-gradient(#fff6c2, #ffd75e 60%, rgba(255,215,94,0) 72%); top: 16%; right: 12%; pointer-events: none; }
+
+    /* ── World (scaled 600-unit-tall space) ── */
+    .world { position: absolute; left: 0; bottom: 0; height: 600px; width: 100000px; transform-origin: 0 100%; will-change: transform; }
+    .ground { position: absolute; bottom: 0; height: 150px; }
+    .ground::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 14px; background: var(--edge); border-radius: 0; }
+    .trail { position: absolute; bottom: 70px; height: 34px; border-radius: 17px; background: rgba(140, 100, 60, .28); }
+    .prop { position: absolute; bottom: 108px; width: 80px; height: 80px; pointer-events: none; }
+    .prop.front { bottom: 10px; width: 110px; height: 110px; }
+    .prop svg, .stone svg, .bush svg, .dino svg, .explorer svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    .stone { position: absolute; bottom: 92px; width: 66px; height: 74px; }
+    .stone .stone-letter { fill: #8d857a; transition: fill .6s; }
+    .stone.lit .stone-letter { fill: #ff9f1c; }
+    .stone.lit { filter: drop-shadow(0 0 10px #ffd75e); }
+    .gate { position: absolute; bottom: 88px; width: 170px; height: 230px; pointer-events: none; }
+
+    .spot { position: absolute; bottom: 92px; clip-path: inset(-400px -400px -12px -400px); }
+    .dino { position: absolute; left: 0; bottom: 0; transform-origin: 50% 100%; }
+    .dino .body { transform-origin: 50% 95%; }
+    .bush { position: absolute; bottom: -10px; transform-origin: 50% 100%; cursor: pointer; }
+    .spot.hiding .dino { transform: translateY(var(--hide-y)); transition: transform .5s ease; }
+    .spot.hiding .dino .body { animation: peek 2.6s ease-in-out infinite; }
+    .spot.giggle .dino .body { animation: giggle .5s ease-in-out; }
+    .spot.giggle .bush, .bush.rustle { animation: rustle .5s ease-in-out; }
+    .spot.found .dino { animation: jumpOut .7s cubic-bezier(.3,1.6,.5,1) both; }
+    .spot.found .dino .body { animation: cheer .6s ease-in-out .7s 3, breathe 2.4s ease-in-out 2.6s infinite; }
+    .spot.found .bush { animation: poof .45s ease-in forwards; pointer-events: none; }
+    .spot.done .dino .body { animation: breathe 2.4s ease-in-out infinite; }
+    .spot.bounce .dino .body { animation: cheer .5s ease-in-out 2; }
+    .dino { cursor: pointer; }
+
+    .explorer { position: absolute; bottom: 92px; width: 92px; height: 126px; transform-origin: 50% 100%; }
+    .explorer.walking svg { animation: bob .32s ease-in-out infinite alternate; }
+    .explorer.walking .leg-front { animation: legSwing .32s ease-in-out infinite alternate; transform-origin: 46px 74px; }
+    .explorer.walking .leg-back { animation: legSwing .32s ease-in-out infinite alternate-reverse; transform-origin: 34px 74px; }
+    .explorer.cheer svg { animation: cheer .5s ease-in-out 3; }
+    .explorer .arm { transform-origin: 58px 50px; }
+    .explorer.cheer .arm, .explorer.point .arm { transform: rotate(-110deg); transition: transform .2s; }
+
+    @keyframes peek { 0%, 100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-6%) rotate(-3deg); } 60% { transform: translateY(-2%) rotate(2deg); } }
+    @keyframes giggle { 0%, 100% { transform: translateX(0) rotate(0); } 20% { transform: translateX(-4%) rotate(-5deg); } 50% { transform: translateX(4%) rotate(5deg) translateY(-8%); } 80% { transform: translateX(-2%) rotate(-2deg); } }
+    @keyframes rustle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-4deg) scale(1.03); } 50% { transform: rotate(4deg) scale(1.05); } 75% { transform: rotate(-2deg); } }
+    @keyframes poof { to { transform: scale(1.4); opacity: 0; } }
+    @keyframes jumpOut { 0% { transform: translateY(var(--hide-y)); } 60% { transform: translateY(-28%); } 100% { transform: translateY(0); } }
+    @keyframes cheer { 0%, 100% { transform: translateY(0) scale(1, 1); } 15% { transform: translateY(0) scale(1.06, .92); } 50% { transform: translateY(-14%) scale(.96, 1.06); } }
+    @keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.015, .985); } }
+    @keyframes bob { from { transform: translateY(0); } to { transform: translateY(-5%); } }
+    @keyframes legSwing { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
+    @keyframes wobble { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-10deg); } 75% { transform: rotate(10deg); } }
+
+    /* ── HUD ── */
+    .hud { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; align-items: center; gap: 10px; pointer-events: none; z-index: 5; }
+    .hud > * { pointer-events: auto; }
+    .hud-btn { border: 0; background: rgba(255,255,255,.75); border-radius: 18px; padding: 6px; width: 64px; height: 64px; flex: 0 0 auto; box-shadow: 0 3px 0 rgba(0,0,0,.12); }
+    .hud-btn svg { width: 100%; height: 100%; display: block; }
+    .hud-btn:active { transform: translateY(2px); box-shadow: none; }
+    .book.sparkle { animation: wobble .5s ease-in-out 3; }
+    .grownup { width: 44px; height: 44px; padding: 4px; color: #6b6b7a; background: rgba(255,255,255,.5); border-radius: 50%; margin-left: auto; }
+    .grownup .ring { stroke: #ff9f1c; stroke-dasharray: 132; stroke-dashoffset: 132; transform: rotate(-90deg); transform-origin: 24px 24px; }
+    .grownup.holding .ring { transition: stroke-dashoffset 1.5s linear; stroke-dashoffset: 0; }
+    .eggs { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; flex: 1 1 auto; padding: 4px 8px; background: rgba(255,255,255,.45); border-radius: 18px; max-width: min(1100px, 100%); margin: 0 auto; }
+    .egg { position: relative; width: clamp(18px, 3.1vw, 38px); aspect-ratio: 4 / 5; }
+    .egg svg { width: 100%; height: 100%; display: block; }
+    .egg .egg-dino { position: absolute; inset: -6% -20%; display: none; }
+    .egg.found .egg-shell { display: none; }
+    .egg.found .egg-dino { display: block; animation: hatch .6s cubic-bezier(.3,1.6,.5,1); }
+    .egg.next .egg-shell { animation: wobble 1.2s ease-in-out infinite; }
+    .egg .egg-letter { position: absolute; left: 0; right: 0; bottom: 8%; text-align: center; font-size: clamp(9px, 1.3vw, 15px); font-weight: 700; color: rgba(0,0,0,.35); }
+    .egg.found .egg-letter { bottom: -30%; color: var(--ink); }
+    @keyframes hatch { from { transform: scale(.2); } to { transform: scale(1); } }
+
+    /* ── Prompt card ── */
+    .prompt { position: absolute; top: 86px; left: 50%; transform: translateX(-50%) scale(0); transform-origin: 50% 0; display: flex; align-items: center; gap: 6px; padding: 4px 18px 4px 26px; background: var(--cream); border-radius: 28px; box-shadow: 0 6px 0 rgba(0,0,0,.12); transition: transform .35s cubic-bezier(.3,1.6,.5,1); z-index: 4; }
+    .prompt.show { transform: translateX(-50%) scale(1); }
+    .prompt-up, .prompt-lo { font-weight: 700; line-height: 1; font-size: clamp(56px, 13vh, 120px); padding-top: .12em; }
+    .prompt-lo { font-size: clamp(40px, 9vh, 86px); color: #6b6b7a; margin-left: 4px; }
+    .prompt.pulse .prompt-up { animation: cheer .6s ease-in-out; }
+    .speaker { border: 0; background: #ffe39a; border-radius: 50%; width: 52px; height: 52px; padding: 10px; margin-left: 10px; }
+    .speaker svg { width: 100%; height: 100%; display: block; }
+
+    .banner { position: absolute; top: 34%; left: 50%; transform: translate(-50%, -50%) scale(0); background: rgba(255,248,232,.95); padding: 10px 36px; border-radius: 40px; font-size: clamp(28px, 6vh, 56px); font-weight: 700; box-shadow: 0 6px 0 rgba(0,0,0,.12); white-space: nowrap; transition: transform .4s cubic-bezier(.3,1.6,.5,1); z-index: 6; pointer-events: none; }
+    .banner.show { transform: translate(-50%, -50%) scale(1); }
+
+    /* ── FX ── */
+    .fx { position: absolute; inset: 0; pointer-events: none; z-index: 7; overflow: hidden; }
+    .bubble { position: absolute; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 50%; display: grid; place-items: center; font-size: 54px; font-weight: 700; color: #fff; padding-top: .12em; text-shadow: 0 2px 0 rgba(0,0,0,.2); background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.85) 0 10%, transparent 12%), var(--c); box-shadow: inset 0 -6px 0 rgba(0,0,0,.12), 0 4px 10px rgba(0,0,0,.12); animation: floatUp 1.8s cubic-bezier(.2,.7,.4,1) forwards; }
+    .bubble.burst { animation: burst .25s ease-out forwards; }
+    @keyframes floatUp { 0% { transform: translate(0, 0) scale(.3); opacity: 0; } 12% { transform: translate(0, -20px) scale(1.15); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(1); opacity: 1; } }
+    @keyframes burst { from { transform: translate(var(--dx), var(--dy)) scale(1); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(1.6); opacity: 0; } }
+    .confetto { position: absolute; width: 12px; height: 16px; border-radius: 3px; animation: confetti 1.6s cubic-bezier(.2,.6,.4,1) forwards; }
+    @keyframes confetti { 0% { transform: translate(0, 0) rotate(0); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity: 0; } }
+    .star { position: absolute; font-size: 40px; animation: confetti 1s ease-out forwards; }
+    .flying-egg { position: absolute; width: 44px; height: 55px; margin: -27px 0 0 -22px; transition: transform 1s cubic-bezier(.4,-0.3,.6,1); z-index: 8; }
+    .flying-egg svg { width: 100%; height: 100%; }
+    .shake { animation: shake .35s ease-in-out; }
+    @keyframes shake { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(-4px, 3px); } 50% { transform: translate(4px, -2px); } 75% { transform: translate(-2px, 1px); } }
+
+    /* ── On-screen keyboard ── */
+    .kb { flex: 0 0 auto; height: var(--kb-h); overflow: hidden; background: linear-gradient(var(--kb-bg), var(--kb-edge)); border-top: 6px solid #8a6a44; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--kw) * .1); padding: 8px 8px max(8px, env(safe-area-inset-bottom)); position: relative; z-index: 3; }
+    .kb-row { display: flex; gap: calc(var(--kw) * .1); }
+    .key { position: relative; width: var(--kw); height: var(--kw); border: 0; border-radius: calc(var(--kw) * .2); background: var(--key-bg, var(--key)); box-shadow: 0 calc(var(--kw) * .08) 0 var(--key-shadow, var(--key-edge)); font-size: calc(var(--kw) * .56); font-weight: 700; line-height: 1; padding: calc(var(--kw) * .1) 0 0; color: var(--ink); transition: transform .08s, box-shadow .08s, background .2s; touch-action: none; }
+    .key.bump::after { content: ''; position: absolute; left: 35%; right: 35%; bottom: 14%; height: 4px; border-radius: 2px; background: rgba(0,0,0,.25); }
+    .key.down { transform: translateY(calc(var(--kw) * .07)); box-shadow: 0 calc(var(--kw) * .01) 0 var(--key-edge); }
+    .key.target { --key-bg: var(--target); --key-shadow: var(--target-edge); z-index: 2; animation: glow 1.4s ease-in-out infinite; }
+    .key.target.hint1 { animation: glow 1.4s ease-in-out infinite, keyBounce .6s ease-in-out infinite; }
+    .key.target.hint2 { animation: glow .8s ease-in-out infinite, keyBounce .45s ease-in-out infinite; }
+    .key.yay { --key-bg: #8fe388; --key-shadow: #4fb84a; }
+    .key .hand { position: absolute; left: 50%; bottom: 82%; width: calc(var(--kw) * 1.1); margin-left: calc(var(--kw) * -.42); animation: handBob .6s ease-in-out infinite alternate; pointer-events: none; }
+    .key.space { width: calc(var(--kw) * 6); height: calc(var(--kw) * .72); display: grid; place-items: center; padding: 0; }
+    .key.space svg { height: 60%; color: #8a6a44; }
+    .key.space.down svg { color: #ff9f1c; }
+    .key.f0 { --key-bg: #ffd6d6; } .key.f1 { --key-bg: #ffe7c2; } .key.f2 { --key-bg: #fff4b8; } .key.f3 { --key-bg: #d8f5c8; }
+    .key.f4 { --key-bg: #c8ecf5; } .key.f5 { --key-bg: #d6dcff; } .key.f6 { --key-bg: #ead6ff; } .key.f7 { --key-bg: #ffd6ef; }
+    .key.target.f0, .key.target.f1, .key.target.f2, .key.target.f3, .key.target.f4, .key.target.f5, .key.target.f6, .key.target.f7 { --key-bg: var(--target); }
+    @keyframes glow { 0%, 100% { filter: drop-shadow(0 0 0 rgba(255, 207, 63, 0)); } 50% { filter: drop-shadow(0 0 calc(var(--kw) * .25) rgba(255, 230, 120, 1)); } }
+    @keyframes keyBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(var(--kw) * -.22)); } }
+    @keyframes handBob { from { transform: translateY(0) rotate(-10deg); } to { transform: translateY(-14%) rotate(-10deg); } }
+
+    /* ── Title ── */
+    .title { position: absolute; inset: 0; display: grid; place-items: center; z-index: 9; background: radial-gradient(ellipse at 50% 40%, rgba(255,255,255,.35), rgba(255,255,255,0) 70%); }
+    .dw:not([data-state="title"]) .title { display: none; }
+    .dw[data-state="title"] .hud, .dw[data-state="title"] .prompt { visibility: hidden; }
+    .title-card { text-align: center; padding: 16px; }
+    .logo { margin: 0; font-size: clamp(48px, 13vmin, 130px); line-height: 1; font-weight: 700; letter-spacing: .02em; }
+    .logo span { display: inline-block; color: var(--c); text-shadow: 0 5px 0 rgba(0,0,0,.15); -webkit-text-stroke: 3px rgba(255,255,255,.9); paint-order: stroke fill; animation: cheer 1.8s ease-in-out infinite; animation-delay: calc(var(--i) * .12s); }
+    .title-dinos { display: flex; justify-content: center; gap: 2vmin; margin: 2vmin 0; height: clamp(80px, 20vmin, 200px); }
+    .title-dinos .td { height: 100%; aspect-ratio: 5 / 4; animation: cheer 2.4s ease-in-out infinite; }
+    .press-key { border: 0; background: none; position: relative; padding: 0; }
+    .press-cap { display: inline-grid; place-items: center; width: clamp(90px, 16vmin, 140px); height: clamp(90px, 16vmin, 140px); border-radius: 24%; background: var(--target); box-shadow: 0 10px 0 var(--target-edge); font-size: clamp(54px, 10vmin, 90px); font-weight: 700; animation: pressCap 1.2s ease-in-out infinite; padding-top: .12em; }
+    .press-hand { position: absolute; width: 60%; right: -34%; bottom: -20%; animation: pressHand 1.2s ease-in-out infinite; }
+    @keyframes pressCap { 0%, 40%, 100% { transform: translateY(0); box-shadow: 0 10px 0 var(--target-edge); } 55%, 70% { transform: translateY(8px); box-shadow: 0 2px 0 var(--target-edge); } }
+    @keyframes pressHand { 0%, 40%, 100% { transform: translate(0, 0); } 55%, 70% { transform: translate(-14%, 8px); } }
+
+    /* ── Dinodex ── */
+    .dex { position: absolute; inset: 0; z-index: 10; background: rgba(40, 30, 20, .45); display: grid; place-items: center; padding: 12px; }
+    .dex[hidden], .grown[hidden], .party[hidden], .rotate[hidden], .dex-card[hidden] { display: none; }
+    .dex-book { position: relative; width: min(1100px, 100%); max-height: 100%; overflow: auto; background: #f6e3b4; border: 8px solid #8a5a2b; border-radius: 24px; padding: 18px; box-shadow: 0 10px 0 rgba(0,0,0,.2); }
+    .dex-close { position: absolute; top: 8px; right: 8px; width: 56px; height: 56px; border-radius: 50%; border: 0; background: #fff8e8; font-size: 28px; z-index: 2; }
+    .dex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; padding-top: 48px; }
+    .dex-slot { border: 0; background: #fff8e8; border-radius: 16px; padding: 6px 6px 2px; box-shadow: 0 4px 0 #d8c08a; display: flex; flex-direction: column; align-items: center; }
+    .dex-slot .mini { width: 100%; aspect-ratio: 5 / 4; }
+    .dex-slot.locked .mini { filter: brightness(0) opacity(.18); }
+    .dex-slot b { font-size: 30px; line-height: 1.1; padding-top: .1em; }
+    .dex-slot.locked b { color: #b9a77c; }
+    .dex-slot.lit { outline: 4px solid var(--target); }
+    .dex-card { position: absolute; inset: 0; background: #fff8e8; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 24px; text-align: center; }
+    .dex-card .big-letter { font-size: clamp(60px, 14vh, 130px); font-weight: 700; line-height: 1; padding-top: .1em; }
+    .dex-card .big-dino { width: min(420px, 70%); aspect-ratio: 5 / 4; }
+    .dex-card .name { font-size: clamp(24px, 5vh, 44px); font-weight: 700; }
+    .dex-card .sayit { color: #6b6b7a; font-size: 18px; }
+    .dex-card .fact { font-size: clamp(18px, 3.4vh, 28px); }
+
+    .party { position: absolute; inset: 0; z-index: 9; background: radial-gradient(ellipse at 50% 55%, rgba(255,248,232,.85), rgba(255,248,232,.35) 70%); display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 1vmin; padding: 90px 16px 16px; pointer-events: none; }
+    .party .pd { width: clamp(60px, 10vmin, 120px); aspect-ratio: 5 / 4; animation: cheer .7s ease-in-out infinite; animation-delay: calc(var(--i) * .05s); position: relative; }
+    .party .pd b { position: absolute; left: 0; right: 0; bottom: -14px; text-align: center; font-size: 20px; }
+
+    /* ── Grown-up panel ── */
+    .grown { position: absolute; inset: 0; z-index: 12; background: rgba(20, 20, 30, .55); display: grid; place-items: center; padding: 12px; -webkit-user-select: text; user-select: text; }
+    .grown-panel { width: min(640px, 100%); max-height: 100%; overflow: auto; background: #fff; border-radius: 18px; padding: 20px 24px; font: 16px/1.45 system-ui, sans-serif; }
+    .grown-panel h2 { margin: 0 0 6px; font: 700 24px var(--letters); }
+    .grown-lede { margin: 0 0 12px; color: #555; }
+    .grown fieldset { border: 1px solid #e3e3ea; border-radius: 12px; margin: 0 0 10px; padding: 8px 14px 10px; }
+    .grown legend { font-weight: 700; padding: 0 4px; }
+    .grown label { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+    .grown label.wide { flex-direction: column; align-items: stretch; }
+    .grown input[type="text"] { font: 600 20px var(--letters); padding: 8px 10px; border: 1px solid #ccc; border-radius: 8px; text-transform: uppercase; letter-spacing: .1em; }
+    .grown input[type="radio"], .grown input[type="checkbox"] { width: 20px; height: 20px; flex: 0 0 auto; }
+    .grown-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .grown-actions button { border: 1px solid #ccc; background: #f6f6f8; border-radius: 10px; padding: 10px 14px; font: 600 15px system-ui, sans-serif; }
+    .grown-actions .primary { background: #2b2b3a; color: #fff; border-color: #2b2b3a; margin-left: auto; }
+    .grown-foot { color: #777; font-size: 13px; margin: 12px 0 0; }
+
+    .rotate { position: absolute; inset: 0; z-index: 11; background: rgba(43,43,58,.85); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 22px; padding: 24px; }
+    .rotate svg { width: 120px; animation: wobble 2s ease-in-out infinite; }
+
+    /* Short screens (phones held sideways): slimmer HUD, one row of eggs. */
+    @media (max-height: 500px) {
+      .hud { top: 6px; left: 6px; right: 6px; gap: 6px; }
+      .hud-btn { width: 44px; height: 44px; border-radius: 12px; padding: 4px; }
+      .grownup { width: 36px; height: 36px; }
+      .eggs { flex-wrap: nowrap; gap: 1px; padding: 2px 6px; }
+      .egg { width: calc((100vw - 130px) / 27); }
+      .egg .egg-letter { display: none; }
+      .prompt { top: 54px; padding: 2px 10px 2px 16px; border-radius: 20px; }
+      .prompt-up { font-size: 52px; } .prompt-lo { font-size: 38px; }
+      .speaker { width: 40px; height: 40px; padding: 8px; }
+      .banner { font-size: 26px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .15s !important; }
+      .key.target { outline: 6px solid var(--target-edge); outline-offset: 2px; }
+    }
+  </style>
+</body>
+</html>

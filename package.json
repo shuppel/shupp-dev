@@ -11,7 +11,8 @@
     "lint:fix": "eslint . --ext .ts,.tsx,.astro --fix",
     "typecheck": "astro check && tsc --noEmit",
     "sync:podcast": "node --import tsx scripts/sync-spotify-rss.ts",
-    "test:saas-game-ui": "node --import tsx scripts/test-saas-game-ui.ts"
+    "test:saas-game-ui": "node --import tsx scripts/test-saas-game-ui.ts",
+    "dino:lists": "node --import tsx scripts/dino-world-lists.ts"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.2.2",
