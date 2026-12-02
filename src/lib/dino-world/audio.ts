@@ -1,0 +1,348 @@
+// Dino World audio: plays cues from sounds.ts.
+//
+// A cue with a delivered recording (listed in RECORDED) plays its file.
+// Everything else uses a placeholder: a tiny Web Audio synth for music and
+// effects, and the browser's speech voice for spoken lines. Nothing plays
+// until the first key press or tap, because browsers block sound before that.
+
+import { LETTERS } from './dinos';
+import { RECORDED, SOUND_BY_ID } from './sounds';
+
+const BASE = '/dino-world/audio/';
+
+// C major pentatonic over two octaves, so any key mash sounds like music.
+const PENTA = [0, 2, 4, 7, 9];
+function noteFreq(letter: string): number {
+  const i = Math.max(0, LETTERS.indexOf(letter.toUpperCase()));
+  const step = i % 10;
+  const semis = PENTA[step % 5] + 12 * Math.floor(step / 5);
+  return 261.63 * Math.pow(2, semis / 12);
+}
+
+export interface AudioSettings {
+  sound: boolean;
+  music: boolean;
+  voice: boolean;
+}
+
+type Priority = 0 | 1 | 2 | 3; // 0 chatter, 1 letter, 2 prompt, 3 must-say
+
+class DinoAudio {
+  private ctx: AudioContext | null = null;
+  private master: GainNode | null = null;
+  private musicGain: GainNode | null = null;
+  private buffers = new Map<string, AudioBuffer>();
+  private musicTimer: number | null = null;
+  private musicTrack = '';
+  private musicStep = 0;
+  private nextNoteTime = 0;
+  private speakingPrio = -1;
+  private voiceName: SpeechSynthesisVoice | null = null;
+  private recordedLoop: AudioBufferSourceNode | null = null;
+  settings: AudioSettings = { sound: true, music: true, voice: true };
+
+  /** Call from a key press or tap. Safe to call many times. */
+  unlock(): void {
+    if (this.ctx) {
+      if (this.ctx.state === 'suspended') void this.ctx.resume();
+      return;
+    }
+    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (Ctx === undefined) return;
+    this.ctx = new Ctx();
+    this.master = this.ctx.createGain();
+    this.master.gain.value = 0.8;
+    this.master.connect(this.ctx.destination);
+    this.musicGain = this.ctx.createGain();
+    this.musicGain.gain.value = 0.5;
+    this.musicGain.connect(this.master);
+    this.pickVoice();
+    if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => this.pickVoice();
+    for (const id of RECORDED) void this.load(id);
+  }
+
+  private pickVoice(): void {
+    if (!('speechSynthesis' in window)) return;
+    const voices = speechSynthesis.getVoices().filter((v) => v.lang.startsWith('en'));
+    const liked = ['Samantha', 'Google US English', 'Karen', 'Moira', 'Tessa', 'Microsoft Aria', 'Microsoft Jenny', 'Microsoft Zira'];
+    this.voiceName = liked.map((n) => voices.find((v) => v.name.includes(n))).find(Boolean) ?? voices[0] ?? null;
+  }
+
+  private async load(id: string): Promise<void> {
+    const cue = SOUND_BY_ID.get(id);
+    if (!cue || !this.ctx) return;
+    try {
+      const res = await fetch(BASE + cue.file);
+      if (!res.ok) return;
+      this.buffers.set(id, await this.ctx.decodeAudioData(await res.arrayBuffer()));
+    } catch {
+      /* missing file: the placeholder plays instead */
+    }
+  }
+
+  private playBuffer(id: string, gain = 1, loop = false, dest?: AudioNode): AudioBufferSourceNode | null {
+    const buf = this.buffers.get(id);
+    if (!buf || !this.ctx || !this.master) return null;
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = loop;
+    const g = this.ctx.createGain();
+    g.gain.value = gain;
+    src.connect(g).connect(dest ?? this.master);
+    src.start();
+    return src;
+  }
+
+  /** Play a sound effect or UI cue by id. */
+  play(id: string): void {
+    if (!SOUND_BY_ID.has(id)) console.warn('[dino] unknown sound cue', id);
+    if (!this.settings.sound || !this.ctx) return;
+    if (this.playBuffer(id)) return;
+    const cue = SOUND_BY_ID.get(id);
+    if (cue?.synth !== undefined) this.synth(cue.synth);
+  }
+
+  /** Speak a voice cue. Higher priority lines cut off lower ones; lower ones wait their turn by being skipped. */
+  say(id: string, prio: Priority = 2): Promise<void> {
+    const cue = SOUND_BY_ID.get(id);
+    if (!cue) console.warn('[dino] unknown voice cue', id);
+    if (!cue || !this.settings.voice) return Promise.resolve();
+    const buf = this.buffers.get(id);
+    if (buf) {
+      this.playBuffer(id);
+      return new Promise((r) => setTimeout(r, (buf.duration * 1000) | 0));
+    }
+    const text = cue.text;
+    if (!('speechSynthesis' in window) || text === undefined || text === '') return Promise.resolve();
+    if (speechSynthesis.speaking && prio < this.speakingPrio) return Promise.resolve();
+    speechSynthesis.cancel();
+    return new Promise((resolve) => {
+      const u = new SpeechSynthesisUtterance(text);
+      if (this.voiceName) u.voice = this.voiceName;
+      u.rate = id.startsWith('vo_letter_') || id.startsWith('vo_phonics_') ? 0.85 : 0.92;
+      u.pitch = id.startsWith('vo_hello_') || id.startsWith('vo_fact_') || id.startsWith('vo_hiding_') ? pitchFor(id) : 1.15;
+      this.speakingPrio = prio;
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        this.speakingPrio = -1;
+        resolve();
+      };
+      u.onend = finish;
+      u.onerror = finish;
+      // Some browsers never fire onend; never let the game wait forever.
+      setTimeout(finish, 900 + text.length * 110);
+      speechSynthesis.speak(u);
+    });
+  }
+
+  /** Say several lines in a row (each waits for the one before). */
+  async sayAll(ids: string[], prio: Priority = 3): Promise<void> {
+    for (const id of ids) await this.say(id, prio);
+  }
+
+  stopVoice(): void {
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    this.speakingPrio = -1;
+  }
+
+  get speaking(): boolean {
+    return 'speechSynthesis' in window && speechSynthesis.speaking;
+  }
+
+  // ── Music ──────────────────────────────────────────────────────────────
+  music(id: string): void {
+    if (id && !SOUND_BY_ID.has(id)) console.warn('[dino] unknown music cue', id);
+    if (this.musicTrack === id) return;
+    this.musicTrack = id;
+    if (this.recordedLoop) {
+      this.recordedLoop.stop();
+      this.recordedLoop = null;
+    }
+    if (this.musicTimer !== null) {
+      clearInterval(this.musicTimer);
+      this.musicTimer = null;
+    }
+    if (!id || !this.ctx || !this.settings.music) return;
+    const rec = this.playBuffer(id, 0.6, true, this.musicGain ?? undefined);
+    if (rec) {
+      this.recordedLoop = rec;
+      return;
+    }
+    this.musicStep = 0;
+    this.nextNoteTime = this.ctx.currentTime + 0.1;
+    this.musicTimer = window.setInterval(() => this.scheduleMusic(), 50);
+  }
+
+  /** Lower the music (while a line plays or a book is open). */
+  duck(on: boolean): void {
+    if (!this.musicGain || !this.ctx) return;
+    this.musicGain.gain.setTargetAtTime(on ? 0.18 : 0.5, this.ctx.currentTime, 0.2);
+  }
+
+  refreshMusic(): void {
+    const t = this.musicTrack;
+    this.musicTrack = '';
+    this.music(this.settings.music ? t : '');
+    if (!this.settings.music) this.musicTrack = t;
+  }
+
+  private scheduleMusic(): void {
+    if (!this.ctx) return;
+    const cue = SOUND_BY_ID.get(this.musicTrack);
+    const recipe = (cue?.synth ?? 'music:meadow').split(':')[1];
+    const tempo = { title: 108, meadow: 104, fern_forest: 96, river_delta: 92, volcano_ridge: 100, canyon_nest: 108, free: 90, dinodex: 80, celebration: 120 }[recipe] ?? 100;
+    const root = { meadow: 0, fern_forest: -3, river_delta: 2, volcano_ridge: -5, canyon_nest: 4, dinodex: 7 }[recipe] ?? 0;
+    const spb = 60 / tempo / 2; // eighth notes
+    // A cheerful 16-step melody; -1 is a rest. Degrees index PENTA over two octaves.
+    const melody = [0, 2, 4, 2, 5, -1, 4, -1, 3, 4, 2, 0, 1, -1, 0, -1];
+    const bass = [0, -1, -1, -1, 3, -1, -1, -1, 4, -1, -1, -1, 3, -1, 4, -1];
+    while (this.nextNoteTime < this.ctx.currentTime + 0.2) {
+      const s = this.musicStep % 16;
+      const m = melody[s];
+      if (m >= 0 && recipe !== 'free') {
+        const semis = root + PENTA[m % 5] + 12 * Math.floor(m / 5);
+        this.tone(523.25 * Math.pow(2, semis / 12), 0.18, 'triangle', 0.05, this.nextNoteTime, this.musicGain);
+      }
+      if (bass[s] >= 0) {
+        const semis = root + PENTA[bass[s]];
+        this.tone(130.81 * Math.pow(2, semis / 12), 0.3, 'sine', 0.09, this.nextNoteTime, this.musicGain);
+      }
+      if (s % 4 === 2 && recipe !== 'dinodex') this.noise(0.04, 0.02, 6000, this.nextNoteTime, this.musicGain);
+      this.nextNoteTime += spb;
+      this.musicStep++;
+    }
+  }
+
+  // ── Synth placeholders ─────────────────────────────────────────────────
+  private tone(freq: number, dur: number, type: OscillatorType, gain: number, at?: number, dest?: AudioNode | null, slideTo?: number): void {
+    if (!this.ctx || !this.master) return;
+    const t = at ?? this.ctx.currentTime;
+    const o = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    if (slideTo !== undefined) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(gain, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(dest ?? this.master);
+    o.start(t);
+    o.stop(t + dur + 0.05);
+  }
+
+  private noise(dur: number, gain: number, freq: number, at?: number, dest?: AudioNode | null, q = 1): void {
+    if (!this.ctx || !this.master) return;
+    const t = at ?? this.ctx.currentTime;
+    const len = Math.max(1, (this.ctx.sampleRate * dur) | 0);
+    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    const f = this.ctx.createBiquadFilter();
+    f.type = 'bandpass';
+    f.frequency.value = freq;
+    f.Q.value = q;
+    const g = this.ctx.createGain();
+    g.gain.value = gain;
+    src.connect(f).connect(g).connect(dest ?? this.master);
+    src.start(t);
+  }
+
+  private roar(base: number, dur: number): void {
+    if (!this.ctx || !this.master) return;
+    const t = this.ctx.currentTime;
+    const o = this.ctx.createOscillator();
+    const lfo = this.ctx.createOscillator();
+    const lfoGain = this.ctx.createGain();
+    const f = this.ctx.createBiquadFilter();
+    const g = this.ctx.createGain();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(base, t);
+    o.frequency.linearRampToValueAtTime(base * 1.5, t + dur * 0.3);
+    o.frequency.linearRampToValueAtTime(base * 0.9, t + dur);
+    lfo.frequency.value = 18;
+    lfoGain.gain.value = base * 0.08;
+    lfo.connect(lfoGain).connect(o.frequency);
+    f.type = 'lowpass';
+    f.frequency.setValueAtTime(base * 3, t);
+    f.frequency.linearRampToValueAtTime(base * 8, t + dur * 0.3);
+    f.frequency.linearRampToValueAtTime(base * 2, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.16, t + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(f).connect(g).connect(this.master);
+    o.start(t);
+    lfo.start(t);
+    o.stop(t + dur + 0.05);
+    lfo.stop(t + dur + 0.05);
+  }
+
+  private synth(recipe: string): void {
+    if (!this.ctx) return;
+    const [kind, arg] = recipe.split(':');
+    const now = this.ctx.currentTime;
+    switch (kind) {
+      case 'note': {
+        const f = noteFreq(arg);
+        this.tone(f, 0.5, 'sine', 0.18);
+        this.tone(f * 4, 0.12, 'sine', 0.04);
+        break;
+      }
+      case 'correct':
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 0.35, 'triangle', 0.12, now + i * 0.09));
+        this.tone(2093, 0.4, 'sine', 0.03, now + 0.36);
+        break;
+      case 'pop': this.tone(500, 0.12, 'sine', 0.1, now, null, 900); break;
+      case 'burst': this.noise(0.06, 0.08, 3000); break;
+      case 'wiggle': this.tone(300, 0.25, 'sine', 0.08, now, null, 600); this.tone(600, 0.2, 'sine', 0.06, now + 0.15, null, 300); break;
+      case 'rustle': this.noise(0.4, 0.08, 2500, now, null, 0.6); break;
+      case 'poof': this.noise(0.35, 0.15, 1200, now, null, 0.5); this.tone(200, 0.3, 'sine', 0.08, now, null, 800); break;
+      case 'tada': this.tone(392, 0.12, 'square', 0.05, now); this.tone(523.25, 0.4, 'square', 0.05, now + 0.12); break;
+      case 'roar': this.roar({ small: 420, medium: 220, large: 140, huge: 85 }[arg] ?? 200, arg === 'huge' ? 1.0 : 0.6); break;
+      case 'toot': this.tone(233, 0.25, 'square', 0.06, now + 0.6); this.tone(233, 0.35, 'square', 0.06, now + 0.95); break;
+      case 'whoosh': this.tone(400, 0.6, 'sine', 0.07, now, null, 1600); break;
+      case 'plink': this.tone(1568, 0.3, 'sine', 0.08); break;
+      case 'hatch': this.noise(0.05, 0.1, 4000); this.tone(1800, 0.1, 'sine', 0.05, now + 0.08, null, 2400); break;
+      case 'shimmer': [1046.5, 1318.5, 1568, 2093].forEach((f, i) => this.tone(f, 0.5, 'sine', 0.03, now + i * 0.06)); break;
+      case 'step': {
+        const f = { explorer: 140, small: 220, medium: 110, large: 80, huge: 55 }[arg] ?? 100;
+        this.tone(f, arg === 'huge' ? 0.35 : 0.12, 'sine', arg === 'explorer' ? 0.05 : 0.12, now, null, f * 0.6);
+        break;
+      }
+      case 'zone': [392, 523.25, 659.25].forEach((f, i) => this.tone(f, 0.5, 'triangle', 0.07, now + i * 0.15)); break;
+      case 'confetti': this.noise(0.15, 0.15, 2000); this.noise(1.0, 0.03, 6000, now + 0.1, null, 0.3); break;
+      case 'milestone': [523.25, 659.25, 783.99, 659.25, 1046.5].forEach((f, i) => this.tone(f, 0.3, 'triangle', 0.08, now + i * 0.12)); break;
+      case 'space': this.tone(330, 0.3, 'sine', 0.1); this.tone(330, 0.3, 'sine', 0.04, now + 0.15); break;
+      case 'other': this.tone(180, 0.3, 'sine', 0.1, now, null, 520); break;
+      case 'start': [261.63, 392, 523.25, 783.99].forEach((f, i) => this.tone(f, 0.4, 'triangle', 0.1, now + i * 0.07)); break;
+      case 'book': this.noise(0.12, 0.15, arg === 'open' ? 400 : 300); break;
+      case 'page': this.noise(0.2, 0.08, 3500, now, null, 0.5); break;
+      case 'tap': this.tone(800, 0.05, 'sine', 0.06); break;
+      case 'hold': this.tone(300, 1.5, 'sine', 0.05, now, null, 900); break;
+      case 'open': case 'toggle': this.tone(1200, 0.04, 'square', 0.03); break;
+      case 'flyin': for (let i = 0; i < 4; i++) this.noise(0.08, 0.04, 800, now + i * 0.18); break;
+      case 'splash': this.noise(0.4, 0.12, 1500, now, null, 0.4); break;
+      case 'geyser': this.noise(0.8, 0.04, 5000, now, null, 0.3); break;
+      case 'peep': [0, 0.15, 0.3].forEach((d) => this.tone(2200, 0.08, 'sine', 0.04, now + d, null, 2800)); break;
+      case 'music': {
+        if (arg === 'celebration') [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5].forEach((f, i) => this.tone(f, 0.4, 'triangle', 0.1, now + i * 0.18));
+        break;
+      }
+    }
+  }
+}
+
+function pitchFor(id: string): number {
+  // Big dinosaurs get lower placeholder voices, small ones higher.
+  const name = id.replace(/^vo_(hello|fact|hiding)_/, '');
+  const huge = ['brachiosaurus', 'diplodocus', 'tyrannosaurus'];
+  const small = ['fukuiraptor', 'juravenator', 'oviraptor', 'velociraptor'];
+  if (huge.includes(name)) return 0.6;
+  if (small.includes(name)) return 1.7;
+  return 1.0 + ((name.length * 7) % 5) / 10;
+}
+
+export const audio = new DinoAudio();

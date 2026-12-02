@@ -9,6 +9,18 @@
 | **Reward** | Each dinosaur joins the **Dinodex**, which lives in the Archive afterwards |
 | **Depends on** | Planet runs from the star map, and the world loading screen (see [ROADMAP.md](../ROADMAP.md)) |
 
+> **Grey box is playable.** [`/dino-world`](../../src/pages/dino-world.astro)
+> ("Dino Letters") is step 1 of the build order below, built as a web page so
+> the loop can be tried with a real three-year-old before any Bevy work. It
+> uses the 26 dinosaurs, five zones and Dinodex from this card, tuned for the
+> youngest players: the target key glows on a big on-screen keyboard that
+> mirrors the real one, so the game teaches *where* each letter lives. The
+> full asset briefs it needs are in
+> [docs/dino-world/SOUND-LIST.md](../../docs/dino-world/SOUND-LIST.md) and
+> [docs/dino-world/SPRITE-LIST.md](../../docs/dino-world/SPRITE-LIST.md); see
+> [docs/dino-world/README.md](../../docs/dino-world/README.md) for how it
+> differs from this card.
+
 ## 1. The pitch
 
 The Crescent drops Astro on a green, friendly dinosaur planet. Twenty-six

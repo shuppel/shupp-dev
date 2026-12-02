@@ -1,0 +1,279 @@
+# Dino Letters: sprite list
+
+Every sprite, animation, background and interface piece the game needs.
+Generated from `src/lib/dino-world/sprites.ts` by `npm run dino:lists`;
+edit that file, not this one.
+
+**Total: 179 files, 1298 animation frames.** The explorer: 2 · The 26 dinosaurs: 78 · World and backgrounds: 34 · Props: 27 · Effects: 16 · Interface: 15 · Dinodex: 6 · Type: 1.
+
+## Style
+
+- Friendly first: big eyes, round shapes, soft outlines, smiles, no bared
+  teeth, nothing that reads as scary. Volcanoes steam; they never erupt.
+- Bright, saturated, high contrast against the sky, so a dinosaur reads at a
+  glance even when only its head peeks over a bush.
+- Dinosaurs face **left** (toward Astro, who walks left to right). Mirroring
+  is done in code.
+- The placeholder art in `src/lib/dino-world/art.ts` sets the colours and
+  silhouettes for each dinosaur; treat it as a colour script, not a style.
+
+## Delivery
+
+- PNG with alpha, at 2× logical size (the sizes below are source sizes).
+  Sheets are row-major, one animation per row, with timings in
+  `sprite_map.json` as in the Atlas art pack.
+- Drop each file at `public/dino-world/sprites/<file>` and add it to
+  `DELIVERED` in `sprites.ts`; the game shows it instead of the
+  placeholder. Files can arrive one at a time.
+- Dinosaur cell sizes match the Atlas size classes in
+  `atlas/roadmap/dino-world.md`, so the same sheets serve the Bevy world.
+
+## The explorer (2)
+
+Astro the Archivist, the player character.
+
+| Id | File | Size | Animations | Notes |
+| --- | --- | --- | --- | --- |
+| `astro_sheet` | `cast/astro/sheet.png` | 192 × 256 per cell, pivot 96, 248 | idle (4, loop): Breathing, small hat wobble<br>walk (6, loop): Happy bouncy walk along the trail (about 8 fps)<br>point (4): Points at the bush where a dinosaur is hiding, then holds<br>look_keyboard (4): Glances down toward the keyboard while the prompt plays<br>cheer (6): Jumps with both arms up when a dinosaur is found<br>wave (6, loop): Waves at the dinosaur that just said hello<br>giggle (4): Little laugh when a different letter is pressed (never sad or disappointed)<br>book_open (6): Opens the Dinodex and holds it up<br>dance (8, loop): Victory dance at the end | Astro the Archivist in field gear (safari hat, satchel, the Dinodex book). Facing right only; the trail scrolls left to right. Chunky, round, readable at small size. |
+| `astro_portrait` | `cast/astro/portrait.png` | 256 × 256, 4 mouth shapes | static | Astro head for the title screen and the intro line. Mouth shapes: closed, open, wide, smile. |
+
+## The 26 dinosaurs (78)
+
+Three files each: an animation sheet, a Dinodex card illustration and a head icon. Every dinosaur uses the same nine animations so the game code treats them alike.
+
+### Animations on every dinosaur sheet
+
+| Row | Animation | Frames | Loop | What it shows |
+| --- | --- | --- | --- | --- |
+| 1 | hide_peek | 4 | yes | Behind the bush: only the top of the head and eyes peek over, blinking and looking around |
+| 2 | giggle | 4 | no | Still hidden: wiggles and giggles when a different key is pressed |
+| 3 | jump_out | 6 | no | Bursts up and out from behind the bush, lands with a little squash |
+| 4 | cheer | 6 | no | Happy celebration in character |
+| 5 | talk | 4 | yes | Mouth open and close while its hello and fact play |
+| 6 | idle | 4 | yes | Breathing, tail sway, blinks |
+| 7 | wave | 4 | yes | Waves a foot, tail or head bob goodbye as Astro walks on |
+| 8 | walk | 6 | yes | Trots in from the side |
+| 9 | happy_bounce | 4 | no | Already found: bounces when its letter is pressed again |
+
+### Per dinosaur
+
+| Id | File | Size | Notes |
+| --- | --- | --- | --- |
+| `dino_ankylosaurus_sheet` | `cast/dinos/ankylosaurus/sheet.png` | 384 × 384 (96 × 96 logical, pivot 192, 376) | A for Ankylosaurus (medium, armored, plants). Faces left toward Astro; right-facing is mirrored in code. Friendly: big eyes, soft shapes, a smile, no bared teeth. Fact it says: "I have a big club on my tail!" Cheer: wags its club tail like a puppy. |
+| `dino_ankylosaurus_card` | `cast/dinos/ankylosaurus/card.png` | 512 × 640 | Ankylosaurus illustration for its Dinodex card, front three-quarter view, a little more detail than the sheet. |
+| `dino_ankylosaurus_icon` | `cast/dinos/ankylosaurus/icon.png` | 96 × 96 | Ankylosaurus head icon, shown in its hatched egg in the egg row and in the Dinodex grid. |
+| `dino_brachiosaurus_sheet` | `cast/dinos/brachiosaurus/sheet.png` | 768 × 768 (192 × 192 logical, pivot 384, 756) | B for Brachiosaurus (huge, sauropod, plants). Faces left toward Astro; right-facing is mirrored in code. Friendly: big eyes, soft shapes, a smile, no bared teeth. Fact it says: "I am taller than a house!" Cheer: stretches its neck up high and wiggles its head. |
+| `dino_brachiosaurus_card` | `cast/dinos/brachiosaurus/card.png` | 512 × 640 | Brachiosaurus illustration for its Dinodex card, front three-quarter view, a little more detail than the sheet. |
+| `dino_brachiosaurus_icon` | `cast/dinos/brachiosaurus/icon.png` | 96 × 96 | Brachiosaurus head icon, shown in its hatched egg in the egg row and in the Dinodex grid. |
+| `dino_ceratosaurus_sheet` | `cast/dinos/ceratosaurus/sheet.png` | 384 × 384 (96 × 96 logical, pivot 192, 376) | C for Ceratosaurus (medium, theropod, meat). Faces left toward Astro; right-facing is mirrored in code. Friendly: big eyes, soft shapes, a smile, no bared teeth. Fact it says: "I have a horn on my nose!" Cheer: jumps, spins and smiles. |
+| `dino_ceratosaurus_card` | `cast/dinos/ceratosaurus/card.png` | 512 × 640 | Ceratosaurus illustration for its Dinodex card, front three-quarter view, a little more detail than the sheet. |
+| `dino_ceratosaurus_icon` | `cast/dinos/ceratosaurus/icon.png` | 96 × 96 | Ceratosaurus head icon, shown in its hatched egg in the egg row and in the Dinodex grid. |
+| `dino_diplodocus_sheet` | `cast/dinos/diplodocus/sheet.png` | 768 × 768 (192 × 192 logical, pivot 384, 756) | D for Diplodocus (huge, sauropod, plants). Faces left toward Astro; right-facing is mirrored in code. Friendly: big eyes, soft shapes, a smile, no bared teeth. Fact it says: "My tail is super, super long!" Cheer: whips its tail in a big happy swoosh. |
+| `dino_diplodocus_card` | `cast/dinos/diplodocus/card.png` | 512 × 640 | Diplodocus illustration for its Dinodex card, front three-quarter view, a little more detail than the sheet. |
+| `dino_diplodocus_icon` | `cast/dinos/diplodocus/icon.png` | 96 × 96 | Diplodocus head icon, shown in its hatched egg in the egg row and in the Dinodex grid. |
+| `dino_edmontosaurus_sheet` | `cast/dinos/edmontosaurus/sheet.png` | 640 × 512 (160 × 128 logical, pivot 320, 500) | E for Edmontosaurus (large, hadrosaur, plants). Faces left toward Astro; right-facing is mirrored in code. Friendly: big eyes, soft shapes, a smile, no bared teeth. Fact it says: "I have a beak like a duck!" Cheer: jumps, spins and smiles. |
+| `dino_edmontosaurus_card` | `cast/dinos/edmontosaurus/card.png` | 512 × 640 | Edmontosaurus illustration for its Dinodex card, front three-quarter view, a little more detail than the sheet. |
+| `dino_edmontosaurus_icon` | `cast/dinos/edmontosaurus/icon.png` | 96 × 96 | Edmontosaurus head icon, shown in its hatched egg in the egg row and in the Dinodex grid. |
+| `dino_fukuiraptor_sheet` | `cast/dinos/fukuiraptor/sheet.png` | 192 × 256 (48 × 64 logical, pivot 96, 248) | F for Fukuiraptor (small, raptor, meat). Faces left toward Astro; right-facing is mirrored in code. Friendly: big eyes, soft shapes, a smile, no bared teeth. Fact it says: "I can run really fast!" Cheer: jumps, spins and smiles. |
+| `dino_fukuiraptor_card` | `cast/dinos/fukuiraptor/card.png` | 512 × 640 | Fukuiraptor illustration for its Dinodex card, front three-quarter view, a little more detail than the sheet. |
+| `dino_fukuiraptor_icon` | `cast/dinos/fukuiraptor/icon.png` | 96 × 96 | Fukuiraptor head icon, shown in its hatched egg in the egg row and in the Dinodex grid. |
+| `dino_gallimimus_sheet` | `cast/dinos/gallimimus/sheet.png` | 384 × 384 (96 × 96 logical, pivot 192, 376) | G for Gallimimus (medium, raptor, both). Faces left toward Astro; right-facing is mirrored in code. Friendly: big eyes, soft shapes, a smile, no bared teeth. Fact it says: "I run like an ostrich!" Cheer: jumps, spins and smiles. |
+| `dino_gallimimus_card` | `cast/dinos/gallimimus/card.png` | 512 × 640 | Gallimimus illustration for its Dinodex card, front three-quarter view, a little more detail than the sheet. |
+| `dino_gallimimus_icon` | `cast/dinos/gallimimus/icon.png` | 96 × 96 | Gallimimus head icon, shown in its hatched egg in the egg row and in the Dinodex grid. |
+| `dino_hadrosaurus_sheet` | `cast/dinos/hadrosaurus/sheet.png` | 640 × 512 (160 × 128 logical, pivot 320, 500) | H for Hadrosaurus (large, hadrosaur, plants). Faces left toward Astro; right-facing is mirrored in code. Friendly: big eyes, soft shapes, a smile, no bared teeth. Fact it says: "I munch lots and lots of leaves!" Cheer: jumps, spins and smiles. |
+| `dino_hadrosaurus_card` | `cast/dinos/hadrosaurus/card.png` | 512 × 640 | Hadrosaurus illustration for its Dinodex card, front three-quarter view, a little more detail than the sheet. |
+| `dino_hadrosaurus_icon` | `cast/dinos/hadrosaurus/icon.png` | 96 × 96 | Hadrosaurus head icon, shown in its hatched egg in the egg row and in the Dinodex grid. |
+| `dino_iguanodon_sheet` | `cast/dinos/iguanodon/sheet.png` | 640 × 512 (160 × 128 logical, pivot 320, 500) | I for Iguanodon (large, hadrosaur, plants). Faces left toward Astro; right-facing is mirrored in code. Friendly: big eyes, soft shapes, a smile, no bared teeth. Fact it says: "I have spiky thumbs!" Cheer: jumps, spins and smiles. |
+| `dino_iguanodon_card` | `cast/dinos/iguanodon/card.png` | 512 × 640 | Iguanodon illustration for its Dinodex card, front three-quarter view, a little more detail than the sheet. |
+| `dino_iguanodon_icon` | `cast/dinos/iguanodon/icon.png` | 96 × 96 | Iguanodon head icon, shown in its hatched egg in the egg row and in the Dinodex grid. |
+| `dino_juravenator_sheet` | `cast/dinos/juravenator/sheet.png` | 192 × 256 (48 × 64 logical, pivot 96, 248) | J for Juravenator (small, raptor, meat). Faces left toward Astro; right-facing is mirrored in code. Friendly: big eyes, soft shapes, a smile, no bared teeth. Fact it says: "I am small and quick!" Cheer: jumps, spins and smiles. |
+| `dino_juravenator_card` | `cast/dinos/juravenator/card.png` | 512 × 640 | Juravenator illustration for its Dinodex card, front three-quarter view, a little more detail than the sheet. |
+| `dino_juravenator_icon` | `cast/dinos/juravenator/icon.png` | 96 × 96 | Juravenator head icon, shown in its hatched egg in the egg row and in the Dinodex grid. |
+| `dino_kentrosaurus_sheet` | `cast/dinos/kentrosaurus/sheet.png` | 384 × 384 (96 × 96 logical, pivot 192, 376) | K for Kentrosaurus (medium, plated, plants). Faces left toward Astro; right-facing is mirrored in code. Friendly: big eyes, soft shapes, a smile, no bared teeth. Fact it says: "I have spikes on my back!" Cheer: jumps, spins and smiles. |
+| `dino_kentrosaurus_card` | `cast/dinos/kentrosaurus/card.png` | 512 × 640 | Kentrosaurus illustration for its Dinodex card, front three-quarter view, a little more detail than the sheet. |
+| `dino_kentrosaurus_icon` | `cast/dinos/kentrosaurus/icon.png` | 96 × 96 | Kentrosaurus head icon, shown in its hatched egg in the egg row and in the Dinodex grid. |
+| `dino_lambeosaurus_sheet` | `cast/dinos/lambeosaurus/sheet.png` | 640 × 512 (160 × 128 logical, pivot 320, 500) | L for Lambeosaurus (large, hadrosaur, plants). Faces left toward Astro; right-facing is mirrored in code. Friendly: big eyes, soft shapes, a smile, no bared teeth. Fact it says: "I have a round crest on my head!" Cheer: jumps, spins and smiles. |
+| `dino_lambeosaurus_card` | `cast/dinos/lambeosaurus/card.png` | 512 × 640 | Lambeosaurus illustration for its Dinodex card, front three-quarter view, a little more detail than the sheet. |
+| `dino_lambeosaurus_icon` | `cast/dinos/lambeosaurus/icon.png` | 96 × 96 | Lambeosaurus head icon, shown in its hatched egg in the egg row and in the Dinodex grid. |
+| `dino_maiasaura_sheet` | `cast/dinos/maiasaura/sheet.png` | 640 × 512 (160 × 128 logical, pivot 320, 500) | M for Maiasaura (large, hadrosaur, plants). Faces left toward Astro; right-facing is mirrored in code. Friendly: big eyes, soft shapes, a smile, no bared teeth. Fact it says: "I take good care of my babies!" Cheer: a baby pops up beside it and they cheer together. |
+| `dino_maiasaura_card` | `cast/dinos/maiasaura/card.png` | 512 × 640 | Maiasaura illustration for its Dinodex card, front three-quarter view, a little more detail than the sheet. |
+| `dino_maiasaura_icon` | `cast/dinos/maiasaura/icon.png` | 96 × 96 | Maiasaura head icon, shown in its hatched egg in the egg row and in the Dinodex grid. |
+| `dino_nodosaurus_sheet` | `cast/dinos/nodosaurus/sheet.png` | 384 × 384 (96 × 96 logical, pivot 192, 376) | N for Nodosaurus (medium, armored, plants). Faces left toward Astro; right-facing is mirrored in code. Friendly: big eyes, soft shapes, a smile, no bared teeth. Fact it says: "I wear bumpy armor!" Cheer: jumps, spins and smiles. |
+| `dino_nodosaurus_card` | `cast/dinos/nodosaurus/card.png` | 512 × 640 | Nodosaurus illustration for its Dinodex card, front three-quarter view, a little more detail than the sheet. |
+| `dino_nodosaurus_icon` | `cast/dinos/nodosaurus/icon.png` | 96 × 96 | Nodosaurus head icon, shown in its hatched egg in the egg row and in the Dinodex grid. |
+| `dino_oviraptor_sheet` | `cast/dinos/oviraptor/sheet.png` | 192 × 256 (48 × 64 logical, pivot 96, 248) | O for Oviraptor (small, raptor, both). Faces left toward Astro; right-facing is mirrored in code. Friendly: big eyes, soft shapes, a smile, no bared teeth. Fact it says: "I sit on my eggs to keep them warm!" Cheer: flaps its feathered arms and shows off an egg. |
+| `dino_oviraptor_card` | `cast/dinos/oviraptor/card.png` | 512 × 640 | Oviraptor illustration for its Dinodex card, front three-quarter view, a little more detail than the sheet. |
+| `dino_oviraptor_icon` | `cast/dinos/oviraptor/icon.png` | 96 × 96 | Oviraptor head icon, shown in its hatched egg in the egg row and in the Dinodex grid. |
+| `dino_parasaurolophus_sheet` | `cast/dinos/parasaurolophus/sheet.png` | 640 × 512 (160 × 128 logical, pivot 320, 500) | P for Parasaurolophus (large, hadrosaur, plants). Faces left toward Astro; right-facing is mirrored in code. Friendly: big eyes, soft shapes, a smile, no bared teeth. Fact it says: "My crest goes toot, toot!" Cheer: toots through its crest, music notes pop out. |
+| `dino_parasaurolophus_card` | `cast/dinos/parasaurolophus/card.png` | 512 × 640 | Parasaurolophus illustration for its Dinodex card, front three-quarter view, a little more detail than the sheet. |
+| `dino_parasaurolophus_icon` | `cast/dinos/parasaurolophus/icon.png` | 96 × 96 | Parasaurolophus head icon, shown in its hatched egg in the egg row and in the Dinodex grid. |
+| `dino_qianzhousaurus_sheet` | `cast/dinos/qianzhousaurus/sheet.png` | 640 × 512 (160 × 128 logical, pivot 320, 500) | Q for Qianzhousaurus (large, theropod, meat). Faces left toward Astro; right-facing is mirrored in code. Friendly: big eyes, soft shapes, a smile, no bared teeth. Fact it says: "I have a long, long nose!" Cheer: jumps, spins and smiles. |
+| `dino_qianzhousaurus_card` | `cast/dinos/qianzhousaurus/card.png` | 512 × 640 | Qianzhousaurus illustration for its Dinodex card, front three-quarter view, a little more detail than the sheet. |
+| `dino_qianzhousaurus_icon` | `cast/dinos/qianzhousaurus/icon.png` | 96 × 96 | Qianzhousaurus head icon, shown in its hatched egg in the egg row and in the Dinodex grid. |
+| `dino_rajasaurus_sheet` | `cast/dinos/rajasaurus/sheet.png` | 640 × 512 (160 × 128 logical, pivot 320, 500) | R for Rajasaurus (large, theropod, meat). Faces left toward Astro; right-facing is mirrored in code. Friendly: big eyes, soft shapes, a smile, no bared teeth. Fact it says: "I have a bump on my head!" Cheer: jumps, spins and smiles. |
+| `dino_rajasaurus_card` | `cast/dinos/rajasaurus/card.png` | 512 × 640 | Rajasaurus illustration for its Dinodex card, front three-quarter view, a little more detail than the sheet. |
+| `dino_rajasaurus_icon` | `cast/dinos/rajasaurus/icon.png` | 96 × 96 | Rajasaurus head icon, shown in its hatched egg in the egg row and in the Dinodex grid. |
+| `dino_stegosaurus_sheet` | `cast/dinos/stegosaurus/sheet.png` | 640 × 512 (160 × 128 logical, pivot 320, 500) | S for Stegosaurus (large, plated, plants). Faces left toward Astro; right-facing is mirrored in code. Friendly: big eyes, soft shapes, a smile, no bared teeth. Fact it says: "I have big plates on my back!" Cheer: plates glow and it does a little hop. |
+| `dino_stegosaurus_card` | `cast/dinos/stegosaurus/card.png` | 512 × 640 | Stegosaurus illustration for its Dinodex card, front three-quarter view, a little more detail than the sheet. |
+| `dino_stegosaurus_icon` | `cast/dinos/stegosaurus/icon.png` | 96 × 96 | Stegosaurus head icon, shown in its hatched egg in the egg row and in the Dinodex grid. |
+| `dino_tyrannosaurus_sheet` | `cast/dinos/tyrannosaurus/sheet.png` | 768 × 768 (192 × 192 logical, pivot 384, 756) | T for Tyrannosaurus (huge, theropod, meat). Faces left toward Astro; right-facing is mirrored in code. Friendly: big eyes, soft shapes, a smile, no bared teeth. Fact it says: "I have a great big ROAR!" Cheer: a huge happy roar with tiny arms waving. |
+| `dino_tyrannosaurus_card` | `cast/dinos/tyrannosaurus/card.png` | 512 × 640 | Tyrannosaurus illustration for its Dinodex card, front three-quarter view, a little more detail than the sheet. |
+| `dino_tyrannosaurus_icon` | `cast/dinos/tyrannosaurus/icon.png` | 96 × 96 | Tyrannosaurus head icon, shown in its hatched egg in the egg row and in the Dinodex grid. |
+| `dino_utahraptor_sheet` | `cast/dinos/utahraptor/sheet.png` | 384 × 384 (96 × 96 logical, pivot 192, 376) | U for Utahraptor (medium, raptor, meat). Faces left toward Astro; right-facing is mirrored in code. Friendly: big eyes, soft shapes, a smile, no bared teeth. Fact it says: "I have big curvy claws!" Cheer: jumps, spins and smiles. |
+| `dino_utahraptor_card` | `cast/dinos/utahraptor/card.png` | 512 × 640 | Utahraptor illustration for its Dinodex card, front three-quarter view, a little more detail than the sheet. |
+| `dino_utahraptor_icon` | `cast/dinos/utahraptor/icon.png` | 96 × 96 | Utahraptor head icon, shown in its hatched egg in the egg row and in the Dinodex grid. |
+| `dino_velociraptor_sheet` | `cast/dinos/velociraptor/sheet.png` | 192 × 256 (48 × 64 logical, pivot 96, 248) | V for Velociraptor (small, raptor, meat). Faces left toward Astro; right-facing is mirrored in code. Friendly: big eyes, soft shapes, a smile, no bared teeth. Fact it says: "I am covered in feathers!" Cheer: jumps, spins and smiles. |
+| `dino_velociraptor_card` | `cast/dinos/velociraptor/card.png` | 512 × 640 | Velociraptor illustration for its Dinodex card, front three-quarter view, a little more detail than the sheet. |
+| `dino_velociraptor_icon` | `cast/dinos/velociraptor/icon.png` | 96 × 96 | Velociraptor head icon, shown in its hatched egg in the egg row and in the Dinodex grid. |
+| `dino_wuerhosaurus_sheet` | `cast/dinos/wuerhosaurus/sheet.png` | 640 × 512 (160 × 128 logical, pivot 320, 500) | W for Wuerhosaurus (large, plated, plants). Faces left toward Astro; right-facing is mirrored in code. Friendly: big eyes, soft shapes, a smile, no bared teeth. Fact it says: "I have flat plates on my back!" Cheer: jumps, spins and smiles. |
+| `dino_wuerhosaurus_card` | `cast/dinos/wuerhosaurus/card.png` | 512 × 640 | Wuerhosaurus illustration for its Dinodex card, front three-quarter view, a little more detail than the sheet. |
+| `dino_wuerhosaurus_icon` | `cast/dinos/wuerhosaurus/icon.png` | 96 × 96 | Wuerhosaurus head icon, shown in its hatched egg in the egg row and in the Dinodex grid. |
+| `dino_xenoceratops_sheet` | `cast/dinos/xenoceratops/sheet.png` | 640 × 512 (160 × 128 logical, pivot 320, 500) | X for Xenoceratops (large, ceratopsian, plants). Faces left toward Astro; right-facing is mirrored in code. Friendly: big eyes, soft shapes, a smile, no bared teeth. Fact it says: "I have lots and lots of horns!" Cheer: jumps, spins and smiles. |
+| `dino_xenoceratops_card` | `cast/dinos/xenoceratops/card.png` | 512 × 640 | Xenoceratops illustration for its Dinodex card, front three-quarter view, a little more detail than the sheet. |
+| `dino_xenoceratops_icon` | `cast/dinos/xenoceratops/icon.png` | 96 × 96 | Xenoceratops head icon, shown in its hatched egg in the egg row and in the Dinodex grid. |
+| `dino_yutyrannus_sheet` | `cast/dinos/yutyrannus/sheet.png` | 640 × 512 (160 × 128 logical, pivot 320, 500) | Y for Yutyrannus (large, theropod, meat). Faces left toward Astro; right-facing is mirrored in code. Friendly: big eyes, soft shapes, a smile, no bared teeth. Fact it says: "I am fluffy, like a big chick!" Cheer: jumps, spins and smiles. |
+| `dino_yutyrannus_card` | `cast/dinos/yutyrannus/card.png` | 512 × 640 | Yutyrannus illustration for its Dinodex card, front three-quarter view, a little more detail than the sheet. |
+| `dino_yutyrannus_icon` | `cast/dinos/yutyrannus/icon.png` | 96 × 96 | Yutyrannus head icon, shown in its hatched egg in the egg row and in the Dinodex grid. |
+| `dino_zuniceratops_sheet` | `cast/dinos/zuniceratops/sheet.png` | 384 × 384 (96 × 96 logical, pivot 192, 376) | Z for Zuniceratops (medium, ceratopsian, plants). Faces left toward Astro; right-facing is mirrored in code. Friendly: big eyes, soft shapes, a smile, no bared teeth. Fact it says: "I have two big horns!" Cheer: jumps, spins and smiles. |
+| `dino_zuniceratops_card` | `cast/dinos/zuniceratops/card.png` | 512 × 640 | Zuniceratops illustration for its Dinodex card, front three-quarter view, a little more detail than the sheet. |
+| `dino_zuniceratops_icon` | `cast/dinos/zuniceratops/icon.png` | 96 × 96 | Zuniceratops head icon, shown in its hatched egg in the egg row and in the Dinodex grid. |
+
+## World and backgrounds (34)
+
+Five zones in trail order, each with a parallax set, plus the title screen.
+
+| Id | File | Size | Animations | Notes |
+| --- | --- | --- | --- | --- |
+| `title_background` | `scenes/title/background.png` | 1920 × 1080 | static | Title screen: a sunny valley with a few dinosaurs peeking from bushes, Astro in front, space for the logo at the top. |
+| `meadow_sky` | `scenes/meadow/sky.png` | 1920 × 1080 | static | Sunny Meadow sky (letters ABCDE). Static, does not scroll. Placeholder colours #7cc8f2 → #d8f1ff. |
+| `meadow_far` | `scenes/meadow/far.png` | 2400 × 600, tiles horizontally | static | Sunny Meadow far layer (scrolls at 0.15×): rolling green hills, puffy clouds |
+| `meadow_near` | `scenes/meadow/near.png` | 2000 × 600, tiles horizontally | static | Sunny Meadow near layer (scrolls at 0.45×): round trees and bushes |
+| `meadow_ground` | `scenes/meadow/ground.png` | 512 × 360, tiles horizontally | static | Sunny Meadow ground strip under the trail with a dirt path through it. |
+| `meadow_props` | `scenes/meadow/props.png` | 160 × 160 per cell, 6 cells | static | Sunny Meadow small trail props: flowers, small conifer, boulder, mushrooms, butterfly (4-frame), log. Static, or 4-frame sway where noted. |
+| `meadow_banner` | `scenes/meadow/banner.png` | 1200 × 240 | static | Zone banner art for "Sunny Meadow" arrival (the name is drawn as text on top). |
+| `fern_forest_sky` | `scenes/fern_forest/sky.png` | 1920 × 1080 | static | Fern Forest sky (letters FGHIJ). Static, does not scroll. Placeholder colours #6fbfa8 → #d6f5e3. |
+| `fern_forest_far` | `scenes/fern_forest/far.png` | 2400 × 600, tiles horizontally | static | Fern Forest far layer (scrolls at 0.15×): misty silhouettes of giant ferns and conifers |
+| `fern_forest_near` | `scenes/fern_forest/near.png` | 2000 × 600, tiles horizontally | static | Fern Forest near layer (scrolls at 0.45×): big fern fronds and cycads |
+| `fern_forest_ground` | `scenes/fern_forest/ground.png` | 512 × 360, tiles horizontally | static | Fern Forest ground strip under the trail with a dirt path through it. |
+| `fern_forest_props` | `scenes/fern_forest/props.png` | 160 × 160 per cell, 6 cells | static | Fern Forest small trail props: fern (4-frame sway), cycad, mossy rock, mushroom ring, dragonfly (4-frame), stump. Static, or 4-frame sway where noted. |
+| `fern_forest_banner` | `scenes/fern_forest/banner.png` | 1200 × 240 | static | Zone banner art for "Fern Forest" arrival (the name is drawn as text on top). |
+| `river_delta_sky` | `scenes/river_delta/sky.png` | 1920 × 1080 | static | River Delta sky (letters KLMNO). Static, does not scroll. Placeholder colours #73b9f0 → #e3f6ff. |
+| `river_delta_far` | `scenes/river_delta/far.png` | 2400 × 600, tiles horizontally | static | River Delta far layer (scrolls at 0.15×): wide river shining in the distance, low hills |
+| `river_delta_near` | `scenes/river_delta/near.png` | 2000 × 600, tiles horizontally | static | River Delta near layer (scrolls at 0.45×): riverbank with reeds and a band of blue water |
+| `river_delta_ground` | `scenes/river_delta/ground.png` | 512 × 360, tiles horizontally | static | River Delta ground strip under the trail with a dirt path through it. |
+| `river_delta_props` | `scenes/river_delta/props.png` | 160 × 160 per cell, 6 cells | static | River Delta small trail props: lily-pad puddle, reeds (4-frame sway), stepping stones, frog (4-frame), turtle, driftwood. Static, or 4-frame sway where noted. |
+| `river_delta_banner` | `scenes/river_delta/banner.png` | 1200 × 240 | static | Zone banner art for "River Delta" arrival (the name is drawn as text on top). |
+| `volcano_ridge_sky` | `scenes/volcano_ridge/sky.png` | 1920 × 1080 | static | Volcano Ridge sky (letters PQRST). Static, does not scroll. Placeholder colours #f2a96e → #ffe6c4. |
+| `volcano_ridge_far` | `scenes/volcano_ridge/far.png` | 2400 × 600, tiles horizontally | static | Volcano Ridge far layer (scrolls at 0.15×): a calm, smiling-shaped volcano with a soft steam puff (never erupting) |
+| `volcano_ridge_near` | `scenes/volcano_ridge/near.png` | 2000 × 600, tiles horizontally | static | Volcano Ridge near layer (scrolls at 0.45×): warm rocks and boulders |
+| `volcano_ridge_ground` | `scenes/volcano_ridge/ground.png` | 512 × 360, tiles horizontally | static | Volcano Ridge ground strip under the trail with a dirt path through it. |
+| `volcano_ridge_props` | `scenes/volcano_ridge/props.png` | 160 × 160 per cell, 6 cells | static | Volcano Ridge small trail props: boulder, steam vent (uses fx_steam), crystal rock, warm puddle, fossil footprint, cactus-like cycad. Static, or 4-frame sway where noted. |
+| `volcano_ridge_banner` | `scenes/volcano_ridge/banner.png` | 1200 × 240 | static | Zone banner art for "Volcano Ridge" arrival (the name is drawn as text on top). |
+| `canyon_nest_sky` | `scenes/canyon_nest/sky.png` | 1920 × 1080 | static | Canyon Nest sky (letters UVWXYZ). Static, does not scroll. Placeholder colours #ee8a8a → #ffd9b3. |
+| `canyon_nest_far` | `scenes/canyon_nest/far.png` | 2400 × 600, tiles horizontally | static | Canyon Nest far layer (scrolls at 0.15×): red canyon walls and mesas at golden hour |
+| `canyon_nest_near` | `scenes/canyon_nest/near.png` | 2000 × 600, tiles horizontally | static | Canyon Nest near layer (scrolls at 0.45×): flat-topped rock pillars with nests on top |
+| `canyon_nest_ground` | `scenes/canyon_nest/ground.png` | 512 × 360, tiles horizontally | static | Canyon Nest ground strip under the trail with a dirt path through it. |
+| `canyon_nest_props` | `scenes/canyon_nest/props.png` | 160 × 160 per cell, 6 cells | static | Canyon Nest small trail props: nest with eggs, crystals (4-frame shimmer), feather, cactus, skull-free fossil bones, tumbleweed. Static, or 4-frame sway where noted. |
+| `canyon_nest_banner` | `scenes/canyon_nest/banner.png` | 1200 × 240 | static | Zone banner art for "Canyon Nest" arrival (the name is drawn as text on top). |
+| `zone_gate` | `scenes/shared/zone_gate.png` | 384 × 512, 2 states | static | Vine archway that marks the border between zones; closed and open states. Astro walks through it. |
+| `pterosaur_flyby` | `scenes/shared/pterosaur.png` | 192 × 128 per frame | flap (6, loop): Glides across left to right | Ambient flier across the sky. |
+| `cloud_set` | `scenes/shared/clouds.png` | 512 × 256 per cell, 4 cells | static | Soft clouds that drift slowly across the sky in every zone. |
+
+## Props (27)
+
+Things on the trail.
+
+| Id | File | Size | Animations | Notes |
+| --- | --- | --- | --- | --- |
+| `hide_bush` | `props/hide_bush.png` | 880 × 520 per frame (scaled per dinosaur size) | idle (1, loop): Still<br>rustle (4): Shakes when a different key is pressed<br>poof (6): Bursts into leaves when the dinosaur jumps out | The bush each dinosaur hides behind, with a few flowers. Also drawn tinted per zone. |
+| `stone_a` | `props/stones/a.png` | 180 × 200, 2 states | static | Carved trail stone with "A". Dim until A is found, then lit with a warm glow. (Or draw one blank stone and print the letter at runtime.) |
+| `stone_b` | `props/stones/b.png` | 180 × 200, 2 states | static | Carved trail stone with "B". Dim until B is found, then lit with a warm glow. (Or draw one blank stone and print the letter at runtime.) |
+| `stone_c` | `props/stones/c.png` | 180 × 200, 2 states | static | Carved trail stone with "C". Dim until C is found, then lit with a warm glow. (Or draw one blank stone and print the letter at runtime.) |
+| `stone_d` | `props/stones/d.png` | 180 × 200, 2 states | static | Carved trail stone with "D". Dim until D is found, then lit with a warm glow. (Or draw one blank stone and print the letter at runtime.) |
+| `stone_e` | `props/stones/e.png` | 180 × 200, 2 states | static | Carved trail stone with "E". Dim until E is found, then lit with a warm glow. (Or draw one blank stone and print the letter at runtime.) |
+| `stone_f` | `props/stones/f.png` | 180 × 200, 2 states | static | Carved trail stone with "F". Dim until F is found, then lit with a warm glow. (Or draw one blank stone and print the letter at runtime.) |
+| `stone_g` | `props/stones/g.png` | 180 × 200, 2 states | static | Carved trail stone with "G". Dim until G is found, then lit with a warm glow. (Or draw one blank stone and print the letter at runtime.) |
+| `stone_h` | `props/stones/h.png` | 180 × 200, 2 states | static | Carved trail stone with "H". Dim until H is found, then lit with a warm glow. (Or draw one blank stone and print the letter at runtime.) |
+| `stone_i` | `props/stones/i.png` | 180 × 200, 2 states | static | Carved trail stone with "I". Dim until I is found, then lit with a warm glow. (Or draw one blank stone and print the letter at runtime.) |
+| `stone_j` | `props/stones/j.png` | 180 × 200, 2 states | static | Carved trail stone with "J". Dim until J is found, then lit with a warm glow. (Or draw one blank stone and print the letter at runtime.) |
+| `stone_k` | `props/stones/k.png` | 180 × 200, 2 states | static | Carved trail stone with "K". Dim until K is found, then lit with a warm glow. (Or draw one blank stone and print the letter at runtime.) |
+| `stone_l` | `props/stones/l.png` | 180 × 200, 2 states | static | Carved trail stone with "L". Dim until L is found, then lit with a warm glow. (Or draw one blank stone and print the letter at runtime.) |
+| `stone_m` | `props/stones/m.png` | 180 × 200, 2 states | static | Carved trail stone with "M". Dim until M is found, then lit with a warm glow. (Or draw one blank stone and print the letter at runtime.) |
+| `stone_n` | `props/stones/n.png` | 180 × 200, 2 states | static | Carved trail stone with "N". Dim until N is found, then lit with a warm glow. (Or draw one blank stone and print the letter at runtime.) |
+| `stone_o` | `props/stones/o.png` | 180 × 200, 2 states | static | Carved trail stone with "O". Dim until O is found, then lit with a warm glow. (Or draw one blank stone and print the letter at runtime.) |
+| `stone_p` | `props/stones/p.png` | 180 × 200, 2 states | static | Carved trail stone with "P". Dim until P is found, then lit with a warm glow. (Or draw one blank stone and print the letter at runtime.) |
+| `stone_q` | `props/stones/q.png` | 180 × 200, 2 states | static | Carved trail stone with "Q". Dim until Q is found, then lit with a warm glow. (Or draw one blank stone and print the letter at runtime.) |
+| `stone_r` | `props/stones/r.png` | 180 × 200, 2 states | static | Carved trail stone with "R". Dim until R is found, then lit with a warm glow. (Or draw one blank stone and print the letter at runtime.) |
+| `stone_s` | `props/stones/s.png` | 180 × 200, 2 states | static | Carved trail stone with "S". Dim until S is found, then lit with a warm glow. (Or draw one blank stone and print the letter at runtime.) |
+| `stone_t` | `props/stones/t.png` | 180 × 200, 2 states | static | Carved trail stone with "T". Dim until T is found, then lit with a warm glow. (Or draw one blank stone and print the letter at runtime.) |
+| `stone_u` | `props/stones/u.png` | 180 × 200, 2 states | static | Carved trail stone with "U". Dim until U is found, then lit with a warm glow. (Or draw one blank stone and print the letter at runtime.) |
+| `stone_v` | `props/stones/v.png` | 180 × 200, 2 states | static | Carved trail stone with "V". Dim until V is found, then lit with a warm glow. (Or draw one blank stone and print the letter at runtime.) |
+| `stone_w` | `props/stones/w.png` | 180 × 200, 2 states | static | Carved trail stone with "W". Dim until W is found, then lit with a warm glow. (Or draw one blank stone and print the letter at runtime.) |
+| `stone_x` | `props/stones/x.png` | 180 × 200, 2 states | static | Carved trail stone with "X". Dim until X is found, then lit with a warm glow. (Or draw one blank stone and print the letter at runtime.) |
+| `stone_y` | `props/stones/y.png` | 180 × 200, 2 states | static | Carved trail stone with "Y". Dim until Y is found, then lit with a warm glow. (Or draw one blank stone and print the letter at runtime.) |
+| `stone_z` | `props/stones/z.png` | 180 × 200, 2 states | static | Carved trail stone with "Z". Dim until Z is found, then lit with a warm glow. (Or draw one blank stone and print the letter at runtime.) |
+
+## Effects (16)
+
+Sprite-sheet effects. Several are drawn in code for now (bubbles, confetti, stars).
+
+| Id | File | Size | Animations | Notes |
+| --- | --- | --- | --- | --- |
+| `fx_letter_bubble` | `fx/letter_bubble.png` | 256 × 256 per frame | play (1) | Round soap-bubble that the pressed letter floats up in (the letter is drawn as text inside). Tinted per letter. |
+| `fx_bubble_pop` | `fx/bubble_pop.png` | 256 × 256 per frame | play (6) | The letter bubble popping at the top of the sky |
+| `fx_key_sparkle` | `fx/key_sparkle.png` | 192 × 192 per frame | play (6) | Sparkle burst on the on-screen key when any key is pressed |
+| `fx_hint_ring` | `fx/hint_ring.png` | 192 × 192 per frame | play (8, loop) | Pulsing ring around the target key on the on-screen keyboard |
+| `fx_hint_hand` | `fx/hint_hand.png` | 128 × 128 per frame | play (6, loop) | Cartoon pointing hand that bobs over the target key after several other keys |
+| `fx_leaf_burst` | `fx/leaf_burst.png` | 512 × 512 per frame | play (8) | Leaves flying out when the bush poofs |
+| `fx_star_burst` | `fx/star_burst.png` | 512 × 512 per frame | play (10) | Stars and hearts burst on a correct key |
+| `fx_egg_trail` | `fx/egg_trail.png` | 128 × 128 per frame | play (6, loop) | Sparkle trail behind the egg flying to the egg row |
+| `fx_stone_glow` | `fx/stone_glow.png` | 256 × 256 per frame | play (6, loop) | Glow on a lit letter stone |
+| `fx_footstep_dust` | `fx/footstep_dust.png` | 128 × 64 per frame | play (6) | Dust puff under walking feet |
+| `fx_ground_thump` | `fx/ground_thump.png` | 512 × 128 per frame | play (6) | Ring on the ground under huge dinosaurs (with screen shake) |
+| `fx_confetti` | `fx/confetti.png` | 1920 × 1080 per frame | play (16) | Full-screen confetti for milestones and the finale |
+| `fx_zzz` | `fx/zzz.png` | 96 × 96 per frame | play (6, loop) | Sleepy Zs (title screen dinosaurs, and an idle dinosaur after 30 s) |
+| `fx_splash` | `fx/splash.png` | 192 × 192 per frame | play (8) | River Delta splash |
+| `fx_steam` | `fx/steam.png` | 128 × 256 per frame | play (8, loop) | Geyser and volcano steam puffs |
+| `fx_hearts` | `fx/hearts.png` | 128 × 128 per frame | play (6) | Little hearts over a dinosaur when it is tapped |
+
+## Interface (15)
+
+All text is drawn at runtime in the letter font; art has no baked-in words.
+
+| Id | File | Size | Animations | Notes |
+| --- | --- | --- | --- | --- |
+| `ui_logo` | `ui/logo.png` | 1200 × 480 | static | Game logo "Dino Letters" with a dinosaur peeking over the letters. Chunky, friendly type. |
+| `ui_press_any_key` | `ui/press_any_key.png` | 640 × 160, 2 frames | static | Pulsing keycap graphic on the title screen. Picture-only (a key being pressed by a finger) so non-readers get it. |
+| `ui_keycap` | `ui/keycap.png` | 160 × 160, 5 states | static | One blank keycap, letters drawn at runtime. States: normal, pressed, target (glowing), hint (bouncing, brighter), found (with a tiny star). Also a version with the F and J home-row bump. |
+| `ui_keycap_wide` | `ui/keycap_wide.png` | 960 × 160, 3 states | static | Space bar keycap with a speaker icon ("hear it again"). States: normal, pressed, glowing. |
+| `ui_keyboard_frame` | `ui/keyboard_frame.png` | 2200 × 720, 9-slice | static | Chunky wooden or stone "keyboard tray" that holds the on-screen keys at the bottom of the screen. |
+| `ui_finger_colors` | `ui/finger_colors.png` | 160 × 160, 8 tints | static | Optional keycap tints by finger (grown-up setting), matching common typing-tutor finger colours. |
+| `ui_prompt_card` | `ui/prompt_card.png` | 480 × 360, 9-slice | static | Speech-bubble card at the top of the screen showing the big target letter, upper and lower case (B b). |
+| `ui_speaker` | `ui/speaker.png` | 96 × 96, 2 states | static | Replay button on the prompt card (normal, playing). |
+| `ui_egg_slot` | `ui/egg_slot.png` | 80 × 100, 4 states | crack (4): Egg cracks open to show the icon<br>wobble (4, loop): The next egg to find wobbles | Egg row along the top (26 slots): empty nest, egg, cracking, hatched (dinosaur icon shows through). The progress bar a non-reader can follow. |
+| `ui_book_button` | `ui/book_button.png` | 160 × 160, 3 states | static | Dinodex book button in the top corner (normal, pressed, new-page sparkle). |
+| `ui_grownup_button` | `ui/grownup_button.png` | 96 × 96, 2 states + ring | static | Small gear button for grown-ups; press and hold fills a ring before the settings open. |
+| `ui_panel` | `ui/panel.png` | 1200 × 900, 9-slice | static | Grown-up settings panel background (plain and calm; this one is for adults). |
+| `ui_toggle` | `ui/toggle.png` | 128 × 64, 2 states | static | On/off switch for settings. |
+| `ui_rotate_hint` | `ui/rotate_hint.png` | 384 × 384, 4 frames | turn (4, loop): Rotates 90 degrees and back | A phone turning sideways, for portrait phones. |
+| `ui_mode_icons` | `ui/mode_icons.png` | 128 × 128 per cell, 3 cells | static | Mode icons: Trail (footprints A to Z), Mixed-up (shuffled eggs), Free Play (a dinosaur running in). |
+
+## Dinodex (6)
+
+The collection book.
+
+| Id | File | Size | Animations | Notes |
+| --- | --- | --- | --- | --- |
+| `dex_book` | `dinodex/book.png` | 1600 × 1000 | open (6): Book opens<br>close (4): Book closes | Open field-guide book, two pages. The 26-card grid sits on it. |
+| `dex_card_frame` | `dinodex/card_frame.png` | 220 × 260, 3 states | static | Card slot in the grid: locked (silhouette and letter), new (sparkling), found (full colour). |
+| `dex_card_big` | `dinodex/card_big.png` | 900 × 1100 | static | Large card shown when a found dinosaur is tapped: big letter, the card illustration, the name and a speaker button. |
+| `dex_stamp` | `dinodex/stamp.png` | 256 × 256 | stamp (6): Thump | Footprint stamp that thumps onto a newly found card. |
+| `dex_complete_banner` | `dinodex/complete_banner.png` | 1200 × 300 | static | Ribbon banner for the finished book (text drawn at runtime). |
+| `dex_silhouette` | `dinodex/silhouette.png` | n/a | static | No art needed: silhouettes are made in code by filling each card illustration with one colour. |
+
+## Type (1)
+
+| Id | File | Size | Animations | Notes |
+| --- | --- | --- | --- | --- |
+| `font_letters` | `fonts/letters.woff2` | n/a | static | Licensed school-style font for the big letters: single-storey "a" and "g", clear "I" vs "l". Andika or a similar early-reader face. Until then the site font Hind is used. |
+
