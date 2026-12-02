@@ -836,6 +836,18 @@ fn paginate(text: &str) -> Vec<String> {
 // Input
 // ---------------------------------------------------------------------------
 
+/// The keys and taps every menu mode reads, gathered once per frame.
+#[derive(Clone, Copy)]
+struct Pressed {
+    tap: Option<Vec2>,
+    ok: bool,
+    back: bool,
+    up: bool,
+    down: bool,
+    left: bool,
+    right: bool,
+}
+
 fn input(
     keys: Res<ButtonInput<KeyCode>>,
     mouse: Res<ButtonInput<MouseButton>>,
@@ -867,364 +879,386 @@ fn input(
     if game.paused {
         return;
     }
-    let tap = crate::pointer_press(&mouse, &touches, &page_tap, &window, &frame);
-    let ok = keys.any_just_pressed([KeyCode::KeyE, KeyCode::Enter, KeyCode::Space]);
-    let back = keys.any_just_pressed([KeyCode::Escape, KeyCode::Backspace]);
-    let up = keys.any_just_pressed([KeyCode::ArrowUp, KeyCode::KeyW]);
-    let down = keys.any_just_pressed([KeyCode::ArrowDown, KeyCode::KeyS]);
-    let left = keys.any_just_pressed([KeyCode::ArrowLeft, KeyCode::KeyA]);
-    let right = keys.any_just_pressed([KeyCode::ArrowRight, KeyCode::KeyD]);
-    let close_hit = |at: Vec2| CLOSE.contains(at);
+    let p = Pressed {
+        tap: crate::pointer_press(&mouse, &touches, &page_tap, &window, &frame),
+        ok: keys.any_just_pressed([KeyCode::KeyE, KeyCode::Enter, KeyCode::Space]),
+        back: keys.any_just_pressed([KeyCode::Escape, KeyCode::Backspace]),
+        up: keys.any_just_pressed([KeyCode::ArrowUp, KeyCode::KeyW]),
+        down: keys.any_just_pressed([KeyCode::ArrowDown, KeyCode::KeyS]),
+        left: keys.any_just_pressed([KeyCode::ArrowLeft, KeyCode::KeyA]),
+        right: keys.any_just_pressed([KeyCode::ArrowRight, KeyCode::KeyD]),
+    };
 
     match game.mode {
-        Mode::Explore => {
-            // The tray is pinned to the view, which pans in portrait.
-            let tap = tap.map(|t| t - Vec2::new(frame.view_x0, 0.0));
-            let tray_tap = |r: Rect| ui.tray && tap.is_some_and(|t| r.contains(t));
-            if keys.any_just_pressed([KeyCode::Escape, KeyCode::KeyC, KeyCode::Tab]) || tray_tap(MENU_BTN) {
-                ui.tray = false;
-                game.request = Some(Request::Menu);
-            } else if keys.just_pressed(KeyCode::KeyM) || tray_tap(MAP_BTN) {
-                // M and the tray's map button open the ship map; the bridge's star console has the planets.
-                ui.tray = false;
-                game.request = Some(Request::Ship);
-            } else if tray_tap(SOUND_BTN) {
-                // The tray stays open so the icon visibly flips.
-                game.sound = !game.sound;
-                bridge::emit("sound", if game.sound { "on" } else { "off" });
-            } else if let Some(t) = tap {
-                // The sliver opens the tray; its chevron, or any tap elsewhere, closes it.
-                ui.tray = if ui.tray { false } else { SLIVER.contains(t) };
-            }
-        }
-        Mode::Dialogue => {
-            if ok || tap.is_some() || back {
-                let Some(d) = ui.dialogue.as_mut() else { return };
-                let len = d.lines[d.idx].text.chars().count() as f32;
-                if d.shown < len && !back {
-                    d.shown = len;
-                } else if d.idx + 1 < d.lines.len() && !back {
-                    d.idx += 1;
-                    d.shown = 0.0;
-                    ui.dirty = true;
-                } else {
-                    let after = d.after.take();
-                    ui.dialogue = None;
-                    game.mode = Mode::Explore;
-                    game.request = after;
-                    ui.dirty = true;
-                }
-            }
-        }
-        Mode::Terminal => {
-            let Some(term) = ui.terminal.as_mut() else { return };
-            let before = (term.sel, term.query.clone());
-            // Letters type into the search box, so only the arrows move the cursor here.
-            let mut close = keys.just_pressed(KeyCode::Escape) && term.query.is_empty();
-            if keys.just_pressed(KeyCode::Escape) && !term.query.is_empty() {
-                term.query.clear();
-                term.refilter();
-            }
-            if let Some(q) = game.search.take() {
-                term.query = q;
-                term.refilter();
-            }
-            for key in &typed_keys {
-                use bevy::input::keyboard::Key;
-                match key {
-                    Key::Character(c) if c.chars().all(|ch| !ch.is_control()) && term.query.chars().count() < 28 => {
-                        term.query.push_str(c);
-                        term.refilter();
-                    }
-                    Key::Space if !term.query.is_empty() => {
-                        term.query.push(' ');
-                        term.refilter();
-                    }
-                    Key::Backspace => {
-                        term.query.pop();
-                        term.refilter();
-                    }
-                    _ => {}
-                }
-            }
-            let n = term.hits.len();
-            let up = keys.just_pressed(KeyCode::ArrowUp);
-            let down = keys.just_pressed(KeyCode::ArrowDown);
-            if up && term.sel > 0 {
-                term.sel -= 1;
-            }
-            if down && term.sel + 1 < n {
-                term.sel += 1;
-            }
-            if keys.just_pressed(KeyCode::PageUp) {
-                term.sel = term.sel.saturating_sub(T_ROWS);
-            }
-            if keys.just_pressed(KeyCode::PageDown) && n > 0 {
-                term.sel = (term.sel + T_ROWS).min(n - 1);
-            }
-            if keys.just_pressed(KeyCode::Home) {
-                term.sel = 0;
-            }
-            if keys.just_pressed(KeyCode::End) && n > 0 {
-                term.sel = n - 1;
-            }
-            let mut open = keys.just_pressed(KeyCode::Enter) && n > 0;
-            if let Some(at) = tap {
-                if close_hit(at) {
-                    close = true;
-                } else if let Some(i) = terminal_row_at(at, term.sel, n) {
-                    // A tap only selects and previews; opening the page is the button's job.
-                    term.sel = i;
-                } else if OPEN_BTN.contains(at) && n > 0 {
-                    open = true;
-                }
-            }
-            if open {
-                if let Some(it) = term.current() {
-                    bridge::emit("open", &it.href);
-                }
-            }
-            let changed = term.sel != before.0 || term.query != before.1;
-            if changed {
-                emit_preview(Some(term));
-            }
-            if changed || close {
-                ui.dirty = true;
-            }
-            if close {
-                game.mode = Mode::Explore;
-                ui.dirty = true;
-                bridge::emit("terminal", "");
-                emit_preview(None);
-            }
-        }
-        Mode::Ship => {
-            // The ship map: fast travel between the Atlier's rooms. Hovering a
-            // room highlights it.
-            let n = ROOMS.len();
-            if let Some(c) = window.cursor_position() {
-                let at = frame.to_scene(c);
-                if let Some(i) = room_at(at) && i != ui.ship_sel && ui.hover_at != Some(at) {
-                    ui.ship_sel = i;
-                    ui.dirty = true;
-                }
-                ui.hover_at = Some(at);
-            }
-            if left || up {
-                ui.ship_sel = (ui.ship_sel + n - 1) % n;
-                ui.dirty = true;
-            }
-            if right || down {
-                ui.ship_sel = (ui.ship_sel + 1) % n;
-                ui.dirty = true;
-            }
-            let mut go = ok;
-            if let Some(at) = tap {
-                if close_hit(at) {
-                    game.mode = Mode::Explore;
-                    ui.dirty = true;
-                    return;
-                }
-                if let Some(i) = room_at(at) {
-                    if i == ui.ship_sel {
-                        go = true;
-                    } else {
-                        ui.ship_sel = i;
-                        ui.dirty = true;
-                    }
-                } else if TRAVEL_BTN.contains(at) {
-                    go = true;
-                }
-            }
-            if go {
-                game.mode = Mode::Explore;
-                game.request = Some(match ROOMS[ui.ship_sel].2 {
-                    RoomGo::Scene(s) if s == game.scene => {
-                        ui.dirty = true;
-                        return;
-                    }
-                    RoomGo::Scene(s) => Request::Door(s),
-                    RoomGo::Dest(d) => Request::Destination(d.to_owned()),
-                });
-                ui.dirty = true;
-            } else if back || keys.just_pressed(KeyCode::KeyM) {
-                game.mode = Mode::Explore;
-                ui.dirty = true;
-            }
-        }
-        Mode::Atlas => {
-            let n = DESTS.len();
-            if left || up {
-                ui.atlas_sel = (ui.atlas_sel + n - 1) % n;
-                ui.dirty = true;
-            }
-            if right || down {
-                ui.atlas_sel = (ui.atlas_sel + 1) % n;
-                ui.dirty = true;
-            }
-            let mut go = ok;
-            if let Some(at) = tap {
-                if close_hit(at) {
-                    game.mode = Mode::Explore;
-                    ui.dirty = true;
-                    return;
-                }
-                if let Some(i) = DESTS.iter().position(|(_, p)| p.distance(at) < 24.0) {
-                    if i == ui.atlas_sel {
-                        go = true;
-                    } else {
-                        ui.atlas_sel = i;
-                        ui.dirty = true;
-                    }
-                } else if TRAVEL_BTN.contains(at) {
-                    go = true;
-                }
-            }
-            if go {
-                let id = DESTS[ui.atlas_sel].0.to_owned();
-                game.mode = Mode::Explore;
-                game.request = Some(Request::Destination(id));
-                ui.dirty = true;
-            } else if back || keys.just_pressed(KeyCode::KeyM) {
-                game.mode = Mode::Explore;
-                ui.dirty = true;
-            }
-        }
-        Mode::Sheet => {
-            let stats = &registry.player.stats;
-            let suit = SUITS[ui.suit].0;
-            let (list_len, cols) = match ui.tab {
-                1 => (stats.inventory.key_items.len() + usize::from(game.hatch_open), ITEM_COLS),
-                2 => (stats.cards.iter().filter(|c| c.suit == suit).count(), CARD_COLS),
-                3 => (stats.quest_log.len() + stats.training.len(), 1),
-                _ => (0, 1),
-            };
-            let mut changed = false;
-            // F opens the full resume from the quest log.
-            if ui.tab == 3 && keys.just_pressed(KeyCode::KeyF) {
-                bridge::emit("open", "/resume");
-                return;
-            }
-            // A quest opened in full: any key or tap closes it, except the resume hint.
-            if ui.quest_full {
-                if ui.touch && tap.is_some_and(|at| RESUME_BTN.contains(at)) {
-                    bridge::emit("open", "/resume");
-                } else if back || ok || tap.is_some() || left || right || up || down {
-                    ui.quest_full = false;
-                    ui.dirty = true;
-                }
-                return;
-            }
-            let set_tab = |ui: &mut Ui, t: usize| {
-                ui.tab = t;
-                ui.sel = 0;
-                ui.quest_full = false;
-            };
-            let shift = keys.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]);
-            let tab_key = keys.just_pressed(KeyCode::Tab);
-            let next = (tab_key && !shift) || keys.just_pressed(KeyCode::KeyQ);
-            // In the grids the arrows move the cursor; elsewhere left/right flip tabs.
-            let grid = cols > 1;
-            if tab_key && shift {
-                // Shift+Tab: in Skills, the next suit; elsewhere, the previous tab.
-                if ui.tab == 2 {
-                    ui.suit = (ui.suit + 1) % SUITS.len();
-                    ui.sel = 0;
-                } else {
-                    let t = (ui.tab + TABS.len() - 1) % TABS.len();
-                    set_tab(&mut ui, t);
-                }
-                changed = true;
-            } else if next || (!grid && right) {
-                let t = (ui.tab + 1) % TABS.len();
-                set_tab(&mut ui, t);
-                changed = true;
-            } else if !grid && left {
-                let t = (ui.tab + TABS.len() - 1) % TABS.len();
-                set_tab(&mut ui, t);
-                changed = true;
-            } else {
-                let sel = ui.sel;
-                let to = if up && sel >= cols {
-                    sel - cols
-                } else if down && sel + cols < list_len {
-                    sel + cols
-                } else if down && cols == 1 && sel + 1 < list_len {
-                    sel + 1
-                } else if grid && left && sel > 0 {
-                    sel - 1
-                } else if grid && right && sel + 1 < list_len {
-                    sel + 1
-                } else {
-                    sel
-                };
-                if to != sel {
-                    ui.sel = to;
-                    changed = true;
-                }
-            }
-            if ui.tab == 2 {
-                for (i, k) in [KeyCode::Digit1, KeyCode::Digit2, KeyCode::Digit3, KeyCode::Digit4].iter().enumerate() {
-                    if keys.just_pressed(*k) {
-                        ui.suit = i;
-                        ui.sel = 0;
-                        changed = true;
-                    }
-                }
-            }
-            // T, or a footer chip, picks the menu theme; the page remembers it.
-            let theme_pick = if keys.just_pressed(KeyCode::KeyT) {
-                Some((game.menu_theme + 1) % THEMES.len())
-            } else {
-                tap.and_then(|at| (0..THEMES.len()).find(|i| theme_rect(*i).contains(at)))
-            };
-            if let Some(i) = theme_pick {
-                game.menu_theme = i;
-                bridge::emit("theme", &THEMES[i].name.to_lowercase());
-                ui.dirty = true;
-                return;
-            }
-            if let Some(at) = tap {
-                if SHEET_CLOSE.contains(at) {
-                    game.mode = Mode::Explore;
-                    changed = true;
-                } else if let Some(t) = (0..TABS.len()).find(|t| tab_rect(*t).contains(at)) {
-                    set_tab(&mut ui, t);
-                    changed = true;
-                } else if ui.tab == 2 && let Some(i) = (0..SUITS.len()).find(|i| suit_rect(*i).contains(at)) {
-                    ui.suit = i;
-                    ui.sel = 0;
-                    changed = true;
-                } else if grid && let Some(i) = (0..list_len).find(|i| grid_rect(ui.tab, *i).contains(at)) {
-                    ui.sel = i;
-                    changed = true;
-                } else if ui.tab == 3 && let Some(i) = sheet_row_at(at, ui.sel, list_len) {
-                    // First tap selects (summary on the right); a second tap opens it in full.
-                    if i == ui.sel {
-                        ui.quest_full = true;
-                    }
-                    ui.sel = i;
-                    changed = true;
-                } else if ui.tab == 3 && ui.touch && RESUME_BTN.contains(at) {
-                    bridge::emit("open", "/resume");
-                } else if ui.tab == 3 && QUEST_CARD.contains(at) {
-                    ui.quest_full = true;
-                    changed = true;
-                }
-            }
-            if ok && ui.tab == 3 {
-                ui.quest_full = true;
-                changed = true;
-            }
-            if back || keys.just_pressed(KeyCode::KeyC) {
-                game.mode = Mode::Explore;
-                changed = true;
-            }
-            if changed {
-                ui.dirty = true;
-            }
-        }
+        Mode::Explore => explore_input(&keys, &p, &frame, &mut game, &mut ui),
+        Mode::Dialogue => dialogue_input(&p, &mut game, &mut ui),
+        Mode::Terminal => terminal_input(&keys, &typed_keys, p.tap, &mut game, &mut ui),
+        Mode::Ship => ship_input(&keys, &p, &window, &frame, &mut game, &mut ui),
+        Mode::Atlas => atlas_input(&keys, &p, &mut game, &mut ui),
+        Mode::Sheet => sheet_input(&keys, &p, &registry, &mut game, &mut ui),
         Mode::Travel | Mode::Lift => {}
+    }
+}
+
+/// Walking around: the tray buttons, the menu and map keys.
+fn explore_input(keys: &ButtonInput<KeyCode>, p: &Pressed, frame: &Frame, game: &mut Game, ui: &mut Ui) {
+    let Pressed { tap, .. } = *p;
+    // The tray is pinned to the view, which pans in portrait.
+    let tap = tap.map(|t| t - Vec2::new(frame.view_x0, 0.0));
+    let tray_tap = |r: Rect| ui.tray && tap.is_some_and(|t| r.contains(t));
+    if keys.any_just_pressed([KeyCode::Escape, KeyCode::KeyC, KeyCode::Tab]) || tray_tap(MENU_BTN) {
+        ui.tray = false;
+        game.request = Some(Request::Menu);
+    } else if keys.just_pressed(KeyCode::KeyM) || tray_tap(MAP_BTN) {
+        // M and the tray's map button open the ship map; the bridge's star console has the planets.
+        ui.tray = false;
+        game.request = Some(Request::Ship);
+    } else if tray_tap(SOUND_BTN) {
+        // The tray stays open so the icon visibly flips.
+        game.sound = !game.sound;
+        bridge::emit("sound", if game.sound { "on" } else { "off" });
+    } else if let Some(t) = tap {
+        // The sliver opens the tray; its chevron, or any tap elsewhere, closes it.
+        ui.tray = if ui.tray { false } else { SLIVER.contains(t) };
+    }
+}
+
+/// A conversation: advance, finish the line, or close.
+fn dialogue_input(p: &Pressed, game: &mut Game, ui: &mut Ui) {
+    let Pressed { tap, ok, back, .. } = *p;
+    if ok || tap.is_some() || back {
+        let Some(d) = ui.dialogue.as_mut() else { return };
+        let len = d.lines[d.idx].text.chars().count() as f32;
+        if d.shown < len && !back {
+            d.shown = len;
+        } else if d.idx + 1 < d.lines.len() && !back {
+            d.idx += 1;
+            d.shown = 0.0;
+            ui.dirty = true;
+        } else {
+            let after = d.after.take();
+            ui.dialogue = None;
+            game.mode = Mode::Explore;
+            game.request = after;
+            ui.dirty = true;
+        }
+    }
+}
+
+/// A destination terminal: search, move the cursor, preview and open pages.
+fn terminal_input(keys: &ButtonInput<KeyCode>, typed_keys: &[bevy::input::keyboard::Key], tap: Option<Vec2>, game: &mut Game, ui: &mut Ui) {
+    let Some(term) = ui.terminal.as_mut() else { return };
+    let before = (term.sel, term.query.clone());
+    // Letters type into the search box, so only the arrows move the cursor here.
+    let mut close = keys.just_pressed(KeyCode::Escape) && term.query.is_empty();
+    if keys.just_pressed(KeyCode::Escape) && !term.query.is_empty() {
+        term.query.clear();
+        term.refilter();
+    }
+    if let Some(q) = game.search.take() {
+        term.query = q;
+        term.refilter();
+    }
+    for key in typed_keys {
+        use bevy::input::keyboard::Key;
+        match key {
+            Key::Character(c) if c.chars().all(|ch| !ch.is_control()) && term.query.chars().count() < 28 => {
+                term.query.push_str(c);
+                term.refilter();
+            }
+            Key::Space if !term.query.is_empty() => {
+                term.query.push(' ');
+                term.refilter();
+            }
+            Key::Backspace => {
+                term.query.pop();
+                term.refilter();
+            }
+            _ => {}
+        }
+    }
+    let n = term.hits.len();
+    let up = keys.just_pressed(KeyCode::ArrowUp);
+    let down = keys.just_pressed(KeyCode::ArrowDown);
+    if up && term.sel > 0 {
+        term.sel -= 1;
+    }
+    if down && term.sel + 1 < n {
+        term.sel += 1;
+    }
+    if keys.just_pressed(KeyCode::PageUp) {
+        term.sel = term.sel.saturating_sub(T_ROWS);
+    }
+    if keys.just_pressed(KeyCode::PageDown) && n > 0 {
+        term.sel = (term.sel + T_ROWS).min(n - 1);
+    }
+    if keys.just_pressed(KeyCode::Home) {
+        term.sel = 0;
+    }
+    if keys.just_pressed(KeyCode::End) && n > 0 {
+        term.sel = n - 1;
+    }
+    let mut open = keys.just_pressed(KeyCode::Enter) && n > 0;
+    if let Some(at) = tap {
+        if CLOSE.contains(at) {
+            close = true;
+        } else if let Some(i) = terminal_row_at(at, term.sel, n) {
+            // A tap only selects and previews; opening the page is the button's job.
+            term.sel = i;
+        } else if OPEN_BTN.contains(at) && n > 0 {
+            open = true;
+        }
+    }
+    if open {
+        if let Some(it) = term.current() {
+            bridge::emit("open", &it.href);
+        }
+    }
+    let changed = term.sel != before.0 || term.query != before.1;
+    if changed {
+        emit_preview(Some(term));
+    }
+    if changed || close {
+        ui.dirty = true;
+    }
+    if close {
+        game.mode = Mode::Explore;
+        ui.dirty = true;
+        bridge::emit("terminal", "");
+        emit_preview(None);
+    }
+}
+
+/// The ship map: fast travel between the Atlier's rooms. Hovering a room highlights it.
+fn ship_input(keys: &ButtonInput<KeyCode>, p: &Pressed, window: &Window, frame: &Frame, game: &mut Game, ui: &mut Ui) {
+    let Pressed { tap, ok, back, up, down, left, right } = *p;
+    let n = ROOMS.len();
+    if let Some(c) = window.cursor_position() {
+        let at = frame.to_scene(c);
+        if let Some(i) = room_at(at) && i != ui.ship_sel && ui.hover_at != Some(at) {
+            ui.ship_sel = i;
+            ui.dirty = true;
+        }
+        ui.hover_at = Some(at);
+    }
+    if left || up {
+        ui.ship_sel = (ui.ship_sel + n - 1) % n;
+        ui.dirty = true;
+    }
+    if right || down {
+        ui.ship_sel = (ui.ship_sel + 1) % n;
+        ui.dirty = true;
+    }
+    let mut go = ok;
+    if let Some(at) = tap {
+        if CLOSE.contains(at) {
+            game.mode = Mode::Explore;
+            ui.dirty = true;
+            return;
+        }
+        if let Some(i) = room_at(at) {
+            if i == ui.ship_sel {
+                go = true;
+            } else {
+                ui.ship_sel = i;
+                ui.dirty = true;
+            }
+        } else if TRAVEL_BTN.contains(at) {
+            go = true;
+        }
+    }
+    if go {
+        game.mode = Mode::Explore;
+        game.request = Some(match ROOMS[ui.ship_sel].2 {
+            RoomGo::Scene(s) if s == game.scene => {
+                ui.dirty = true;
+                return;
+            }
+            RoomGo::Scene(s) => Request::Door(s),
+            RoomGo::Dest(d) => Request::Destination(d.to_owned()),
+        });
+        ui.dirty = true;
+    } else if back || keys.just_pressed(KeyCode::KeyM) {
+        game.mode = Mode::Explore;
+        ui.dirty = true;
+    }
+}
+
+/// The star chart: pick a planet and travel.
+fn atlas_input(keys: &ButtonInput<KeyCode>, p: &Pressed, game: &mut Game, ui: &mut Ui) {
+    let Pressed { tap, ok, back, up, down, left, right } = *p;
+    let n = DESTS.len();
+    if left || up {
+        ui.atlas_sel = (ui.atlas_sel + n - 1) % n;
+        ui.dirty = true;
+    }
+    if right || down {
+        ui.atlas_sel = (ui.atlas_sel + 1) % n;
+        ui.dirty = true;
+    }
+    let mut go = ok;
+    if let Some(at) = tap {
+        if CLOSE.contains(at) {
+            game.mode = Mode::Explore;
+            ui.dirty = true;
+            return;
+        }
+        if let Some(i) = DESTS.iter().position(|(_, p)| p.distance(at) < 24.0) {
+            if i == ui.atlas_sel {
+                go = true;
+            } else {
+                ui.atlas_sel = i;
+                ui.dirty = true;
+            }
+        } else if TRAVEL_BTN.contains(at) {
+            go = true;
+        }
+    }
+    if go {
+        let id = DESTS[ui.atlas_sel].0.to_owned();
+        game.mode = Mode::Explore;
+        game.request = Some(Request::Destination(id));
+        ui.dirty = true;
+    } else if back || keys.just_pressed(KeyCode::KeyM) {
+        game.mode = Mode::Explore;
+        ui.dirty = true;
+    }
+}
+
+/// The character menu: tabs, grids, suits, themes and the quest log.
+fn sheet_input(keys: &ButtonInput<KeyCode>, p: &Pressed, registry: &Registry, game: &mut Game, ui: &mut Ui) {
+    let Pressed { tap, ok, back, up, down, left, right } = *p;
+    let stats = &registry.player.stats;
+    let suit = SUITS[ui.suit].0;
+    let (list_len, cols) = match ui.tab {
+        1 => (stats.inventory.key_items.len() + usize::from(game.hatch_open), ITEM_COLS),
+        2 => (stats.cards.iter().filter(|c| c.suit == suit).count(), CARD_COLS),
+        3 => (stats.quest_log.len() + stats.training.len(), 1),
+        _ => (0, 1),
+    };
+    let mut changed = false;
+    // F opens the full resume from the quest log.
+    if ui.tab == 3 && keys.just_pressed(KeyCode::KeyF) {
+        bridge::emit("open", "/resume");
+        return;
+    }
+    // A quest opened in full: any key or tap closes it, except the resume hint.
+    if ui.quest_full {
+        if ui.touch && tap.is_some_and(|at| RESUME_BTN.contains(at)) {
+            bridge::emit("open", "/resume");
+        } else if back || ok || tap.is_some() || left || right || up || down {
+            ui.quest_full = false;
+            ui.dirty = true;
+        }
+        return;
+    }
+    let set_tab = |ui: &mut Ui, t: usize| {
+        ui.tab = t;
+        ui.sel = 0;
+        ui.quest_full = false;
+    };
+    let shift = keys.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]);
+    let tab_key = keys.just_pressed(KeyCode::Tab);
+    let next = (tab_key && !shift) || keys.just_pressed(KeyCode::KeyQ);
+    // In the grids the arrows move the cursor; elsewhere left/right flip tabs.
+    let grid = cols > 1;
+    if tab_key && shift {
+        // Shift+Tab: in Skills, the next suit; elsewhere, the previous tab.
+        if ui.tab == 2 {
+            ui.suit = (ui.suit + 1) % SUITS.len();
+            ui.sel = 0;
+        } else {
+            let t = (ui.tab + TABS.len() - 1) % TABS.len();
+            set_tab(ui, t);
+        }
+        changed = true;
+    } else if next || (!grid && right) {
+        let t = (ui.tab + 1) % TABS.len();
+        set_tab(ui, t);
+        changed = true;
+    } else if !grid && left {
+        let t = (ui.tab + TABS.len() - 1) % TABS.len();
+        set_tab(ui, t);
+        changed = true;
+    } else {
+        let sel = ui.sel;
+        let to = if up && sel >= cols {
+            sel - cols
+        } else if down && sel + cols < list_len {
+            sel + cols
+        } else if down && cols == 1 && sel + 1 < list_len {
+            sel + 1
+        } else if grid && left && sel > 0 {
+            sel - 1
+        } else if grid && right && sel + 1 < list_len {
+            sel + 1
+        } else {
+            sel
+        };
+        if to != sel {
+            ui.sel = to;
+            changed = true;
+        }
+    }
+    if ui.tab == 2 {
+        for (i, k) in [KeyCode::Digit1, KeyCode::Digit2, KeyCode::Digit3, KeyCode::Digit4].iter().enumerate() {
+            if keys.just_pressed(*k) {
+                ui.suit = i;
+                ui.sel = 0;
+                changed = true;
+            }
+        }
+    }
+    // T, or a footer chip, picks the menu theme; the page remembers it.
+    let theme_pick = if keys.just_pressed(KeyCode::KeyT) {
+        Some((game.menu_theme + 1) % THEMES.len())
+    } else {
+        tap.and_then(|at| (0..THEMES.len()).find(|i| theme_rect(*i).contains(at)))
+    };
+    if let Some(i) = theme_pick {
+        game.menu_theme = i;
+        bridge::emit("theme", &THEMES[i].name.to_lowercase());
+        ui.dirty = true;
+        return;
+    }
+    if let Some(at) = tap {
+        if SHEET_CLOSE.contains(at) {
+            game.mode = Mode::Explore;
+            changed = true;
+        } else if let Some(t) = (0..TABS.len()).find(|t| tab_rect(*t).contains(at)) {
+            set_tab(ui, t);
+            changed = true;
+        } else if ui.tab == 2 && let Some(i) = (0..SUITS.len()).find(|i| suit_rect(*i).contains(at)) {
+            ui.suit = i;
+            ui.sel = 0;
+            changed = true;
+        } else if grid && let Some(i) = (0..list_len).find(|i| grid_rect(ui.tab, *i).contains(at)) {
+            ui.sel = i;
+            changed = true;
+        } else if ui.tab == 3 && let Some(i) = sheet_row_at(at, ui.sel, list_len) {
+            // First tap selects (summary on the right); a second tap opens it in full.
+            if i == ui.sel {
+                ui.quest_full = true;
+            }
+            ui.sel = i;
+            changed = true;
+        } else if ui.tab == 3 && ui.touch && RESUME_BTN.contains(at) {
+            bridge::emit("open", "/resume");
+        } else if ui.tab == 3 && QUEST_CARD.contains(at) {
+            ui.quest_full = true;
+            changed = true;
+        }
+    }
+    if ok && ui.tab == 3 {
+        ui.quest_full = true;
+        changed = true;
+    }
+    if back || keys.just_pressed(KeyCode::KeyC) {
+        game.mode = Mode::Explore;
+        changed = true;
+    }
+    if changed {
+        ui.dirty = true;
     }
 }
 

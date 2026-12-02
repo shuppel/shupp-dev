@@ -2,25 +2,6 @@
 import { z, defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 
-// ARCHIVED: Blog collection - all posts moved to Galaxy
-// const blogCollection = defineCollection({
-//   loader: glob({ pattern: '**/[^_]*.md', base: './src/content/blog' }),
-//   schema: z.object({
-//     title: z.string(),
-//     description: z.string(),
-//     pubDate: z.date(),
-//     updatedDate: z.date().optional(),
-//     author: z.string(),
-//     categories: z.array(z.string()),
-//     tags: z.array(z.string()).optional(),
-//     readTime: z.string().optional(),
-//     featuredImage: z.string().optional(),
-//     ogImage: z.string().optional(),
-//     featured: z.boolean().default(false),
-//     relatedProjects: z.union([z.array(z.string()), z.null()]).optional(),
-//   }),
-// });
-
 // Define a schema for project items
 const projectCollection = defineCollection({
   loader: glob({ pattern: '**/[^_]*.md', base: './src/content/projects' }),
@@ -38,23 +19,6 @@ const projectCollection = defineCollection({
     relatedBlogPosts: z.union([z.array(z.string()), z.null()]).optional(), // Related blog post slugs or null if N/A
   }),
 });
-
-// ARCHIVED: Roadmap collection - moved to _archive
-// const roadmapCollection = defineCollection({
-//   loader: glob({ pattern: '**/[^_]*.md', base: './src/content/roadmap' }),
-//   schema: z.object({
-//     title: z.string(),
-//     description: z.string(),
-//     phase: z.enum(['current', 'upcoming', 'future']),
-//     status: z.enum(['now', 'next', 'later', 'exploring']),
-//     order: z.number(),
-//     features: z.array(z.string()).optional(),
-//     goals: z.array(z.string()).optional(),
-//     timeframe: z.string().optional(),
-//     relatedRoadmapItems: z.array(z.string()).optional(),
-//     completedItems: z.array(z.string()).default([]),
-//   }),
-// });
 
 // Define a schema for author bio
 const authorCollection = defineCollection({
@@ -255,30 +219,6 @@ const pressCollection = defineCollection({
   }),
 });
 
-// ARCHIVED: Tools collection - moved to _archive
-// const toolsCollection = defineCollection({
-//   loader: glob({ pattern: '**/[^_]*.md', base: './src/content/tools' }),
-//   schema: z.object({
-//     title: z.string(),
-//     description: z.string(),
-//     category: z.enum(['Financial', 'Productivity', 'Health', 'Lifestyle', 'Analytics', 'Converter']),
-//     status: z.enum(['active', 'beta', 'archived']).default('active'),
-//     component: z.string(), // Component name to render (e.g., 'RentVsBuy')
-//     githubUrl: z.string().url().optional(),
-//     originalSource: z.object({
-//       name: z.string(),
-//       url: z.string().url(),
-//     }).optional(), // Attribution if based on another tool
-//     features: z.array(z.string()),
-//     technologies: z.array(z.string()),
-//     lastUpdated: z.date(),
-//     popularity: z.number().default(0), // Usage metrics
-//     embedEnabled: z.boolean().default(false), // Can be embedded on other sites
-//     featured: z.boolean().default(false),
-//     previewImage: z.string().optional(),
-//   }),
-// });
-
 // Define a schema for Galaxy notes (formerly Garden)
 const galaxyCollection = defineCollection({
   loader: glob({ pattern: '**/[^_]*.md', base: './src/content/galaxy' }),
@@ -316,9 +256,7 @@ const galaxyCollection = defineCollection({
 
 // Export a single `collections` object to register your collections
 export const collections = {
-  // 'blog': blogCollection, // ARCHIVED - moved to Galaxy
   'projects': projectCollection,
-  // 'roadmap': roadmapCollection, // ARCHIVED
   'authors': authorCollection,
   'resume': resumeCollection,
   'experience': experienceCollection,
@@ -327,7 +265,6 @@ export const collections = {
   'skills': skillCollection,
   'principles': principleCollection,
   'thoughtful-apps': thoughtfulAppsCollection,
-  // 'tools': toolsCollection, // ARCHIVED
   'galaxy': galaxyCollection,
   'press': pressCollection,
 };
