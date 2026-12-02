@@ -1,6 +1,6 @@
 {
   "$format": "design-spec@0.1",
-  "$description": "shupp.dev's default skin, written as a design spec. Extracted from src/layouts/Layout.astro, src/components/Header/SideNav.astro, src/pages/index.astro and docs/design-specs.md. Values are what ships today; drift is listed under knownIssues instead of being silently corrected.",
+  "$description": "shupp.dev's default skin, written as a design spec. Extracted from the classic site layout (Layout.astro and SideNav.astro, retired in December 2026 when the reading pages and the Atlas replaced it; last version at commit 5321008), src/pages/index.astro and docs/design-specs.md. This file is now the source of truth for the skin. Drift is listed under knownIssues instead of being silently corrected.",
 
   "meta": {
     "name": "shupp.dev",
@@ -9,7 +9,8 @@
     "updated": "2026-10-26",
     "source": {
       "repo": "https://github.com/shuppel/shupp-dev",
-      "tokensFile": "src/layouts/Layout.astro",
+      "tokensFile": "src/layouts/Layout.astro @ 5321008 (retired)",
+      "tokensFileNote": "The classic layout was removed; https://github.com/shuppel/shupp-dev/blob/5321008792dbf3667da140b005890832e3ab058a/src/layouts/Layout.astro is the last version that shipped these tokens. This spec now holds them.",
       "prose": "docs/design-specs.md"
     },
     "modes": ["light", "dark"],
@@ -171,7 +172,7 @@
       "library": "Phosphor (@phosphor-icons/react)",
       "weight": "duotone",
       "sizes": { "chip": 14, "inline": 16, "badge": 20 },
-      "component": "src/components/Icon/Icon.astro",
+      "component": "https://github.com/shuppel/shupp-dev/blob/5321008792dbf3667da140b005890832e3ab058a/src/components/Icon/Icon.astro",
       "minimum": "14px on screen; 12px only for decoration"
     }
   },
@@ -334,11 +335,9 @@
   ],
 
   "knownIssues": [
-    { "id": "dark-primary-button", "severity": "high",   "where": "Layout.astro, html.dark .btn-primary", "issue": "Off-white text on the olive fill is 1.76:1.", "fix": "Use {color.brand.dark} text on olive (10.11:1). The spec's button.primary.dark already says this." },
     { "id": "tertiary-labels",     "severity": "medium", "where": "index.astro .pk-section-title, .pk-company-type, .pk-location", "issue": "Sage teal at 0.75–1.1rem on white is 3.24:1.", "fix": "Use {color.brand.secondary} for small labels in light mode, or add an eyebrow role token that does." },
-    { "id": "duplicate-secondary", "severity": "low",    "where": "Layout.astro .btn-secondary", "issue": "Declared twice. The first sets dark text with !important and the second sets a sage border, so light mode ships a mix of both.", "fix": "Keep one declaration, matching button.secondary in this spec." },
     { "id": "docs-ratio",          "severity": "low",    "where": "docs/design-specs.md", "issue": "States sage teal on white as ~4.0:1; measured 3.24:1.", "fix": "Update the doc from this table." },
-    { "id": "untokened-roles",     "severity": "low",    "where": "SideNav.astro, index.astro", "issue": "Eyebrow color, nav frost and active-nav gradients are literal rgba values.", "fix": "Promote to role tokens so skins can restyle them." }
+    { "id": "untokened-roles",     "severity": "low",    "where": "index.astro", "issue": "Eyebrow color and gradients are literal rgba values.", "fix": "Promote to role tokens so skins can restyle them." }
   ],
 
   "acceptance": [

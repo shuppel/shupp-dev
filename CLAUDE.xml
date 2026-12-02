@@ -175,13 +175,6 @@
     </guideline>
 
     <guideline priority="high">
-      <rule>Use Phosphor icons with 'client:load' directive</rule>
-      <enforcement>Icon components must use 'client:load' and import from './Icon.tsx'</enforcement>
-      <description>All icons should use the standard Phosphor icon library. Icon components must be client components with 'client:load' directive, not complex server+client mounting.</description>
-      <reference>See src/components/Icon/Icon.astro and LESSONS-LEARNED.md</reference>
-    </guideline>
-    
-    <guideline priority="high">
       <rule>Never use type 'any' - always use precise types</rule>
       <enforcement>ESLint rule @typescript-eslint/no-explicit-any set to error</enforcement>
     </guideline>
@@ -193,7 +186,7 @@
     
     <guideline priority="medium">
       <rule>Maintain dark mode support for all new components</rule>
-      <pattern>Use CSS variables defined in Layout.astro</pattern>
+      <pattern>Use the role tokens in design-spec/shupp.spec.json</pattern>
     </guideline>
     
     <guideline priority="medium">
