@@ -1,10 +1,10 @@
 # Design Specs — shupp.dev
 
-Living spec for the design system. Source of truth for tokens is `src/layouts/Layout.astro`; this document explains **what** the tokens are and **why** they exist.
+Living spec for the design system. Source of truth for tokens is `design-spec/shupp.spec.json` (the classic `Layout.astro` that first held them was retired in December 2026); this document explains **what** the tokens are and **why** they exist.
 
 ## Typography
 
-Three families, each with a clear role. All are loaded via local `@font-face` in `Layout.astro` for performance and offline reliability.
+Three families, each with a clear role. All are loaded via local `@font-face` for performance and offline reliability.
 
 | Token | Family | Role | Rationale |
 |---|---|---|---|
@@ -12,7 +12,7 @@ Three families, each with a clear role. All are loaded via local `@font-face` in
 | `--font-secondary-header` | `'Cairo', sans-serif` | Section titles, h2/h3, eyebrow labels, buttons | Geometric humanist sans — strong at uppercase tracking, holds shape at small sizes. |
 | `--font-body` | `'Hind', sans-serif` | Body, descriptions, navigation labels | Optimized for screen body text at 14–18px; pairs cleanly with Cairo. |
 
-**Discipline:** never declare `font-family` inline with a literal string. Always reference a token. New use cases get a new token in `Layout.astro`, not a one-off.
+**Discipline:** never declare `font-family` inline with a literal string. Always reference a token. New use cases get a new token in the spec, not a one-off.
 
 ### Scale (used in practice)
 
@@ -124,7 +124,7 @@ All transitions are wrapped in `@media (prefers-reduced-motion: reduce)` overrid
 
 ## Iconography
 
-Phosphor icons (duotone weight) via `src/components/Icon/Icon.astro`. Single library, single weight. No emoji in UI surfaces. Minimum on-screen size: 14px; reserve 12px for purely decorative inline icons.
+Phosphor icons (duotone weight). Single library, single weight. No emoji in UI surfaces. Minimum on-screen size: 14px; reserve 12px for purely decorative inline icons.
 
 ## Migration notes (May 2026)
 

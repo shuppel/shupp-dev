@@ -20,15 +20,8 @@ A professional portfolio and blog website built with Astro, featuring a content 
 ├── src/
 │   ├── components/
 │   │   ├── BentoGrid.astro
-│   │   ├── CredentialBadge.astro
-│   │   ├── CredentialsGrid.astro
 │   │   ├── RelatedBlogPosts.astro
 │   │   ├── RelatedProjects.astro
-│   │   ├── StackedCards.astro
-│   │   ├── Header/
-│   │   │   └── Navigation.astro    # Site navigation
-│   │   └── Footer/
-│   │       └── Footer.astro        # Site footer
 │   ├── content/                    # Content Collections (CMS)
 │   │   ├── authors/                # Author profiles
 │   │   ├── blog/                   # Blog posts
@@ -37,7 +30,7 @@ A professional portfolio and blog website built with Astro, featuring a content 
 │   │   ├── roadmap/                # Roadmap items
 │   │   └── config.ts               # Content schema definitions
 │   ├── layouts/
-│   │   └── Layout.astro            # Main layout template
+│   │   └── ReadingLayout.astro     # Layout for the reading pages
 │   └── pages/
 │       ├── index.astro             # Homepage
 │       ├── about.astro             # About page
@@ -254,7 +247,7 @@ To enable feature flags:
 - Add your own projects in the `/src/content/projects/` directory
 - Add blog posts in the `/src/content/blog/` directory
 - Update your roadmap in the `/src/content/roadmap/` directory
-- Modify colors and styling in the CSS variables in `src/layouts/Layout.astro`
+- Design tokens live in `design-spec/shupp.spec.json`
 
 ## 📸 Automated Screenshots
 
