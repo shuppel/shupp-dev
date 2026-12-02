@@ -37,6 +37,8 @@ class DinoAudio {
   private musicStep = 0;
   private nextNoteTime = 0;
   private speakingPrio = -1;
+  /** Bumped whenever new speech takes over, so older sequences stop. */
+  private seq = 0;
   private voiceName: SpeechSynthesisVoice | null = null;
   private recordedLoop: AudioBufferSourceNode | null = null;
   settings: AudioSettings = { sound: true, music: true, voice: true };
@@ -104,17 +106,25 @@ class DinoAudio {
 
   /** Speak a voice cue. Higher priority lines cut off lower ones; lower ones wait their turn by being skipped. */
   say(id: string, prio: Priority = 2): Promise<void> {
+    return this.speak(id, prio);
+  }
+
+  /** `seq` is the sequence this line belongs to; a lone line starts a new one. */
+  private speak(id: string, prio: Priority, seq?: number): Promise<void> {
     const cue = SOUND_BY_ID.get(id);
     if (!cue) console.warn('[dino] unknown voice cue', id);
     if (!cue || !this.settings.voice) return Promise.resolve();
     const buf = this.buffers.get(id);
     if (buf) {
+      if (seq === undefined) this.seq++;
       this.playBuffer(id);
       return new Promise((r) => setTimeout(r, (buf.duration * 1000) | 0));
     }
     const text = cue.text;
     if (!('speechSynthesis' in window) || text === undefined || text === '') return Promise.resolve();
     if (speechSynthesis.speaking && prio < this.speakingPrio) return Promise.resolve();
+    // Taking over the voice ends whatever sequence was running.
+    if (seq === undefined) this.seq++;
     speechSynthesis.cancel();
     return new Promise((resolve) => {
       const u = new SpeechSynthesisUtterance(text);
@@ -139,12 +149,17 @@ class DinoAudio {
 
   /** Say several lines in a row (each waits for the one before). */
   async sayAll(ids: string[], prio: Priority = 3): Promise<void> {
-    for (const id of ids) await this.say(id, prio);
+    const seq = ++this.seq;
+    for (const id of ids) {
+      if (seq !== this.seq) return; // superseded by a newer line: stop here
+      await this.speak(id, prio, seq);
+    }
   }
 
   stopVoice(): void {
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     this.speakingPrio = -1;
+    this.seq++;
   }
 
   get speaking(): boolean {

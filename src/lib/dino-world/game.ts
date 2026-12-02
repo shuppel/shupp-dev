@@ -34,6 +34,7 @@ interface Progress {
 
 const SETTINGS_KEY = 'dinoLetters:settings';
 const PROGRESS_KEY = 'dinoLetters:progress';
+const DEX_KEY = 'dinoLetters:dex';
 const DEFAULTS: Settings = { mode: 'trail', layout: 'qwerty', lower: false, fingers: false, letters: '', voice: true, music: true, sound: true, lock: false };
 
 // World geometry, in world units (the world is 600 units tall, scaled to fit).
@@ -832,6 +833,7 @@ class Game {
     if (d.zone === 'river_delta' && this.settings.mode === 'trail') audio.play('sfx_splash');
     this.progress.found.push(l);
     save(PROGRESS_KEY, this.progress);
+    this.recordDex(l);
     this.flyEgg(l, cx, cy);
     const stone = this.world.querySelector(`.stone[data-letter="${l}"]`);
     stone?.classList.add('lit');
@@ -1085,17 +1087,20 @@ class Game {
     this.armDexTimer();
   }
 
-  /** Found in this run, plus anything found before (the book keeps them). */
+  /** Every dinosaur ever found. The book keeps them across trails and resets. */
   allFound(): string[] {
     let ever: string[] = [];
     try {
-      ever = JSON.parse(localStorage.getItem('dinoLetters:dex') ?? '[]');
+      ever = JSON.parse(localStorage.getItem(DEX_KEY) ?? '[]') as string[];
     } catch {
       /* ignore */
     }
-    const all = [...new Set([...ever, ...this.progress.found])];
-    save('dinoLetters:dex', all);
-    return all;
+    return [...new Set([...ever, ...this.progress.found])];
+  }
+
+  /** Save a find to the book the moment it happens, not when the book opens. */
+  recordDex(l: string): void {
+    save(DEX_KEY, [...new Set([...this.allFound(), l])]);
   }
 
   armDexTimer(): void {
