@@ -204,6 +204,23 @@ export function eggSVG(color = '#f6efe0', spotsColor = '#e3d3b4'): string {
   return `<svg viewBox="0 0 40 50" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M20,2 C34,2 38,28 38,34 C38,44 30,48 20,48 C10,48 2,44 2,34 C2,28 6,2 20,2 Z" fill="${color}" stroke="rgba(0,0,0,.15)" stroke-width="2"/><circle cx="14" cy="20" r="3" fill="${spotsColor}"/><circle cx="26" cy="30" r="4" fill="${spotsColor}"/><circle cx="16" cy="38" r="2.5" fill="${spotsColor}"/></svg>`;
 }
 
+/** The arch of leaves between two zones. */
+export function gateSVG(): string {
+  const leaves = [30, 50, 85, 120, 140].map((x, i) => `<circle cx="${x}" cy="${[110, 50, 28, 50, 110][i]}" r="16"/>`).join('');
+  const flowers = [40, 85, 130].map((x, i) => `<circle cx="${x}" cy="${[80, 26, 80][i]}" r="7"/>`).join('');
+  return `<svg viewBox="0 0 170 230" aria-hidden="true"><path d="M20,230 L20,90 Q85,-10 150,90 L150,230" stroke="#5c8f3a" stroke-width="22" fill="none" stroke-linecap="round"/><g fill="#7cc35a">${leaves}</g><g fill="#ff7aa8">${flowers}</g></svg>`;
+}
+
+/** The speaker on the space bar: press it to hear the prompt again. */
+export function speakerSVG(): string {
+  return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 18h8l10-8v28l-10-8H8z" fill="currentColor"/><path d="M32 16q6 8 0 16M37 11q10 13 0 26" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/></svg>';
+}
+
+/** A hand pointing down at the key to press, for the strongest hint. */
+export function handSVG(): string {
+  return '<svg viewBox="0 0 64 64"><path d="M26 58c3 0 5-2 5-5V35l3 1c3 1 6-1 6-4l4 1c3 0 5-2 5-4h3c3 0 5-2 5-5v-8C57 8 51 2 43 2H34c-5 0-9 3-11 7L14 24c-2 3 0 6 3 6 2 0 3-1 4-2l1-2v27c0 3 2 5 4 5z" fill="#f2c9a0" stroke="#8a5a2b" stroke-width="3" stroke-linejoin="round" transform="rotate(180 32 32)"/></svg>';
+}
+
 // ── Scenery ──────────────────────────────────────────────────────────────
 const enc = (svg: string) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 

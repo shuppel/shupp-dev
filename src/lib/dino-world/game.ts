@@ -7,24 +7,17 @@
 // answer: a musical note, a letter bubble and its name, and the hidden
 // dinosaur giggles. There is no way to fail, no timer and no score.
 
+import { bushSVG, dinoSVG, eggSVG, explorerSVG, farLayer, gateSVG, handSVG, nearLayer, propSVG, speakerSVG, spriteOr, stoneSVG } from './art';
 import { audio } from './audio';
-import { DINOS, LETTERS, ZONES, dinoFor, zoneFor, type Dino, type Zone } from './dinos';
-import { bushSVG, dinoSVG, eggSVG, explorerSVG, farLayer, nearLayer, propSVG, spriteOr, stoneSVG } from './art';
+import { LETTERS, ZONES, dinoFor, zoneFor, type Dino, type Zone } from './dinos';
+import { Dinodex } from './dinodex';
+import { byId, replay } from './dom';
+import { Effects, type Point } from './effects';
+import { FreePlay } from './free-play';
+import { GrownUpPanel, loadSettings, lockScreen, type Settings } from './grown-up';
+import { loadObject, save } from './storage';
 
-type Mode = 'trail' | 'mixed' | 'free';
 type State = 'title' | 'intro' | 'hiding' | 'reveal' | 'walking' | 'free' | 'party';
-
-interface Settings {
-  mode: Mode;
-  layout: 'qwerty' | 'abc';
-  lower: boolean;
-  fingers: boolean;
-  letters: string;
-  voice: boolean;
-  music: boolean;
-  sound: boolean;
-  lock: boolean;
-}
 
 interface Progress {
   /** Letters in the order the trail visits them. */
@@ -32,10 +25,7 @@ interface Progress {
   found: string[];
 }
 
-const SETTINGS_KEY = 'dinoLetters:settings';
 const PROGRESS_KEY = 'dinoLetters:progress';
-const DEX_KEY = 'dinoLetters:dex';
-const DEFAULTS: Settings = { mode: 'trail', layout: 'qwerty', lower: false, fingers: false, letters: '', voice: true, music: true, sound: true, lock: false };
 
 // World geometry, in world units (the world is 600 units tall, scaled to fit).
 const WORLD_H = 600;
@@ -55,51 +45,62 @@ const FINGER: Record<string, number> = {
   Y: 4, H: 4, N: 4, U: 4, J: 4, M: 4, I: 5, K: 5, O: 6, L: 6, P: 7,
 };
 
-const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
-const pick = <T>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)];
-const hue = (letter: string) => `hsl(${Math.round((LETTERS.indexOf(letter) * 360) / 26)} 75% 58%)`;
+// Camera follow: the share of the gap closed each 60 fps frame.
+const CAMERA_FOLLOW = 0.12;
 
-function load<T>(key: string, fallback: T): T {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw !== null && raw !== '' ? { ...fallback, ...(JSON.parse(raw) as Partial<T>) } : fallback;
-  } catch {
-    return fallback;
-  }
-}
-function save(key: string, value: unknown): void {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    /* private mode: play on without saving */
-  }
-}
+/** Thrown at a scene's next step once a restart has made it stale. */
+const CANCELLED = Symbol('cancelled');
+type Step = <T>(p: Promise<T>) => Promise<T>;
+
+const wait = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
+const hue = (letter: string): string => `hsl(${Math.round((LETTERS.indexOf(letter) * 360) / LETTERS.length)} 75% 58%)`;
 
 class Game {
-  settings: Settings = load(SETTINGS_KEY, DEFAULTS);
+  settings: Settings = loadSettings();
   progress: Progress = { order: [], found: [] };
   state: State = 'title';
 
   // DOM
-  root = $('dw');
-  stage = $('stage');
-  world = $('world');
-  fx = $('fx');
-  kb = $('kb');
-  eggs = $('eggs');
-  prompt = $('prompt');
-  banner = $('banner');
-  sky = $('sky');
-  far = $('far');
-  near = $('near');
+  root = byId('dw');
+  stage = byId('stage');
+  world = byId('world');
+  kb = byId('kb');
+  eggs = byId('eggs');
+  prompt = byId('prompt');
+  banner = byId('banner');
+  sky = byId('sky');
+  far = byId('far');
+  near = byId('near');
   explorer!: HTMLElement;
   spots = new Map<string, HTMLElement>();
   keys = new Map<string, HTMLElement>();
 
+  // Parts
+  fx = new Effects(this.stage, byId('fx'));
+  dex = new Dinodex({
+    cased: (l) => this.cased(l),
+    foundOnTrail: () => this.progress.found,
+    onClose: () => {
+      if (this.state === 'hiding') this.repeatPrompt();
+    },
+  });
+  grownUp = new GrownUpPanel({
+    current: () => this.settings,
+    onOpen: () => clearTimeout(this.idleTimer),
+    onClose: (settings, restart) => this.applySettings(settings, restart),
+  });
+  free = new FreePlay(this.world, this.fx, {
+    height: (d) => DINO_H[d.size],
+    roar: (d) => this.roar(d),
+    showPrompt: (l) => this.showPrompt(l),
+    hidePrompt: () => this.prompt.classList.remove('show'),
+    canNudge: () => this.state === 'free' && !this.dex.isOpen && !this.grownUp.isOpen,
+  });
+
   // Motion
   scale = 1;
   cam = 0;
+  lastFrame = 0;
   explorerX = FIRST_X - EXPLORER_GAP - 500;
   walkFrom = 0;
   walkTo = 0;
@@ -117,16 +118,12 @@ class Game {
   idleTimer = 0;
   idleWait = 8000;
   repromptTimer = 0;
-  freeX = 0;
-  freeOnStage: HTMLElement[] = [];
-  dexTimer = 0;
-  freePromptTimer = 0;
   titleTimer = 0;
   sessionGen = 0;
 
   // ── Setup ──────────────────────────────────────────────────────────────
   init(): void {
-    audio.settings = { sound: this.settings.sound, music: this.settings.music, voice: this.settings.voice };
+    this.applyAudioSettings();
     this.loadProgress();
     this.buildTitle();
     this.buildKeyboard();
@@ -146,7 +143,7 @@ class Game {
   }
 
   loadProgress(): void {
-    const p = load<Progress>(PROGRESS_KEY, { order: [], found: [] });
+    const p = loadObject<Progress>(PROGRESS_KEY, { order: [], found: [] });
     const want = this.letters();
     const sameSet = p.order.length === want.length && want.every((l) => p.order.includes(l));
     const orderOk = this.settings.mode !== 'trail' || p.order.join('') === want.join('');
@@ -173,9 +170,10 @@ class Game {
   zoneAt(i: number): Zone {
     const order = this.progress.order;
     i = Math.max(0, i);
-    if (this.settings.mode === 'trail' && order.length === 26) return zoneFor(dinoFor(order[Math.min(i, 25)]).zone);
+    if (this.settings.mode === 'trail' && order.length === LETTERS.length) return zoneFor(dinoFor(order[Math.min(i, order.length - 1)]).zone);
+    // Any other trail is split evenly across the zones.
     const n = Math.max(1, order.length);
-    return ZONES[Math.min(4, Math.floor((Math.min(i, n - 1) * 5) / n))];
+    return ZONES[Math.min(ZONES.length - 1, Math.floor((Math.min(i, n - 1) * ZONES.length) / n))];
   }
 
   stationX(i: number): number {
@@ -184,15 +182,15 @@ class Game {
 
   buildTitle(): void {
     document.querySelectorAll<HTMLElement>('.logo span').forEach((s, i) => {
-      s.style.setProperty('--c', hue(LETTERS[(i * 5) % 26]));
+      s.style.setProperty('--c', hue(LETTERS[(i * 5) % LETTERS.length]));
       s.style.setProperty('--i', String(i));
     });
-    const td = $('titleDinos');
+    const td = byId('titleDinos');
     td.innerHTML = ['T', 'B', 'S', 'P'].map((l, i) => `<div class="td" style="animation-delay:${i * 0.3}s">${dinoSVG(dinoFor(l))}</div>`).join('');
     const cap = document.querySelector('.press-cap') as HTMLElement;
     let i = 0;
     const cycle = () => {
-      cap.textContent = this.cased(LETTERS[i++ % 26]);
+      cap.textContent = this.cased(LETTERS[i++ % LETTERS.length]);
     };
     cycle();
     this.titleTimer = window.setInterval(cycle, 1200);
@@ -236,7 +234,7 @@ class Game {
     space.type = 'button';
     space.className = 'key space';
     space.setAttribute('aria-label', 'Space bar: hear it again');
-    space.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 18h8l10-8v28l-10-8H8z" fill="currentColor"/><path d="M32 16q6 8 0 16M37 11q10 13 0 26" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/></svg>';
+    space.innerHTML = speakerSVG();
     space.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       this.unlock();
@@ -353,7 +351,7 @@ class Game {
     const g = document.createElement('div');
     g.className = 'gate';
     g.style.left = `${x - 85}px`;
-    g.innerHTML = `<svg viewBox="0 0 170 230" aria-hidden="true"><path d="M20,230 L20,90 Q85,-10 150,90 L150,230" stroke="#5c8f3a" stroke-width="22" fill="none" stroke-linecap="round"/><g fill="#7cc35a">${[30, 50, 85, 120, 140].map((x, i) => `<circle cx="${x}" cy="${[110, 50, 28, 50, 110][i]}" r="16"/>`).join('')}</g><g fill="#ff7aa8">${[40, 85, 130].map((x, i) => `<circle cx="${x}" cy="${[80, 26, 80][i]}" r="7"/>`).join('')}</g></svg>`;
+    g.innerHTML = gateSVG();
     this.world.appendChild(g);
   }
 
@@ -412,7 +410,7 @@ class Game {
     this.scale = Math.max(0.35, stageH / WORLD_H);
     this.world.style.transform = `translateX(${-this.cam * this.scale}px) scale(${this.scale})`;
     const portraitPhone = window.innerWidth < window.innerHeight && window.innerWidth < 600;
-    const rot = $('rotate');
+    const rot = byId('rotate');
     if (portraitPhone && rot.dataset.dismissed !== '1') {
       rot.hidden = false;
       rot.onclick = () => {
@@ -430,6 +428,8 @@ class Game {
 
   // ── Frame loop ─────────────────────────────────────────────────────────
   frame(t: number): void {
+    const dt = Math.min(100, t - this.lastFrame);
+    this.lastFrame = t;
     if (this.walkDur > 0) {
       const p = Math.min(1, (t - this.walkStart) / this.walkDur);
       const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
@@ -442,8 +442,9 @@ class Game {
     }
     const viewW = this.stage.clientWidth / this.scale;
     // Keep Astro in the left third and the next dinosaur in view.
-    const want = (this.state === 'free' ? this.freeX - viewW / 2 : this.explorerX - viewW * 0.22);
-    this.cam += (want - this.cam) * Math.min(1, 0.12);
+    const want = this.state === 'free' ? this.free.x - viewW / 2 : this.explorerX - viewW * 0.22;
+    // Ease by elapsed time, so the camera keeps the same pace at any refresh rate.
+    this.cam += (want - this.cam) * (1 - Math.pow(1 - CAMERA_FOLLOW, dt / (1000 / 60)));
     this.explorer.style.transform = `translateX(${this.explorerX}px)`;
     this.world.style.transform = `translateX(${-this.cam * this.scale}px) scale(${this.scale})`;
     const px = this.cam * this.scale;
@@ -452,7 +453,7 @@ class Game {
     requestAnimationFrame((tt) => this.frame(tt));
   }
 
-  walkTo_(x: number): Promise<void> {
+  walk(x: number): Promise<void> {
     const dist = Math.abs(x - this.explorerX);
     this.walkFrom = this.explorerX;
     this.walkTo = x;
@@ -472,23 +473,18 @@ class Game {
       if (l !== null) this.keys.get(l)?.classList.remove('down');
       if (e.key === ' ') this.keys.get(' ')?.classList.remove('down');
     });
-    $('startBtn').addEventListener('click', () => void this.begin());
-    $('title').addEventListener('pointerdown', (e) => {
+    byId('startBtn').addEventListener('click', () => void this.begin());
+    byId('title').addEventListener('pointerdown', (e) => {
       if (this.state === 'title') {
         e.preventDefault();
         void this.begin();
       }
     });
-    $('speakerBtn').addEventListener('click', () => this.repeatPrompt());
-    $('bookBtn').addEventListener('click', () => {
+    byId('speakerBtn').addEventListener('click', () => this.repeatPrompt());
+    byId('bookBtn').addEventListener('click', () => {
       this.unlock();
-      this.openDex();
+      this.dex.open();
     });
-    $('dexClose').addEventListener('click', () => this.closeDex());
-    $('dex').addEventListener('pointerdown', (e) => {
-      if (e.target === $('dex')) this.closeDex();
-    });
-    this.bindGrownUp();
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         audio.stopVoice();
@@ -508,8 +504,8 @@ class Game {
   }
 
   onKey(e: KeyboardEvent): void {
-    if (!$('grown').hidden) {
-      if (e.key === 'Escape') this.closeGrownUp();
+    if (this.grownUp.isOpen) {
+      if (e.key === 'Escape') this.grownUp.close();
       return; // let grown-ups type in the panel
     }
     if (e.ctrlKey || e.metaKey || e.altKey) return; // leave browser shortcuts alone
@@ -521,9 +517,9 @@ class Game {
       return;
     }
     const l = this.letterOf(e);
-    if (!$('dex').hidden) {
-      if (l !== null) this.dexLetter(l);
-      else if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') this.closeDex();
+    if (this.dex.isOpen) {
+      if (l !== null) this.dex.show(l);
+      else if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') this.dex.close();
       return;
     }
     if (l !== null) {
@@ -542,49 +538,59 @@ class Game {
   }
 
   // ── Starting ───────────────────────────────────────────────────────────
-  async begin(): Promise<void> {
-    if (this.state !== 'title') return;
+  begin(): Promise<void> {
+    if (this.state !== 'title') return Promise.resolve();
     clearInterval(this.titleTimer);
     this.unlock();
-    if (this.settings.lock) void this.lockScreen();
+    if (this.settings.lock) void lockScreen();
     audio.play('ui_start');
-    this.root.dataset.state = 'intro';
-    this.state = 'intro';
-    const gen = ++this.sessionGen;
+    this.enter('intro');
+    this.sessionGen++;
     if (this.settings.mode === 'free') {
       this.startFree();
-      return;
+      return Promise.resolve();
     }
-    audio.music(`music_${this.zoneAt(this.index).id}`);
-    const fresh = this.progress.found.length === 0;
-    if (fresh) {
-      this.explorer.classList.add('point');
-      void audio.say('vo_intro', 3);
-      await this.walkTo_(this.stationX(this.index) - EXPLORER_GAP);
-      if (gen !== this.sessionGen) return;
-      this.explorer.classList.remove('point');
-      await this.waitVoice(9000);
-    } else {
-      void audio.say('vo_welcome_back', 3);
-      await wait(2200);
-    }
-    if (gen !== this.sessionGen) return;
-    this.arrive(true);
+
+    return this.scene(async (step) => {
+      audio.music(`music_${this.zoneAt(this.index).id}`);
+      if (this.progress.found.length === 0) {
+        this.explorer.classList.add('point');
+        void audio.say('vo_intro', 3);
+        await step(this.walk(this.stationX(this.index) - EXPLORER_GAP));
+        this.explorer.classList.remove('point');
+        await step(this.waitVoice(9000));
+      } else {
+        void audio.say('vo_welcome_back', 3);
+        await step(wait(2200));
+      }
+      this.arrive(true);
+    });
+  }
+
+  /**
+   * Run an async scene. A restart makes the scene stale, and `step` then stops
+   * it at its next await, so stale scenes never touch the new trail.
+   */
+  scene(body: (step: Step) => Promise<void>): Promise<void> {
+    const gen = this.sessionGen;
+    const step: Step = async (p) => {
+      const value = await p;
+      if (gen !== this.sessionGen) throw CANCELLED;
+      return value;
+    };
+    return body(step).catch((e: unknown) => {
+      if (e !== CANCELLED) throw e;
+    });
+  }
+
+  enter(state: State): void {
+    this.state = state;
+    this.root.dataset.state = state;
   }
 
   async waitVoice(max: number): Promise<void> {
     const t0 = performance.now();
     while (audio.speaking && performance.now() - t0 < max) await wait(150);
-  }
-
-  async lockScreen(): Promise<void> {
-    try {
-      if (!document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
-      const kbApi = (navigator as unknown as { keyboard?: { lock?: (codes?: string[]) => Promise<void> } }).keyboard;
-      await kbApi?.lock?.();
-    } catch {
-      /* not supported or refused: keep playing */
-    }
   }
 
   // ── The trail ──────────────────────────────────────────────────────────
@@ -604,8 +610,7 @@ class Game {
         audio.play('sfx_zone_arrive');
       }
     }
-    this.state = 'hiding';
-    this.root.dataset.state = 'hiding';
+    this.enter('hiding');
     this.misses = 0;
     this.idleWait = 8000;
     const spot = this.spot(l);
@@ -621,12 +626,10 @@ class Game {
   }
 
   showPrompt(l: string): void {
-    $('promptUp').textContent = l;
-    $('promptLo').textContent = l.toLowerCase();
+    byId('promptUp').textContent = l;
+    byId('promptLo').textContent = l.toLowerCase();
     this.prompt.classList.add('show');
-    this.prompt.classList.remove('pulse');
-    void this.prompt.offsetWidth;
-    this.prompt.classList.add('pulse');
+    replay(this.prompt, 'pulse');
   }
 
   showBanner(text: string): void {
@@ -649,7 +652,7 @@ class Game {
       k.classList.add('hint2');
       const hand = document.createElement('div');
       hand.className = 'hand';
-      hand.innerHTML = '<svg viewBox="0 0 64 64"><path d="M26 58c3 0 5-2 5-5V35l3 1c3 1 6-1 6-4l4 1c3 0 5-2 5-4h3c3 0 5-2 5-5v-8C57 8 51 2 43 2H34c-5 0-9 3-11 7L14 24c-2 3 0 6 3 6 2 0 3-1 4-2l1-2v27c0 3 2 5 4 5z" fill="#f2c9a0" stroke="#8a5a2b" stroke-width="3" stroke-linejoin="round" transform="rotate(180 32 32)"/></svg>';
+      hand.innerHTML = handSVG();
       k.appendChild(hand);
     }
   }
@@ -661,7 +664,7 @@ class Game {
   armIdle(): void {
     clearTimeout(this.idleTimer);
     this.idleTimer = window.setTimeout(() => {
-      if (this.state !== 'hiding' || !$('dex').hidden) return this.armIdle();
+      if (this.state !== 'hiding' || this.dex.isOpen) return this.armIdle();
       // Idle is a gentle nudge, not a miss.
       const l = this.target();
       const lvl = Math.max(1, this.hintLevel());
@@ -683,7 +686,7 @@ class Game {
         else this.miss(l);
         break;
       case 'free':
-        this.callDino(l);
+        this.free.call(l);
         break;
       case 'party':
         break;
@@ -703,34 +706,7 @@ class Game {
       k.classList.add('down');
       setTimeout(() => k.classList.remove('down'), 160);
     }
-    this.bubble(l);
-  }
-
-  bubble(l: string): void {
-    const k = this.keys.get(l);
-    const sr = this.stage.getBoundingClientRect();
-    let x = sr.width / 2, y = sr.height - 10;
-    if (k) {
-      const r = k.getBoundingClientRect();
-      x = r.left + r.width / 2 - sr.left;
-      y = Math.min(sr.height - 30, r.top - sr.top);
-    }
-    const b = document.createElement('div');
-    b.className = 'bubble';
-    b.textContent = this.cased(l);
-    b.style.left = `${x}px`;
-    b.style.top = `${y}px`;
-    b.style.setProperty('--c', hue(l));
-    b.style.setProperty('--dx', `${(Math.random() - 0.5) * 160}px`);
-    b.style.setProperty('--dy', `${-(sr.height * (0.45 + Math.random() * 0.3))}px`);
-    this.fx.appendChild(b);
-    const all = this.fx.querySelectorAll('.bubble');
-    if (all.length > 10) all[0].remove();
-    setTimeout(() => {
-      b.classList.add('burst');
-      audio.play('sfx_bubble_burst');
-      setTimeout(() => b.remove(), 260);
-    }, 1800);
+    this.fx.bubble(this.cased(l), hue(l), k);
   }
 
   miss(l: string): void {
@@ -756,9 +732,7 @@ class Game {
   wiggle(): void {
     const spot = this.spots.get(this.target());
     if (!spot) return;
-    spot.classList.remove('giggle');
-    void spot.offsetWidth;
-    spot.classList.add('giggle');
+    replay(spot, 'giggle');
     audio.play('sfx_giggle_wiggle');
     if (Math.random() < 0.3) void audio.say(`vo_hiding_${dinoFor(this.target()).id}`, 0);
     setTimeout(() => spot.classList.remove('giggle'), 520);
@@ -767,9 +741,7 @@ class Game {
   bounceDino(l: string): void {
     const spot = this.spots.get(l);
     if (spot?.classList.contains('done') !== true) return;
-    spot.classList.remove('bounce');
-    void spot.offsetWidth;
-    spot.classList.add('bounce');
+    replay(spot, 'bounce');
     setTimeout(() => spot.classList.remove('bounce'), 1100);
   }
 
@@ -786,8 +758,8 @@ class Game {
   pressOther(): void {
     audio.play('sfx_other_key');
     this.otherKeys++;
-    const sr = this.stage.getBoundingClientRect();
-    this.stars(sr.width * (0.2 + Math.random() * 0.6), sr.height * 0.9, 3);
+    const { width, height } = this.fx.size;
+    this.fx.stars({ x: width * (0.2 + Math.random() * 0.6), y: height * 0.9 }, 3);
     if (this.otherKeys === 3) void audio.say('vo_other_key', 1);
   }
 
@@ -802,13 +774,32 @@ class Game {
     }
   }
 
-  async found(l: string): Promise<void> {
-    this.state = 'reveal';
-    this.root.dataset.state = 'reveal';
-    const gen = this.sessionGen;
+  /** The right key: the dinosaur jumps out, the egg flies home, Astro walks on. */
+  found(l: string): Promise<void> {
+    this.enter('reveal');
     clearTimeout(this.idleTimer);
     clearTimeout(this.repromptTimer);
-    const d = dinoFor(l);
+
+    return this.scene(async (step) => {
+      const at = this.reveal(l);
+      await step(wait(650));
+      this.record(l, at);
+      await step(wait(500));
+      await step(this.praise(l));
+      this.settle(l);
+
+      if (this.progress.found.length === this.progress.order.length) {
+        void this.party();
+        return;
+      }
+      await step(this.milestone());
+      await step(this.walkOn());
+      this.arrive();
+    });
+  }
+
+  /** The bush poofs and the dinosaur pops up. Returns where, for the egg. */
+  reveal(l: string): Point {
     const spot = this.spot(l);
     const k = this.keys.get(l);
     this.setTarget(null);
@@ -821,68 +812,76 @@ class Game {
     spot.classList.remove('hiding', 'giggle');
     spot.classList.add('found');
     this.explorer.classList.add('cheer');
-    const sr = spot.getBoundingClientRect(), st = this.stage.getBoundingClientRect();
-    const cx = sr.left + sr.width / 2 - st.left, cy = sr.top + sr.height * 0.3 - st.top;
-    this.confetti(cx, cy, 26);
-    this.stars(cx, cy, 6);
-    await wait(650);
+    const at = this.fx.pointOn(spot, 0.3);
+    this.fx.confetti(at, 26);
+    this.fx.stars(at, 6);
+    return at;
+  }
+
+  /** Roar, save the find and send its egg to the egg row. */
+  record(l: string, at: Point): void {
+    const d = dinoFor(l);
     audio.play('sfx_reveal_tada');
-    audio.play(`sfx_roar_${d.size}`);
-    if (d.size === 'huge') this.shake();
-    if (d.id === 'parasaurolophus') audio.play('sfx_toot');
+    this.roar(d);
     if (d.zone === 'river_delta' && this.settings.mode === 'trail') audio.play('sfx_splash');
     this.progress.found.push(l);
     save(PROGRESS_KEY, this.progress);
-    this.recordDex(l);
-    this.flyEgg(l, cx, cy);
-    const stone = this.world.querySelector(`.stone[data-letter="${l}"]`);
-    stone?.classList.add('lit');
+    this.dex.record(l);
+    this.flyEgg(l, at);
+    this.world.querySelector(`.stone[data-letter="${l}"]`)?.classList.add('lit');
     audio.play('sfx_stone_light');
-    await wait(500);
+  }
+
+  praise(l: string): Promise<void> {
     let p = Math.floor(Math.random() * 6);
     if (p === this.lastPraise) p = (p + 1) % 6;
     this.lastPraise = p;
-    await audio.sayAll([`vo_praise_${p + 1}`, `vo_isfor_${l.toLowerCase()}`, `vo_fact_${d.id}`], 3);
-    if (gen !== this.sessionGen) return;
+    return audio.sayAll([`vo_praise_${p + 1}`, `vo_isfor_${l.toLowerCase()}`, `vo_fact_${dinoFor(l).id}`], 3);
+  }
+
+  /** The found dinosaur stays out in the open for the rest of the trail. */
+  settle(l: string): void {
+    const spot = this.spot(l);
     this.explorer.classList.remove('cheer');
     spot.classList.remove('found');
     spot.classList.add('done');
     (spot.querySelector('.bush') as HTMLElement).style.display = 'none';
-    const count = this.progress.found.length;
-    if (count === this.progress.order.length) {
-      void this.party();
-      return;
-    }
-    if (count % 5 === 0 && this.progress.order.length >= 10) {
-      audio.play('sfx_milestone');
-      this.confetti(st.width / 2, st.height * 0.3, 40);
-      if (count <= 20) await audio.say(`vo_milestone_${count}`, 3);
-    }
-    if (gen !== this.sessionGen) return;
-    this.index = this.progress.order.findIndex((x) => !this.progress.found.includes(x));
-    this.state = 'walking';
-    this.root.dataset.state = 'walking';
-    this.markNextEgg();
-    void audio.say(`vo_go_${1 + Math.floor(Math.random() * 4)}`, 2);
-    await this.walkTo_(this.stationX(this.index) - EXPLORER_GAP);
-    if (gen !== this.sessionGen) return;
-    this.arrive();
   }
 
-  flyEgg(l: string, x: number, y: number): void {
+  /** A bigger cheer every fifth find on longer trails. */
+  async milestone(): Promise<void> {
+    const count = this.progress.found.length;
+    if (count % 5 !== 0 || this.progress.order.length < 10) return;
+    audio.play('sfx_milestone');
+    const { width, height } = this.fx.size;
+    this.fx.confetti({ x: width / 2, y: height * 0.3 }, 40);
+    if (count <= 20) await audio.say(`vo_milestone_${count}`, 3);
+  }
+
+  walkOn(): Promise<void> {
+    this.index = this.progress.order.findIndex((x) => !this.progress.found.includes(x));
+    this.enter('walking');
+    this.markNextEgg();
+    void audio.say(`vo_go_${1 + Math.floor(Math.random() * 4)}`, 2);
+    return this.walk(this.stationX(this.index) - EXPLORER_GAP);
+  }
+
+  /** A dinosaur's big moment: its roar, plus a shake or a toot for some. */
+  roar(d: Dino): void {
+    audio.play(`sfx_roar_${d.size}`);
+    if (d.size === 'huge') this.fx.shake();
+    if (d.id === 'parasaurolophus') audio.play('sfx_toot');
+  }
+
+  flyEgg(l: string, at: Point): void {
     const slot = this.eggs.querySelector<HTMLElement>(`.egg[data-letter="${l}"]`);
     if (!slot) return;
-    const st = this.stage.getBoundingClientRect();
-    const r = slot.getBoundingClientRect();
-    const egg = document.createElement('div');
-    egg.className = 'flying-egg';
+    const home = this.fx.pointOn(slot);
+    const egg = this.fx.place('flying-egg', at);
     egg.innerHTML = eggSVG('#fff3c4', '#ffcf3f');
-    egg.style.left = `${x}px`;
-    egg.style.top = `${y}px`;
-    this.fx.appendChild(egg);
     audio.play('sfx_egg_fly');
     requestAnimationFrame(() => {
-      egg.style.transform = `translate(${r.left + r.width / 2 - st.left - x}px, ${r.top + r.height / 2 - st.top - y}px) scale(.6)`;
+      egg.style.transform = `translate(${home.x - at.x}px, ${home.y - at.y}px) scale(.6)`;
     });
     setTimeout(() => {
       egg.remove();
@@ -890,50 +889,10 @@ class Game {
       slot.classList.add('found');
       slot.classList.remove('next');
       audio.play('sfx_egg_hatch');
-      $('bookBtn').classList.add('sparkle');
-      setTimeout(() => $('bookBtn').classList.remove('sparkle'), 1600);
+      const book = byId('bookBtn');
+      book.classList.add('sparkle');
+      setTimeout(() => book.classList.remove('sparkle'), 1600);
     }, 1050);
-  }
-
-  confetti(x: number, y: number, n: number): void {
-    audio.play('sfx_confetti');
-    const colors = ['#ff7aa8', '#ffd166', '#06d6a0', '#4cc9f0', '#b48ae6', '#ff9f1c'];
-    for (let i = 0; i < n; i++) {
-      const c = document.createElement('div');
-      c.className = 'confetto';
-      c.style.left = `${x}px`;
-      c.style.top = `${y}px`;
-      c.style.background = pick(colors);
-      const a = Math.random() * Math.PI * 2, r = 80 + Math.random() * 220;
-      c.style.setProperty('--dx', `${Math.cos(a) * r}px`);
-      c.style.setProperty('--dy', `${Math.sin(a) * r + 120}px`);
-      c.style.setProperty('--r', `${Math.random() * 720 - 360}deg`);
-      this.fx.appendChild(c);
-      setTimeout(() => c.remove(), 1700);
-    }
-  }
-
-  stars(x: number, y: number, n: number): void {
-    for (let i = 0; i < n; i++) {
-      const s = document.createElement('div');
-      s.className = 'star';
-      s.textContent = pick(['⭐', '✨', '💛', '🌟']);
-      s.style.left = `${x}px`;
-      s.style.top = `${y}px`;
-      const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4, r = 60 + Math.random() * 120;
-      s.style.setProperty('--dx', `${Math.cos(a) * r}px`);
-      s.style.setProperty('--dy', `${Math.sin(a) * r}px`);
-      s.style.setProperty('--r', `${Math.random() * 90 - 45}deg`);
-      this.fx.appendChild(s);
-      setTimeout(() => s.remove(), 1050);
-    }
-  }
-
-  shake(): void {
-    this.stage.classList.remove('shake');
-    void this.stage.offsetWidth;
-    this.stage.classList.add('shake');
-    audio.play('sfx_footstep_huge');
   }
 
   tapDino(l: string): void {
@@ -955,280 +914,74 @@ class Game {
 
   // ── Free play ──────────────────────────────────────────────────────────
   startFree(): void {
-    this.state = 'free';
-    this.root.dataset.state = 'free';
+    this.enter('free');
     this.setTarget(null);
     this.prompt.classList.remove('show');
     this.markNextEgg();
+    clearTimeout(this.idleTimer);
     // A clearing past the end of the trail.
-    this.freeX = this.stationX(this.progress.order.length) + 600;
-    this.explorerX = this.freeX - 560;
+    const x = this.stationX(this.progress.order.length) + 600;
+    this.explorerX = x - 560;
     this.walkTo = this.explorerX;
     this.setZone(ZONES[0]);
     audio.music('music_free_play');
-    void audio.say('vo_free_play', 3);
-    clearTimeout(this.idleTimer);
-    const nudge = () => {
-      this.idleTimer = window.setTimeout(() => {
-        if (this.state === 'free' && $('dex').hidden) void audio.say('vo_free_play', 1);
-        nudge();
-      }, 20000);
-    };
-    nudge();
-  }
-
-  callDino(l: string): void {
-    const d = dinoFor(l);
-    clearTimeout(this.idleTimer);
-    this.startFree_nudgeReset();
-    // Older dinosaurs trot off to the left; keep at most three on stage.
-    for (const old of this.freeOnStage) {
-      const x = parseFloat(old.dataset.x ?? '0') - 270;
-      old.dataset.x = String(x);
-      old.style.transform = `translateX(${x}px)`;
-    }
-    while (this.freeOnStage.length >= 3) {
-      const gone = this.freeOnStage.shift();
-      if (!gone) break;
-      gone.style.transform = `translateX(${parseFloat(gone.dataset.x ?? '0') - 1400}px)`;
-      gone.style.opacity = '0';
-      setTimeout(() => gone.remove(), 900);
-    }
-    const h = DINO_H[d.size], w = h * 1.25;
-    const el = document.createElement('div');
-    el.className = 'spot free-dino';
-    el.style.width = `${w}px`;
-    el.style.height = `${h}px`;
-    el.style.left = '0px';
-    el.style.transition = 'transform .7s cubic-bezier(.3,1.2,.5,1), opacity .6s';
-    const startX = this.freeX + 900;
-    const endX = this.freeX - w / 2 + 260;
-    el.dataset.x = String(endX);
-    el.style.transform = `translateX(${startX}px)`;
-    el.innerHTML = `<div class="dino" style="width:${w}px;height:${h}px">${spriteOr(`dino_${d.id}_sheet`, dinoSVG(d), d.name)}</div>`;
-    el.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      audio.play(`sfx_roar_${d.size}`);
-      void audio.say(`vo_name_${d.id}`, 2);
-    });
-    this.world.appendChild(el);
-    this.freeOnStage.push(el);
-    audio.play(`sfx_footstep_${d.size}`);
-    requestAnimationFrame(() => requestAnimationFrame(() => (el.style.transform = `translateX(${endX}px)`)));
-    setTimeout(() => {
-      el.classList.add('bounce');
-      audio.play(`sfx_roar_${d.size}`);
-      if (d.size === 'huge') this.shake();
-      if (d.id === 'parasaurolophus') audio.play('sfx_toot');
-      const r = el.getBoundingClientRect(), st = this.stage.getBoundingClientRect();
-      this.stars(r.left + r.width / 2 - st.left, r.top - st.top + 20, 4);
-    }, 650);
-    // In Free Play the card only flashes, so it never hides a dinosaur's head.
-    this.showPrompt(l);
-    clearTimeout(this.freePromptTimer);
-    this.freePromptTimer = window.setTimeout(() => this.prompt.classList.remove('show'), 1800);
-    void audio.sayAll([`vo_isfor_${l.toLowerCase()}`, `vo_fact_${d.id}`], 2);
-  }
-
-  startFree_nudgeReset(): void {
-    clearTimeout(this.idleTimer);
-    this.idleTimer = window.setTimeout(() => {
-      if (this.state === 'free') void audio.say('vo_free_play', 1);
-      this.startFree_nudgeReset();
-    }, 20000);
+    this.free.start(x);
   }
 
   // ── The finale ─────────────────────────────────────────────────────────
-  async party(): Promise<void> {
-    this.state = 'party';
-    this.root.dataset.state = 'party';
-    const gen = this.sessionGen;
+  party(): Promise<void> {
+    this.enter('party');
     this.setTarget(null);
     audio.music('');
     audio.play('music_celebration');
-    const party = $('party');
+    const party = byId('party');
     party.innerHTML = this.progress.order
       .map((l, i) => `<div class="pd" style="--i:${i}">${dinoSVG(dinoFor(l))}<b>${this.cased(l)}</b></div>`)
       .join('');
     party.hidden = false;
-    const st = this.stage.getBoundingClientRect();
-    for (let i = 0; i < 4; i++) setTimeout(() => this.confetti(st.width * (0.2 + i * 0.2), st.height * 0.3, 40), i * 400);
+    const { width, height } = this.fx.size;
+    for (let i = 0; i < 4; i++) setTimeout(() => this.fx.confetti({ x: width * (0.2 + i * 0.2), y: height * 0.3 }, 40), i * 400);
     audio.play('sfx_chick_peep');
     this.explorer.classList.add('cheer');
-    await audio.say('vo_all_found', 3);
-    await wait(2500);
-    if (gen !== this.sessionGen) return;
-    party.hidden = true;
-    this.explorer.classList.remove('cheer');
-    // Next time the trail starts over; for now, every letter calls a friend.
-    this.progress = { order: this.newOrder(), found: [] };
-    save(PROGRESS_KEY, this.progress);
-    this.startFree();
-  }
 
-  // ── Dinodex ────────────────────────────────────────────────────────────
-  openDex(): void {
-    const dex = $('dex');
-    if (!dex.hidden) return;
-    audio.play('ui_dinodex_open');
-    audio.duck(true);
-    const grid = $('dexGrid');
-    const found = new Set(this.allFound());
-    grid.innerHTML = DINOS.map((d) => {
-      const ok = found.has(d.letter);
-      return `<button type="button" class="dex-slot ${ok ? 'found' : 'locked'}" data-letter="${d.letter}" aria-label="${ok ? d.name : `${d.letter}, still hiding`}"><div class="mini">${spriteOr(`dino_${d.id}_card`, dinoSVG(d), '')}</div><b>${this.cased(d.letter)}</b></button>`;
-    }).join('');
-    grid.querySelectorAll<HTMLElement>('.dex-slot').forEach((b) =>
-      b.addEventListener('click', () => this.dexLetter(b.dataset.letter ?? 'A')),
-    );
-    $('dexCard').hidden = true;
-    dex.hidden = false;
-    void audio.say(found.size ? 'vo_dinodex_open' : 'vo_dinodex_empty', 2);
-    this.armDexTimer();
-  }
-
-  /** Every dinosaur ever found. The book keeps them across trails and resets. */
-  allFound(): string[] {
-    let ever: string[] = [];
-    try {
-      ever = JSON.parse(localStorage.getItem(DEX_KEY) ?? '[]') as string[];
-    } catch {
-      /* ignore */
-    }
-    return [...new Set([...ever, ...this.progress.found])];
-  }
-
-  /** Save a find to the book the moment it happens, not when the book opens. */
-  recordDex(l: string): void {
-    save(DEX_KEY, [...new Set([...this.allFound(), l])]);
-  }
-
-  armDexTimer(): void {
-    clearTimeout(this.dexTimer);
-    this.dexTimer = window.setTimeout(() => this.closeDex(), 30000);
-  }
-
-  dexLetter(l: string): void {
-    this.armDexTimer();
-    audio.play(`sfx_note_${l.toLowerCase()}`);
-    const d = dinoFor(l);
-    const card = $('dexCard');
-    $('dexGrid').querySelectorAll('.dex-slot').forEach((s) => s.classList.toggle('lit', (s as HTMLElement).dataset.letter === l));
-    if (!this.allFound().includes(l)) {
-      card.hidden = true;
-      void audio.sayAll([`vo_letter_${l.toLowerCase()}`, 'vo_dinodex_locked'], 2);
-      return;
-    }
-    audio.play('ui_page_turn');
-    card.innerHTML = `<div class="big-letter">${l}<span style="color:#6b6b7a;font-size:.7em"> ${l.toLowerCase()}</span></div><div class="big-dino">${spriteOr(`dino_${d.id}_card`, dinoSVG(d), d.name)}</div><div class="name">${d.name}</div><div class="sayit">${d.sayIt}</div><div class="fact">“${d.fact}”</div>`;
-    card.hidden = false;
-    card.onclick = () => {
-      card.hidden = true;
-      audio.play('ui_page_turn');
-    };
-    void audio.sayAll([`vo_isfor_${l.toLowerCase()}`, `vo_fact_${d.id}`], 2);
-  }
-
-  closeDex(): void {
-    const dex = $('dex');
-    if (dex.hidden) return;
-    clearTimeout(this.dexTimer);
-    dex.hidden = true;
-    audio.play('ui_dinodex_close');
-    audio.duck(false);
-    audio.stopVoice();
-    if (this.state === 'hiding') this.repeatPrompt();
-  }
-
-  // ── Grown-ups ──────────────────────────────────────────────────────────
-  bindGrownUp(): void {
-    const btn = $('grownBtn');
-    let timer = 0;
-    const cancel = () => {
-      clearTimeout(timer);
-      btn.classList.remove('holding');
-    };
-    btn.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      this.unlock();
-      btn.classList.add('holding');
-      audio.play('ui_grownup_hold');
-      timer = window.setTimeout(() => {
-        cancel();
-        this.openGrownUp();
-      }, 1500);
+    return this.scene(async (step) => {
+      await step(audio.say('vo_all_found', 3));
+      await step(wait(2500));
+      party.hidden = true;
+      this.explorer.classList.remove('cheer');
+      // Next time the trail starts over; for now, every letter calls a friend.
+      this.progress = { order: this.newOrder(), found: [] };
+      save(PROGRESS_KEY, this.progress);
+      this.startFree();
     });
-    btn.addEventListener('pointerup', cancel);
-    btn.addEventListener('pointerleave', cancel);
-    btn.addEventListener('pointercancel', cancel);
-    // Keyboard users: Enter on the focused button opens it straight away.
-    btn.addEventListener('click', (e) => {
-      if ((e as MouseEvent).detail === 0) this.openGrownUp();
-    });
+  }
 
-    const form = $<HTMLFormElement>('grownForm');
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      this.closeGrownUp();
-    });
-    form.addEventListener('change', () => audio.play('ui_toggle'));
-    $('restartBtn').addEventListener('click', () => {
+  // ── Settings ───────────────────────────────────────────────────────────
+  applyAudioSettings(): void {
+    const { sound, music, voice } = this.settings;
+    audio.settings = { sound, music, voice };
+  }
+
+  /** Called when the grown-up panel closes with its new settings. */
+  applySettings(next: Settings, restartAsked: boolean): void {
+    const prev = this.settings;
+    this.settings = next;
+    this.applyAudioSettings();
+    audio.refreshMusic();
+    if (restartAsked) {
       this.progress = { order: [], found: [] };
       save(PROGRESS_KEY, this.progress);
-      this.readForm();
-      this.closeGrownUp(true);
-    });
-    $('fullBtn').addEventListener('click', () => void this.lockScreen());
-  }
+    }
 
-  openGrownUp(): void {
-    audio.play('ui_grownup_open');
-    audio.stopVoice();
-    const f = $<HTMLFormElement>('grownForm');
-    const s = this.settings;
-    (f.querySelector(`input[name="mode"][value="${s.mode}"]`) as HTMLInputElement).checked = true;
-    (f.querySelector(`input[name="layout"][value="${s.layout}"]`) as HTMLInputElement).checked = true;
-    for (const k of ['lower', 'fingers', 'voice', 'music', 'sound', 'lock'] as const) (f.elements.namedItem(k) as HTMLInputElement).checked = s[k];
-    (f.elements.namedItem('letters') as HTMLInputElement).value = s.letters;
-    $('grown').hidden = false;
-    clearTimeout(this.idleTimer);
-  }
-
-  readForm(): void {
-    const f = $<HTMLFormElement>('grownForm');
-    const fd = new FormData(f);
-    this.settings = {
-      mode: (fd.get('mode') as Mode) ?? 'trail',
-      layout: (fd.get('layout') as 'qwerty' | 'abc') ?? 'qwerty',
-      lower: fd.has('lower'),
-      fingers: fd.has('fingers'),
-      letters: String(fd.get('letters') ?? '').toUpperCase().replace(/[^A-Z]/g, ''),
-      voice: fd.has('voice'),
-      music: fd.has('music'),
-      sound: fd.has('sound'),
-      lock: fd.has('lock'),
-    };
-    save(SETTINGS_KEY, this.settings);
-  }
-
-  closeGrownUp(forceRestart = false): void {
-    const before = JSON.stringify(this.settings);
-    if (!forceRestart) this.readForm();
-    const now = this.settings;
-    const prev = JSON.parse(before) as Settings;
-    $('grown').hidden = true;
-    audio.settings = { sound: now.sound, music: now.music, voice: now.voice };
-    audio.refreshMusic();
-    const needsRestart = forceRestart || prev.mode !== now.mode || prev.letters !== now.letters;
-    if (prev.layout !== now.layout || prev.lower !== now.lower || prev.fingers !== now.fingers) {
+    if (prev.layout !== next.layout || prev.lower !== next.lower || prev.fingers !== next.fingers) {
       this.buildKeyboard();
       this.resize();
     }
-    if (needsRestart) {
+    if (restartAsked || prev.mode !== next.mode || prev.letters !== next.letters) {
       this.restart();
       return;
     }
-    if (prev.lower !== now.lower) {
+    if (prev.lower !== next.lower) {
       this.buildEggs();
       this.world.querySelectorAll<HTMLElement>('.stone').forEach((s) => (s.innerHTML = stoneSVG(this.cased(s.dataset.letter ?? ''))));
     }
@@ -1243,13 +996,13 @@ class Game {
     clearTimeout(this.idleTimer);
     clearTimeout(this.repromptTimer);
     audio.stopVoice();
-    this.freeOnStage = [];
+    this.free.stop();
     this.loadProgress();
     this.buildWorld();
     this.buildEggs();
     this.setZone(this.zoneAt(this.index), true);
     this.cam = this.explorerX - 200;
-    $('party').hidden = true;
+    byId('party').hidden = true;
     this.prompt.classList.remove('show');
     this.setTarget(null);
     if (this.state === 'title') return;
