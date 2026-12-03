@@ -5,7 +5,7 @@
 // effects, and the browser's speech voice for spoken lines. Nothing plays
 // until the first key press or tap, because browsers block sound before that.
 
-import { LETTERS } from './dinos';
+import { DINOS, LETTERS } from './dinos';
 import { RECORDED, SOUND_BY_ID } from './sounds';
 
 const BASE = '/dino-world/audio/';
@@ -39,8 +39,12 @@ class DinoAudio {
   private speakingPrio = -1;
   /** Bumped whenever new speech takes over, so older sequences stop. */
   private seq = 0;
+  /** Bumped for every line spoken, so a cut line can tell it is no longer current. */
+  private lineId = 0;
   private voiceName: SpeechSynthesisVoice | null = null;
   private recordedLoop: AudioBufferSourceNode | null = null;
+  /** The recorded voice line playing now, if any. */
+  private voiceLine: AudioBufferSourceNode | null = null;
   settings: AudioSettings = { sound: true, music: true, voice: true };
 
   /** Call from a key press or tap. Safe to call many times. */
@@ -115,34 +119,46 @@ class DinoAudio {
     if (!cue) console.warn('[dino] unknown voice cue', id);
     if (!cue || !this.settings.voice) return Promise.resolve();
     const buf = this.buffers.get(id);
-    if (buf) {
-      if (seq === undefined) this.seq++;
-      this.playBuffer(id);
-      return new Promise((r) => setTimeout(r, (buf.duration * 1000) | 0));
-    }
     const text = cue.text;
-    if (!('speechSynthesis' in window) || text === undefined || text === '') return Promise.resolve();
-    if (speechSynthesis.speaking && prio < this.speakingPrio) return Promise.resolve();
-    // Taking over the voice ends whatever sequence was running.
+    const synthOk = 'speechSynthesis' in window && text !== undefined && text !== '';
+    if (!buf && !synthOk) return Promise.resolve();
+    // Recorded and synthesized lines share one voice: a lower priority line
+    // never talks over a higher one, and taking over ends the running sequence.
+    if (this.speaking && prio < this.speakingPrio) return Promise.resolve();
     if (seq === undefined) this.seq++;
-    speechSynthesis.cancel();
+    this.cutVoice();
+    this.speakingPrio = prio;
+    const line = ++this.lineId;
+
     return new Promise((resolve) => {
+      let done = false;
+      const finish = (): void => {
+        if (done) return;
+        done = true;
+        // A cut line ends after its successor starts; leave the newer priority alone.
+        if (this.lineId === line) this.speakingPrio = -1;
+        resolve();
+      };
+
+      if (buf) {
+        const src = this.playBuffer(id);
+        if (!src) return finish();
+        this.voiceLine = src;
+        src.onended = () => {
+          if (this.voiceLine === src) this.voiceLine = null;
+          finish();
+        };
+        return;
+      }
+
       const u = new SpeechSynthesisUtterance(text);
       if (this.voiceName) u.voice = this.voiceName;
       u.rate = id.startsWith('vo_letter_') || id.startsWith('vo_phonics_') ? 0.85 : 0.92;
       u.pitch = id.startsWith('vo_hello_') || id.startsWith('vo_fact_') || id.startsWith('vo_hiding_') ? pitchFor(id) : 1.15;
-      this.speakingPrio = prio;
-      let done = false;
-      const finish = () => {
-        if (done) return;
-        done = true;
-        this.speakingPrio = -1;
-        resolve();
-      };
       u.onend = finish;
       u.onerror = finish;
       // Some browsers never fire onend; never let the game wait forever.
-      setTimeout(finish, 900 + text.length * 110);
+      setTimeout(finish, 900 + (text ?? '').length * 110);
       speechSynthesis.speak(u);
     });
   }
@@ -157,13 +173,22 @@ class DinoAudio {
   }
 
   stopVoice(): void {
-    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    this.cutVoice();
     this.speakingPrio = -1;
+    this.lineId++;
     this.seq++;
   }
 
+  /** Silence the current line, recorded or synthesized. */
+  private cutVoice(): void {
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    // Stopping fires `ended`, which settles that line's promise.
+    this.voiceLine?.stop();
+    this.voiceLine = null;
+  }
+
   get speaking(): boolean {
-    return 'speechSynthesis' in window && speechSynthesis.speaking;
+    return this.voiceLine !== null || ('speechSynthesis' in window && speechSynthesis.speaking);
   }
 
   // ── Music ──────────────────────────────────────────────────────────────
@@ -350,13 +375,12 @@ class DinoAudio {
   }
 }
 
+/** Placeholder voice pitch: big dinosaurs sound lower, small ones higher. */
 function pitchFor(id: string): number {
-  // Big dinosaurs get lower placeholder voices, small ones higher.
   const name = id.replace(/^vo_(hello|fact|hiding)_/, '');
-  const huge = ['brachiosaurus', 'diplodocus', 'tyrannosaurus'];
-  const small = ['fukuiraptor', 'juravenator', 'oviraptor', 'velociraptor'];
-  if (huge.includes(name)) return 0.6;
-  if (small.includes(name)) return 1.7;
+  const size = DINOS.find((d) => d.id === name)?.size;
+  if (size === 'huge') return 0.6;
+  if (size === 'small') return 1.7;
   return 1.0 + ((name.length * 7) % 5) / 10;
 }
 
