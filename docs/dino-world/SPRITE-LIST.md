@@ -4,7 +4,7 @@ Every sprite, animation, background and interface piece the game needs.
 Generated from `src/lib/dino-world/sprites.ts` by `npm run dino:lists`;
 edit that file, not this one.
 
-**Total: 179 files, 1298 animation frames.** The explorer: 2 · The 26 dinosaurs: 78 · World and backgrounds: 34 · Props: 27 · Effects: 16 · Interface: 15 · Dinodex: 6 · Type: 1.
+**Total: 194 files, 1366 animation frames.** The explorer: 2 · The 26 dinosaurs: 78 · World and backgrounds: 34 · Props: 27 · Effects: 16 · Interface: 15 · Dinodex: 6 · Space map: 15 · Type: 1.
 
 ## Style
 
@@ -270,6 +270,28 @@ The collection book.
 | `dex_stamp` | `dinodex/stamp.png` | 256 × 256 | stamp (6): Thump | Footprint stamp that thumps onto a newly found card. |
 | `dex_complete_banner` | `dinodex/complete_banner.png` | 1200 × 300 | static | Ribbon banner for the finished book (text drawn at runtime). |
 | `dex_silhouette` | `dinodex/silhouette.png` | n/a | static | No art needed: silhouettes are made in code by filling each card illustration with one colour. |
+
+## Space map (15)
+
+Opened with Shift+M or the map button. A storybook star map of the Dino World planet: the five zones as pins, Astro's place on the trail and the Crescent in orbit, over three star layers that drift at different speeds (parallax).
+
+| Id | File | Size | Animations | Notes |
+| --- | --- | --- | --- | --- |
+| `map_space_bg` | `spacemap/space_bg.png` | 1920 × 1080 | static | Deep, friendly night sky: navy to soft purple, no scary black. Static, does not scroll. |
+| `map_stars_far` | `spacemap/stars_far.png` | 2560 × 1080, tiles horizontally | static | Far star layer (drifts at 0.1×): many tiny, dim stars. |
+| `map_nebula` | `spacemap/nebula.png` | 2560 × 1080, tiles horizontally | static | Middle layer (drifts at 0.25×): soft pastel nebula clouds, a few with dinosaur-shaped edges if you can sneak them in. |
+| `map_stars_near` | `spacemap/stars_near.png` | 2560 × 1080, tiles horizontally | twinkle (4, loop): A handful of stars twinkle; the rest stay still | Near star layer (drifts at 0.5×): fewer, bigger, round twinkly stars. |
+| `map_dino_planet` | `spacemap/dino_planet.png` | 768 × 768 per frame | spin (16, loop): Turns slowly in place<br>zoom_in (6): Grows to fill the screen when the map opens | The Dino World planet, big and centred. Green continents, a blue river, the smiling volcano and the red canyon all visible, a friendly long-neck silhouette on the horizon. 16 frames to match the Atlas planet spin. |
+| `map_zone_pins` | `spacemap/zone_pins.png` | 160 × 192 per cell, 5 zones × 3 states | bounce (4, loop): The current zone pin bounces | One pin per zone (Meadow, Fern Forest, River Delta, Volcano Ridge, Canyon Nest), each with its zone icon. States: not reached (grey), current (glowing, bounces), finished (gold with a star). Zone names are drawn as text. |
+| `map_route` | `spacemap/route.png` | 64 × 64 per cell, 3 cells | static | Dotted footprint trail between the pins: dim dot, lit dot, footprint. Laid along a path in code. |
+| `map_astro_marker` | `spacemap/astro_marker.png` | 128 × 160 per frame | hop (4, loop): Little hop on the spot<br>walk (6): Hops along the route to the next pin | "You are here": Astro's head in a round badge on a pin. |
+| `map_crescent` | `spacemap/crescent.png` | 256 × 160 per frame | hover (4, loop): Bobs gently with a soft engine glow<br>wave (4): Blinks its lights when tapped | The Crescent parked in orbit, cute and chunky, in the Atlas ship colours. Tapping it will later fly back to the Atlas star map. |
+| `map_moon` | `spacemap/moon.png` | 256 × 256 | static | Small sleepy moon orbiting the planet (with fx_zzz on it now and then). Pure delight, no function. |
+| `map_comet` | `spacemap/comet.png` | 256 × 96 per frame | fly (6): Streaks across with a sparkly tail | Ambient shooting star across the map every so often. |
+| `map_frame` | `spacemap/frame.png` | 1920 × 1080, 9-slice | static | Round brass telescope or porthole frame around the map, so it reads as "looking out" rather than a new screen. |
+| `map_open_close` | `spacemap/open_close.png` | 1920 × 1080 per frame | open (8): Iris opens from the centre with a sparkle<br>close (6): Iris closes back to the trail | Transition in and out of the map. |
+| `ui_map_button` | `ui/map_button.png` | 160 × 160, 3 states | static | Map button beside the Dinodex book (normal, pressed, glowing): a little planet with a ring. For touch screens and anyone without Shift+M. |
+| `ui_map_close` | `ui/map_close.png` | 128 × 128, 2 states | static | Back-to-the-trail button on the map: a footprint arrow, no words. Esc and Shift+M also close. |
 
 ## Type (1)
 

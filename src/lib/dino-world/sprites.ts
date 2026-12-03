@@ -18,7 +18,7 @@ export const SPRITE_BASE = '/dino-world/sprites/';
 /** Delivered sprite files, by sprite id. Empty until art arrives. */
 export const DELIVERED: Readonly<Record<string, string>> = {};
 
-export type SpriteGroup = 'character' | 'dinosaur' | 'world' | 'prop' | 'fx' | 'ui' | 'dinodex' | 'font';
+export type SpriteGroup = 'character' | 'dinosaur' | 'world' | 'prop' | 'fx' | 'ui' | 'dinodex' | 'spacemap' | 'font';
 
 export interface Anim {
   name: string;
@@ -154,6 +154,29 @@ add({ id: 'dex_card_big', group: 'dinodex', file: 'dinodex/card_big.png', size: 
 add({ id: 'dex_stamp', group: 'dinodex', file: 'dinodex/stamp.png', size: '256 × 256', notes: 'Footprint stamp that thumps onto a newly found card.', anims: [a('stamp', 6, false, 'Thump')] });
 add({ id: 'dex_complete_banner', group: 'dinodex', file: 'dinodex/complete_banner.png', size: '1200 × 300', notes: 'Ribbon banner for the finished book (text drawn at runtime).' });
 add({ id: 'dex_silhouette', group: 'dinodex', file: 'dinodex/silhouette.png', size: 'n/a', notes: 'No art needed: silhouettes are made in code by filling each card illustration with one colour.' });
+
+// ── Space map (Shift+M) ──────────────────────────────────────────────────
+// A storybook star map of the Dino World planet, opened with Shift+M (a
+// grown-up shortcut: Shift+M is easy to hit by chance, so a lone M stays a
+// letter) or the map button. It shows the five zones as pins, where Astro is
+// on the trail and the Crescent parked in orbit, and later flies back to the
+// Atlas star map. Three star layers drift at different speeds, like the star
+// map on the Atlier's bridge.
+add({ id: 'map_space_bg', group: 'spacemap', file: 'spacemap/space_bg.png', size: '1920 × 1080', notes: 'Deep, friendly night sky: navy to soft purple, no scary black. Static, does not scroll.' });
+add({ id: 'map_stars_far', group: 'spacemap', file: 'spacemap/stars_far.png', size: '2560 × 1080, tiles horizontally', notes: 'Far star layer (drifts at 0.1×): many tiny, dim stars.' });
+add({ id: 'map_nebula', group: 'spacemap', file: 'spacemap/nebula.png', size: '2560 × 1080, tiles horizontally', notes: 'Middle layer (drifts at 0.25×): soft pastel nebula clouds, a few with dinosaur-shaped edges if you can sneak them in.' });
+add({ id: 'map_stars_near', group: 'spacemap', file: 'spacemap/stars_near.png', size: '2560 × 1080, tiles horizontally', notes: 'Near star layer (drifts at 0.5×): fewer, bigger, round twinkly stars.', anims: [a('twinkle', 4, true, 'A handful of stars twinkle; the rest stay still')] });
+add({ id: 'map_dino_planet', group: 'spacemap', file: 'spacemap/dino_planet.png', size: '768 × 768 per frame', notes: 'The Dino World planet, big and centred. Green continents, a blue river, the smiling volcano and the red canyon all visible, a friendly long-neck silhouette on the horizon. 16 frames to match the Atlas planet spin.', anims: [a('spin', 16, true, 'Turns slowly in place'), a('zoom_in', 6, false, 'Grows to fill the screen when the map opens')] });
+add({ id: 'map_zone_pins', group: 'spacemap', file: 'spacemap/zone_pins.png', size: '160 × 192 per cell, 5 zones × 3 states', notes: 'One pin per zone (Meadow, Fern Forest, River Delta, Volcano Ridge, Canyon Nest), each with its zone icon. States: not reached (grey), current (glowing, bounces), finished (gold with a star). Zone names are drawn as text.', anims: [a('bounce', 4, true, 'The current zone pin bounces')] });
+add({ id: 'map_route', group: 'spacemap', file: 'spacemap/route.png', size: '64 × 64 per cell, 3 cells', notes: 'Dotted footprint trail between the pins: dim dot, lit dot, footprint. Laid along a path in code.' });
+add({ id: 'map_astro_marker', group: 'spacemap', file: 'spacemap/astro_marker.png', size: '128 × 160 per frame', notes: '"You are here": Astro\'s head in a round badge on a pin.', anims: [a('hop', 4, true, 'Little hop on the spot'), a('walk', 6, false, 'Hops along the route to the next pin')] });
+add({ id: 'map_crescent', group: 'spacemap', file: 'spacemap/crescent.png', size: '256 × 160 per frame', notes: 'The Crescent parked in orbit, cute and chunky, in the Atlas ship colours. Tapping it will later fly back to the Atlas star map.', anims: [a('hover', 4, true, 'Bobs gently with a soft engine glow'), a('wave', 4, false, 'Blinks its lights when tapped')] });
+add({ id: 'map_moon', group: 'spacemap', file: 'spacemap/moon.png', size: '256 × 256', notes: 'Small sleepy moon orbiting the planet (with fx_zzz on it now and then). Pure delight, no function.' });
+add({ id: 'map_comet', group: 'spacemap', file: 'spacemap/comet.png', size: '256 × 96 per frame', notes: 'Ambient shooting star across the map every so often.', anims: [a('fly', 6, false, 'Streaks across with a sparkly tail')] });
+add({ id: 'map_frame', group: 'spacemap', file: 'spacemap/frame.png', size: '1920 × 1080, 9-slice', notes: 'Round brass telescope or porthole frame around the map, so it reads as "looking out" rather than a new screen.' });
+add({ id: 'map_open_close', group: 'spacemap', file: 'spacemap/open_close.png', size: '1920 × 1080 per frame', notes: 'Transition in and out of the map.', anims: [a('open', 8, false, 'Iris opens from the centre with a sparkle'), a('close', 6, false, 'Iris closes back to the trail')] });
+add({ id: 'ui_map_button', group: 'spacemap', file: 'ui/map_button.png', size: '160 × 160, 3 states', notes: 'Map button beside the Dinodex book (normal, pressed, glowing): a little planet with a ring. For touch screens and anyone without Shift+M.' });
+add({ id: 'ui_map_close', group: 'spacemap', file: 'ui/map_close.png', size: '128 × 128, 2 states', notes: 'Back-to-the-trail button on the map: a footprint arrow, no words. Esc and Shift+M also close.' });
 
 // ── Type ─────────────────────────────────────────────────────────────────
 add({ id: 'font_letters', group: 'font', file: 'fonts/letters.woff2', size: 'n/a', notes: 'Licensed school-style font for the big letters: single-storey "a" and "g", clear "I" vs "l". Andika or a similar early-reader face. Until then the site font Hind is used.' });

@@ -59,6 +59,7 @@ const spriteGroups: [SpriteGroup, string, string][] = [
   ['fx', 'Effects', 'Sprite-sheet effects. Several are drawn in code for now (bubbles, confetti, stars).'],
   ['ui', 'Interface', 'All text is drawn at runtime in the letter font; art has no baked-in words.'],
   ['dinodex', 'Dinodex', 'The collection book.'],
+  ['spacemap', 'Space map', 'Opened with Shift+M or the map button. A storybook star map of the Dino World planet: the five zones as pins, Astro\'s place on the trail and the Crescent in orbit, over three star layers that drift at different speeds (parallax).'],
   ['font', 'Type', ''],
 ];
 const frames = SPRITES.reduce((n, sp) => n + (sp.anims?.reduce((m, a) => m + a.frames, 0) ?? 0), 0);
