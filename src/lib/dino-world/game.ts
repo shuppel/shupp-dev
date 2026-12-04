@@ -74,6 +74,8 @@ class Game {
   sky = byId('sky');
   far = byId('far');
   near = byId('near');
+  fore = byId('fore');
+  flyer = byId('flyer');
   explorer!: HTMLElement;
   spots = new Map<string, HTMLElement>();
   keys = new Map<string, HTMLElement>();
@@ -447,6 +449,9 @@ class Game {
     fade(this.sky, art('sky') ? `${art('sky')} center / cover no-repeat, ${z.skyBottom}` : `linear-gradient(${z.skyTop}, ${z.skyBottom} 70%)`, 'background');
     fade(this.far, art('far') || farLayer(z), 'backgroundImage');
     fade(this.near, art('near') || nearLayer(z), 'backgroundImage');
+    const corners = [art('fore_left') && `${art('fore_left')} left bottom / auto 100% no-repeat`, art('fore_right') && `${art('fore_right')} right bottom / auto 100% no-repeat`];
+    fade(this.fore, corners.filter(Boolean).join(', ') || 'none', 'background');
+    if (changed || instant) this.flyer.innerHTML = has(`${z.id}_flyer`) ? sheetHTML(`${z.id}_flyer`, 'flap') : '';
     document.querySelector('.sun')?.classList.toggle('hide', !!art('sky'));
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', z.skyTop);
     if (changed && !instant) audio.music(`music_${z.id}`);

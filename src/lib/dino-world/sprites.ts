@@ -98,11 +98,13 @@ for (const d of DINOS) {
 add({ id: 'title_background', group: 'world', file: 'scenes/title/background.png', size: '1920 × 1080', notes: 'Title screen: a sunny valley with a few dinosaurs peeking from bushes, Astro in front, space for the logo at the top.' });
 for (const z of ZONES) {
   const base = `scenes/${z.id}`;
-  add({ id: `${z.id}_sky`, group: 'world', file: `${base}/sky.png`, size: '1920 × 1080', notes: `${z.name} sky (letters ${z.letters}). Static, does not scroll. Placeholder colours ${z.skyTop} → ${z.skyBottom}.` });
+  add({ id: `${z.id}_sky`, group: 'world', file: `${base}/sky.png`, size: '1920 × 1080 (1672 × 941 is fine)', notes: `${z.name} sky (letters ${z.letters}). Static, does not scroll. Placeholder colours ${z.skyTop} → ${z.skyBottom}.` });
   add({ id: `${z.id}_far`, group: 'world', file: `${base}/far.png`, size: '2400 × 600, tiles horizontally', notes: `${z.name} far layer (scrolls at 0.15×): ${farNotes(z.id)}` });
   add({ id: `${z.id}_near`, group: 'world', file: `${base}/near.png`, size: '2000 × 600, tiles horizontally', notes: `${z.name} near layer (scrolls at 0.45×): ${nearNotes(z.id)}` });
   add({ id: `${z.id}_ground`, group: 'world', file: `${base}/ground.png`, size: '512 × 360, tiles horizontally', notes: `${z.name} ground strip under the trail with a dirt path through it.` });
-  add({ id: `${z.id}_props`, group: 'world', file: `${base}/props.png`, size: '160 × 160 per cell, 6 cells', notes: `${z.name} small trail props: ${propNotes(z.id)}. Static, or 4-frame sway where noted.` });
+  add({ id: `${z.id}_props`, group: 'world', file: `${base}/props.png`, size: 'a strip of 5–6 separate props on transparency (any size; I pack them)', notes: `${z.name} small trail props: ${propNotes(z.id)}. A butterfly or other flyer in the strip becomes the zone's flyer.` });
+  add({ id: `${z.id}_fore_left`, group: 'world', file: `${base}/fore.png`, size: 'one wide plate (about 2172 × 724) with a plant cluster in each bottom corner', notes: `${z.name} foreground corners, drawn in front of everything. Keep each corner under a third of the width so Astro stays clear. I split it into fore_left and fore_right.` });
+  add({ id: `${z.id}_flyer`, group: 'world', file: `${base}/flyer.png`, size: '160 × 160, 1 pose', notes: `${z.name} small sky flyer (butterfly, dragonfly…) that drifts across the scene. I make the wing flap.` });
   add({ id: `${z.id}_banner`, group: 'world', file: `${base}/banner.png`, size: '1200 × 240', notes: `Zone banner art for "${z.name}" arrival (the name is drawn as text on top).` });
 }
 add({ id: 'zone_gate', group: 'world', file: 'scenes/shared/zone_gate.png', size: '384 × 512, 2 states', notes: 'Vine archway that marks the border between zones; closed and open states. Astro walks through it.' });

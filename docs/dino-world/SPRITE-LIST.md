@@ -4,14 +4,14 @@ Every sprite, animation, background and interface piece the game needs.
 Generated from `src/lib/dino-world/sprites.ts` by `npm run dino:lists`;
 edit that file, not this one.
 
-**Total: 230 files, 1381 animation frames. Delivered: 203.** The explorer: 2 · The 26 dinosaurs: 104 · World and backgrounds: 34 · Props: 36 · Effects: 16 · Interface: 15 · Dinodex: 7 · Space map: 15 · Type: 1.
+**Total: 240 files, 1381 animation frames. Delivered: 209.** The explorer: 2 · The 26 dinosaurs: 104 · World and backgrounds: 44 · Props: 36 · Effects: 16 · Interface: 15 · Dinodex: 7 · Space map: 15 · Type: 1.
 
 ## Still needed
 
-25 files are not delivered yet (or were delivered but can't be used; see their notes):
+31 files are not delivered yet (or were delivered but can't be used; see their notes):
 
 - **The 26 dinosaurs:** `dino_ankylosaurus_card`
-- **World and backgrounds:** `canyon_nest_props`, `cloud_set`
+- **World and backgrounds:** `river_delta_fore_left`, `river_delta_flyer`, `volcano_ridge_fore_left`, `volcano_ridge_flyer`, `canyon_nest_props`, `canyon_nest_fore_left`, `canyon_nest_flyer`, `cloud_set`
 - **Effects:** `fx_confetti`
 - **Dinodex:** `dex_journal`, `dex_page`, `dex_holo_base`, `dex_buttons`, `dex_stamp`, `dex_complete_banner`
 - **Space map:** `map_space_bg`, `map_stars_far`, `map_nebula`, `map_stars_near`, `map_dino_planet`, `map_zone_pins`, `map_route`, `map_astro_marker`, `map_crescent`, `map_moon`, `map_comet`, `map_frame`, `map_open_close`, `ui_map_button`, `ui_map_close`
@@ -174,42 +174,52 @@ Four files each: an animation sheet, a Dinodex card illustration, a dialogue por
 | `dino_zuniceratops_portrait` | `cast/dinos/zuniceratops/portrait.png` | 4 × 2 faces, 512 × 512 each | **Delivered.** Zuniceratops expression sheet, head and shoulders, transparent. Top row: smile, talking, laughing (sparkle), surprised. Bottom row: unsure, smug, wink, excited. The name pop-up opens surprised when found (laughing when tapped, excited in the Dinodex), lip-syncs with smile, talking and excited, and leaves laughing, winking or smug. Only the older 4-face strip is in so far: send the 8-face sheet. |
 | `dino_zuniceratops_icon` | `cast/dinos/zuniceratops/icon.png` | 96 × 96 | **Delivered.** Zuniceratops head icon, shown in its hatched egg in the egg row and in the Dinodex grid. |
 
-## World and backgrounds (34)
+## World and backgrounds (44)
 
 Five zones in trail order, each with a parallax set, plus the title screen.
 
 | Id | File | Size | Animations | Notes |
 | --- | --- | --- | --- | --- |
 | `title_background` | `scenes/title/background.png` | 1920 × 1080 | static | **Delivered.** Title screen: a sunny valley with a few dinosaurs peeking from bushes, Astro in front, space for the logo at the top. |
-| `meadow_sky` | `scenes/meadow/sky.png` | 1920 × 1080 | static | **Delivered.** Sunny Meadow sky (letters ABCDE). Static, does not scroll. Placeholder colours #7cc8f2 → #d8f1ff. |
+| `meadow_sky` | `scenes/meadow/sky.png` | 1920 × 1080 (1672 × 941 is fine) | static | **Delivered.** Sunny Meadow sky (letters ABCDE). Static, does not scroll. Placeholder colours #7cc8f2 → #d8f1ff. |
 | `meadow_far` | `scenes/meadow/far.png` | 2400 × 600, tiles horizontally | static | **Delivered.** Sunny Meadow far layer (scrolls at 0.15×): rolling green hills, puffy clouds |
 | `meadow_near` | `scenes/meadow/near.png` | 2000 × 600, tiles horizontally | static | **Delivered.** Sunny Meadow near layer (scrolls at 0.45×): round trees and bushes |
 | `meadow_ground` | `scenes/meadow/ground.png` | 512 × 360, tiles horizontally | static | **Delivered.** Sunny Meadow ground strip under the trail with a dirt path through it. |
-| `meadow_props` | `scenes/meadow/props.png` | 160 × 160 per cell, 6 cells | static | **Delivered.** Sunny Meadow small trail props: flowers, small conifer, boulder, mushrooms, butterfly (4-frame), log. Static, or 4-frame sway where noted. |
+| `meadow_props` | `scenes/meadow/props.png` | a strip of 5–6 separate props on transparency (any size; I pack them) | static | **Delivered.** Sunny Meadow small trail props: flowers, small conifer, boulder, mushrooms, butterfly (4-frame), log. A butterfly or other flyer in the strip becomes the zone's flyer. |
+| `meadow_fore_left` | `scenes/meadow/fore.png` | one wide plate (about 2172 × 724) with a plant cluster in each bottom corner | static | **Delivered.** Sunny Meadow foreground corners, drawn in front of everything. Keep each corner under a third of the width so Astro stays clear. I split it into fore_left and fore_right. |
+| `meadow_flyer` | `scenes/meadow/flyer.png` | 160 × 160, 1 pose | static | **Delivered.** Sunny Meadow small sky flyer (butterfly, dragonfly…) that drifts across the scene. I make the wing flap. |
 | `meadow_banner` | `scenes/meadow/banner.png` | 1200 × 240 | static | **Delivered.** Zone banner art for "Sunny Meadow" arrival (the name is drawn as text on top). |
-| `fern_forest_sky` | `scenes/fern_forest/sky.png` | 1920 × 1080 | static | **Delivered.** Fern Forest sky (letters FGHIJ). Static, does not scroll. Placeholder colours #6fbfa8 → #d6f5e3. |
+| `fern_forest_sky` | `scenes/fern_forest/sky.png` | 1920 × 1080 (1672 × 941 is fine) | static | **Delivered.** Fern Forest sky (letters FGHIJ). Static, does not scroll. Placeholder colours #6fbfa8 → #d6f5e3. |
 | `fern_forest_far` | `scenes/fern_forest/far.png` | 2400 × 600, tiles horizontally | static | **Delivered.** Fern Forest far layer (scrolls at 0.15×): misty silhouettes of giant ferns and conifers |
 | `fern_forest_near` | `scenes/fern_forest/near.png` | 2000 × 600, tiles horizontally | static | **Delivered.** Fern Forest near layer (scrolls at 0.45×): big fern fronds and cycads |
 | `fern_forest_ground` | `scenes/fern_forest/ground.png` | 512 × 360, tiles horizontally | static | **Delivered.** Fern Forest ground strip under the trail with a dirt path through it. |
-| `fern_forest_props` | `scenes/fern_forest/props.png` | 160 × 160 per cell, 6 cells | static | **Delivered.** Fern Forest small trail props: fern (4-frame sway), cycad, mossy rock, mushroom ring, dragonfly (4-frame), stump. Static, or 4-frame sway where noted. |
+| `fern_forest_props` | `scenes/fern_forest/props.png` | a strip of 5–6 separate props on transparency (any size; I pack them) | static | **Delivered.** Fern Forest small trail props: fern (4-frame sway), cycad, mossy rock, mushroom ring, dragonfly (4-frame), stump. A butterfly or other flyer in the strip becomes the zone's flyer. |
+| `fern_forest_fore_left` | `scenes/fern_forest/fore.png` | one wide plate (about 2172 × 724) with a plant cluster in each bottom corner | static | **Delivered.** Fern Forest foreground corners, drawn in front of everything. Keep each corner under a third of the width so Astro stays clear. I split it into fore_left and fore_right. |
+| `fern_forest_flyer` | `scenes/fern_forest/flyer.png` | 160 × 160, 1 pose | static | **Delivered.** Fern Forest small sky flyer (butterfly, dragonfly…) that drifts across the scene. I make the wing flap. |
 | `fern_forest_banner` | `scenes/fern_forest/banner.png` | 1200 × 240 | static | **Delivered.** Zone banner art for "Fern Forest" arrival (the name is drawn as text on top). |
-| `river_delta_sky` | `scenes/river_delta/sky.png` | 1920 × 1080 | static | **Delivered.** River Delta sky (letters KLMNO). Static, does not scroll. Placeholder colours #73b9f0 → #e3f6ff. |
+| `river_delta_sky` | `scenes/river_delta/sky.png` | 1920 × 1080 (1672 × 941 is fine) | static | **Delivered.** River Delta sky (letters KLMNO). Static, does not scroll. Placeholder colours #73b9f0 → #e3f6ff. |
 | `river_delta_far` | `scenes/river_delta/far.png` | 2400 × 600, tiles horizontally | static | **Delivered.** River Delta far layer (scrolls at 0.15×): wide river shining in the distance, low hills |
 | `river_delta_near` | `scenes/river_delta/near.png` | 2000 × 600, tiles horizontally | static | **Delivered.** River Delta near layer (scrolls at 0.45×): riverbank with reeds and a band of blue water |
 | `river_delta_ground` | `scenes/river_delta/ground.png` | 512 × 360, tiles horizontally | static | **Delivered.** River Delta ground strip under the trail with a dirt path through it. |
-| `river_delta_props` | `scenes/river_delta/props.png` | 160 × 160 per cell, 6 cells | static | **Delivered.** River Delta small trail props: lily-pad puddle, reeds (4-frame sway), stepping stones, frog (4-frame), turtle, driftwood. Static, or 4-frame sway where noted. |
+| `river_delta_props` | `scenes/river_delta/props.png` | a strip of 5–6 separate props on transparency (any size; I pack them) | static | **Delivered.** River Delta small trail props: lily-pad puddle, reeds (4-frame sway), stepping stones, frog (4-frame), turtle, driftwood. A butterfly or other flyer in the strip becomes the zone's flyer. |
+| `river_delta_fore_left` | `scenes/river_delta/fore.png` | one wide plate (about 2172 × 724) with a plant cluster in each bottom corner | static | River Delta foreground corners, drawn in front of everything. Keep each corner under a third of the width so Astro stays clear. I split it into fore_left and fore_right. |
+| `river_delta_flyer` | `scenes/river_delta/flyer.png` | 160 × 160, 1 pose | static | River Delta small sky flyer (butterfly, dragonfly…) that drifts across the scene. I make the wing flap. |
 | `river_delta_banner` | `scenes/river_delta/banner.png` | 1200 × 240 | static | **Delivered.** Zone banner art for "River Delta" arrival (the name is drawn as text on top). |
-| `volcano_ridge_sky` | `scenes/volcano_ridge/sky.png` | 1920 × 1080 | static | **Delivered.** Volcano Ridge sky (letters PQRST). Static, does not scroll. Placeholder colours #f2a96e → #ffe6c4. |
+| `volcano_ridge_sky` | `scenes/volcano_ridge/sky.png` | 1920 × 1080 (1672 × 941 is fine) | static | **Delivered.** Volcano Ridge sky (letters PQRST). Static, does not scroll. Placeholder colours #f2a96e → #ffe6c4. |
 | `volcano_ridge_far` | `scenes/volcano_ridge/far.png` | 2400 × 600, tiles horizontally | static | **Delivered.** Volcano Ridge far layer (scrolls at 0.15×): a calm, smiling-shaped volcano with a soft steam puff (never erupting) |
 | `volcano_ridge_near` | `scenes/volcano_ridge/near.png` | 2000 × 600, tiles horizontally | static | **Delivered.** Volcano Ridge near layer (scrolls at 0.45×): warm rocks and boulders |
 | `volcano_ridge_ground` | `scenes/volcano_ridge/ground.png` | 512 × 360, tiles horizontally | static | **Delivered.** Volcano Ridge ground strip under the trail with a dirt path through it. |
-| `volcano_ridge_props` | `scenes/volcano_ridge/props.png` | 160 × 160 per cell, 6 cells | static | **Delivered.** Volcano Ridge small trail props: boulder, steam vent (uses fx_steam), crystal rock, warm puddle, fossil footprint, cactus-like cycad. Static, or 4-frame sway where noted. |
+| `volcano_ridge_props` | `scenes/volcano_ridge/props.png` | a strip of 5–6 separate props on transparency (any size; I pack them) | static | **Delivered.** Volcano Ridge small trail props: boulder, steam vent (uses fx_steam), crystal rock, warm puddle, fossil footprint, cactus-like cycad. A butterfly or other flyer in the strip becomes the zone's flyer. |
+| `volcano_ridge_fore_left` | `scenes/volcano_ridge/fore.png` | one wide plate (about 2172 × 724) with a plant cluster in each bottom corner | static | Volcano Ridge foreground corners, drawn in front of everything. Keep each corner under a third of the width so Astro stays clear. I split it into fore_left and fore_right. |
+| `volcano_ridge_flyer` | `scenes/volcano_ridge/flyer.png` | 160 × 160, 1 pose | static | Volcano Ridge small sky flyer (butterfly, dragonfly…) that drifts across the scene. I make the wing flap. |
 | `volcano_ridge_banner` | `scenes/volcano_ridge/banner.png` | 1200 × 240 | static | **Delivered.** Zone banner art for "Volcano Ridge" arrival (the name is drawn as text on top). |
-| `canyon_nest_sky` | `scenes/canyon_nest/sky.png` | 1920 × 1080 | static | **Delivered.** Canyon Nest sky (letters UVWXYZ). Static, does not scroll. Placeholder colours #ee8a8a → #ffd9b3. |
+| `canyon_nest_sky` | `scenes/canyon_nest/sky.png` | 1920 × 1080 (1672 × 941 is fine) | static | **Delivered.** Canyon Nest sky (letters UVWXYZ). Static, does not scroll. Placeholder colours #ee8a8a → #ffd9b3. |
 | `canyon_nest_far` | `scenes/canyon_nest/far.png` | 2400 × 600, tiles horizontally | static | **Delivered.** Canyon Nest far layer (scrolls at 0.15×): red canyon walls and mesas at golden hour |
 | `canyon_nest_near` | `scenes/canyon_nest/near.png` | 2000 × 600, tiles horizontally | static | **Delivered.** Canyon Nest near layer (scrolls at 0.45×): flat-topped rock pillars with nests on top |
 | `canyon_nest_ground` | `scenes/canyon_nest/ground.png` | 512 × 360, tiles horizontally | static | **Delivered.** Canyon Nest ground strip under the trail with a dirt path through it. |
-| `canyon_nest_props` | `scenes/canyon_nest/props.png` | 160 × 160 per cell, 6 cells | static | Canyon Nest small trail props: nest with eggs, crystals (4-frame shimmer), feather, cactus, skull-free fossil bones, tumbleweed. Static, or 4-frame sway where noted. |
+| `canyon_nest_props` | `scenes/canyon_nest/props.png` | a strip of 5–6 separate props on transparency (any size; I pack them) | static | Canyon Nest small trail props: nest with eggs, crystals (4-frame shimmer), feather, cactus, skull-free fossil bones, tumbleweed. A butterfly or other flyer in the strip becomes the zone's flyer. |
+| `canyon_nest_fore_left` | `scenes/canyon_nest/fore.png` | one wide plate (about 2172 × 724) with a plant cluster in each bottom corner | static | Canyon Nest foreground corners, drawn in front of everything. Keep each corner under a third of the width so Astro stays clear. I split it into fore_left and fore_right. |
+| `canyon_nest_flyer` | `scenes/canyon_nest/flyer.png` | 160 × 160, 1 pose | static | Canyon Nest small sky flyer (butterfly, dragonfly…) that drifts across the scene. I make the wing flap. |
 | `canyon_nest_banner` | `scenes/canyon_nest/banner.png` | 1200 × 240 | static | **Delivered.** Zone banner art for "Canyon Nest" arrival (the name is drawn as text on top). |
 | `zone_gate` | `scenes/shared/zone_gate.png` | 384 × 512, 2 states | static | **Delivered.** Vine archway that marks the border between zones; closed and open states. Astro walks through it. |
 | `pterosaur_flyby` | `scenes/shared/pterosaur.png` | 192 × 128 per frame | flap (6, loop): Glides across left to right | **Delivered.** Ambient flier across the sky. |
