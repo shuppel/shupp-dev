@@ -4,7 +4,7 @@ Every music cue, ambience loop, sound effect and voice line the game plays.
 Generated from `src/lib/dino-world/sounds.ts` by `npm run dino:lists`; edit
 that file, not this one.
 
-**Total: 349 files. Delivered: 163.** Music: 9 · Ambience: 5 · Sound effects: 58 · Interface: 9 · Voice lines: 268.
+**Total: 353 files. Delivered: 218.** Music: 9 · Ambience: 5 · Sound effects: 58 · Interface: 9 · Voice lines: 272.
 
 ## Delivery
 
@@ -127,7 +127,7 @@ Mostly heard by grown-ups and in the Dinodex.
 | `ui_grownup_open` | `ui/grownup_open.mp3` | Grown-up settings panel opens | **Delivered.** Neutral click. |
 | `ui_toggle` | `ui/toggle.mp3` | Changing a grown-up setting | **Delivered.** Small switch click. |
 
-## Voice lines (268)
+## Voice lines (272)
 
 Narrator: one warm, clear, slow voice. Dinosaur lines: a character voice per dinosaur (bigger dinosaurs lower, small ones higher). Record each line as its own file, trimmed tight, with a natural, unhurried read for a three-year-old.
 
@@ -268,108 +268,112 @@ Narrator: one warm, clear, slow voice. Dinosaur lines: a character voice per din
 | `vo_here_z` | `voice/here/z.mp3` | Zee is right here! The bouncing key! | Strong hint after several other keys | Narrator, warm and helpful, never disappointed. |
 | `vo_isfor_a` | `voice/is_for/a.mp3` | Ay is for Ankylosaurus! | Right key pressed for Ankylosaurus | **Delivered.** Narrator: "A is for Ankylosaurus!" Big excitement. |
 | `vo_name_ankylosaurus` | `voice/names/ankylosaurus.mp3` | Ankylosaurus | Tapping Ankylosaurus or its Dinodex card | **Delivered.** Narrator says the name slowly and clearly: an-KY-loh-SOR-us. |
-| `vo_hello_ankylosaurus` | `voice/dinos/ankylosaurus_hello.mp3` | Hi! I'm Ankylosaurus! | Ankylosaurus after it jumps out | Ankylosaurus in its own character voice. Size: medium. |
-| `vo_fact_ankylosaurus` | `voice/dinos/ankylosaurus_fact.mp3` | I have a big club on my tail! | Ankylosaurus right after its hello | Ankylosaurus in its own character voice. |
+| `vo_hello_ankylosaurus` | `voice/dinos/ankylosaurus_hello.mp3` | Hi! I'm Ankylosaurus! | Ankylosaurus after it jumps out | **Delivered.** Ankylosaurus in its own character voice. Size: medium. |
+| `vo_fact_ankylosaurus` | `voice/dinos/ankylosaurus_fact.mp3` | I have a big club on my tail! | Ankylosaurus right after its hello | **Delivered.** Ankylosaurus in its own character voice. |
 | `vo_isfor_b` | `voice/is_for/b.mp3` | Bee is for Brack-ee-oh-saurus! | Right key pressed for Brachiosaurus | **Delivered.** Narrator: "B is for Brachiosaurus!" Big excitement. |
 | `vo_name_brachiosaurus` | `voice/names/brachiosaurus.mp3` | Brack-ee-oh-saurus | Tapping Brachiosaurus or its Dinodex card | **Delivered.** Narrator says the name slowly and clearly: BRAK-ee-oh-SOR-us. |
-| `vo_hello_brachiosaurus` | `voice/dinos/brachiosaurus_hello.mp3` | Hi! I'm Brack-ee-oh-saurus! | Brachiosaurus after it jumps out | Brachiosaurus in its own character voice. Size: huge. |
-| `vo_fact_brachiosaurus` | `voice/dinos/brachiosaurus_fact.mp3` | I am taller than a house! | Brachiosaurus right after its hello | Brachiosaurus in its own character voice. |
+| `vo_hello_brachiosaurus` | `voice/dinos/brachiosaurus_hello.mp3` | Hi! I'm Brack-ee-oh-saurus! | Brachiosaurus after it jumps out | **Delivered.** Brachiosaurus in its own character voice. Size: huge. |
+| `vo_fact_brachiosaurus` | `voice/dinos/brachiosaurus_fact.mp3` | I am taller than a house! | Brachiosaurus right after its hello | **Delivered.** Brachiosaurus in its own character voice. |
 | `vo_isfor_c` | `voice/is_for/c.mp3` | See is for Seh-rat-oh-saurus! | Right key pressed for Ceratosaurus | **Delivered.** Narrator: "C is for Ceratosaurus!" Big excitement. |
 | `vo_name_ceratosaurus` | `voice/names/ceratosaurus.mp3` | Seh-rat-oh-saurus | Tapping Ceratosaurus or its Dinodex card | **Delivered.** Narrator says the name slowly and clearly: seh-RAT-oh-SOR-us. |
-| `vo_hello_ceratosaurus` | `voice/dinos/ceratosaurus_hello.mp3` | Hi! I'm Seh-rat-oh-saurus! | Ceratosaurus after it jumps out | Ceratosaurus in its own character voice. Size: medium. |
-| `vo_fact_ceratosaurus` | `voice/dinos/ceratosaurus_fact.mp3` | I have a horn on my nose! | Ceratosaurus right after its hello | Ceratosaurus in its own character voice. |
+| `vo_hello_ceratosaurus` | `voice/dinos/ceratosaurus_hello.mp3` | Hi! I'm Seh-rat-oh-saurus! | Ceratosaurus after it jumps out | **Delivered.** Ceratosaurus in its own character voice. Size: medium. |
+| `vo_fact_ceratosaurus` | `voice/dinos/ceratosaurus_fact.mp3` | I have a horn on my nose! | Ceratosaurus right after its hello | **Delivered.** Ceratosaurus in its own character voice. |
 | `vo_isfor_d` | `voice/is_for/d.mp3` | Dee is for Dip-lod-oh-cus! | Right key pressed for Diplodocus | **Delivered.** Narrator: "D is for Diplodocus!" Big excitement. |
 | `vo_name_diplodocus` | `voice/names/diplodocus.mp3` | Dip-lod-oh-cus | Tapping Diplodocus or its Dinodex card | **Delivered.** Narrator says the name slowly and clearly: dih-PLOD-oh-kus. |
-| `vo_hello_diplodocus` | `voice/dinos/diplodocus_hello.mp3` | Hi! I'm Dip-lod-oh-cus! | Diplodocus after it jumps out | Diplodocus in its own character voice. Size: huge. |
-| `vo_fact_diplodocus` | `voice/dinos/diplodocus_fact.mp3` | My tail is super, super long! | Diplodocus right after its hello | Diplodocus in its own character voice. |
+| `vo_hello_diplodocus` | `voice/dinos/diplodocus_hello.mp3` | Hi! I'm Dip-lod-oh-cus! | Diplodocus after it jumps out | **Delivered.** Diplodocus in its own character voice. Size: huge. |
+| `vo_fact_diplodocus` | `voice/dinos/diplodocus_fact.mp3` | My tail is super, super long! | Diplodocus right after its hello | **Delivered.** Diplodocus in its own character voice. |
 | `vo_isfor_e` | `voice/is_for/e.mp3` | Ee is for Ed-mon-toe-saurus! | Right key pressed for Edmontosaurus | **Delivered.** Narrator: "E is for Edmontosaurus!" Big excitement. |
 | `vo_name_edmontosaurus` | `voice/names/edmontosaurus.mp3` | Ed-mon-toe-saurus | Tapping Edmontosaurus or its Dinodex card | **Delivered.** Narrator says the name slowly and clearly: ed-MON-toh-SOR-us. |
-| `vo_hello_edmontosaurus` | `voice/dinos/edmontosaurus_hello.mp3` | Hi! I'm Ed-mon-toe-saurus! | Edmontosaurus after it jumps out | Edmontosaurus in its own character voice. Size: large. |
-| `vo_fact_edmontosaurus` | `voice/dinos/edmontosaurus_fact.mp3` | I have a beak like a duck! | Edmontosaurus right after its hello | Edmontosaurus in its own character voice. |
+| `vo_hello_edmontosaurus` | `voice/dinos/edmontosaurus_hello.mp3` | Hi! I'm Ed-mon-toe-saurus! | Edmontosaurus after it jumps out | **Delivered.** Edmontosaurus in its own character voice. Size: large. |
+| `vo_fact_edmontosaurus` | `voice/dinos/edmontosaurus_fact.mp3` | I have a beak like a duck! | Edmontosaurus right after its hello | **Delivered.** Edmontosaurus in its own character voice. |
 | `vo_isfor_f` | `voice/is_for/f.mp3` | Eff is for Foo-koo-ee-raptor! | Right key pressed for Fukuiraptor | **Delivered.** Narrator: "F is for Fukuiraptor!" Big excitement. |
 | `vo_name_fukuiraptor` | `voice/names/fukuiraptor.mp3` | Foo-koo-ee-raptor | Tapping Fukuiraptor or its Dinodex card | **Delivered.** Narrator says the name slowly and clearly: FOO-koo-ee-RAP-tor. |
-| `vo_hello_fukuiraptor` | `voice/dinos/fukuiraptor_hello.mp3` | Hi! I'm Foo-koo-ee-raptor! | Fukuiraptor after it jumps out | Fukuiraptor in its own character voice. Size: small. |
-| `vo_fact_fukuiraptor` | `voice/dinos/fukuiraptor_fact.mp3` | I can run really fast! | Fukuiraptor right after its hello | Fukuiraptor in its own character voice. |
+| `vo_hello_fukuiraptor` | `voice/dinos/fukuiraptor_hello.mp3` | Hi! I'm Foo-koo-ee-raptor! | Fukuiraptor after it jumps out | **Delivered.** Fukuiraptor in its own character voice. Size: small. |
+| `vo_fact_fukuiraptor` | `voice/dinos/fukuiraptor_fact.mp3` | I can run really fast! | Fukuiraptor right after its hello | **Delivered.** Fukuiraptor in its own character voice. |
 | `vo_isfor_g` | `voice/is_for/g.mp3` | Jee is for Gal-ee-my-mus! | Right key pressed for Gallimimus | **Delivered.** Narrator: "G is for Gallimimus!" Big excitement. |
 | `vo_name_gallimimus` | `voice/names/gallimimus.mp3` | Gal-ee-my-mus | Tapping Gallimimus or its Dinodex card | **Delivered.** Narrator says the name slowly and clearly: GAL-ih-MY-mus. |
-| `vo_hello_gallimimus` | `voice/dinos/gallimimus_hello.mp3` | Hi! I'm Gal-ee-my-mus! | Gallimimus after it jumps out | Gallimimus in its own character voice. Size: medium. |
-| `vo_fact_gallimimus` | `voice/dinos/gallimimus_fact.mp3` | I run like an ostrich! | Gallimimus right after its hello | Gallimimus in its own character voice. |
+| `vo_hello_gallimimus` | `voice/dinos/gallimimus_hello.mp3` | Hi! I'm Gal-ee-my-mus! | Gallimimus after it jumps out | **Delivered.** Gallimimus in its own character voice. Size: medium. |
+| `vo_fact_gallimimus` | `voice/dinos/gallimimus_fact.mp3` | I run like an ostrich! | Gallimimus right after its hello | **Delivered.** Gallimimus in its own character voice. |
 | `vo_isfor_h` | `voice/is_for/h.mp3` | Aitch is for Had-roh-saurus! | Right key pressed for Hadrosaurus | **Delivered.** Narrator: "H is for Hadrosaurus!" Big excitement. |
 | `vo_name_hadrosaurus` | `voice/names/hadrosaurus.mp3` | Had-roh-saurus | Tapping Hadrosaurus or its Dinodex card | **Delivered.** Narrator says the name slowly and clearly: HAD-roh-SOR-us. |
-| `vo_hello_hadrosaurus` | `voice/dinos/hadrosaurus_hello.mp3` | Hi! I'm Had-roh-saurus! | Hadrosaurus after it jumps out | Hadrosaurus in its own character voice. Size: large. |
-| `vo_fact_hadrosaurus` | `voice/dinos/hadrosaurus_fact.mp3` | I munch lots and lots of leaves! | Hadrosaurus right after its hello | Hadrosaurus in its own character voice. |
+| `vo_hello_hadrosaurus` | `voice/dinos/hadrosaurus_hello.mp3` | Hi! I'm Had-roh-saurus! | Hadrosaurus after it jumps out | **Delivered.** Hadrosaurus in its own character voice. Size: large. |
+| `vo_fact_hadrosaurus` | `voice/dinos/hadrosaurus_fact.mp3` | I munch lots and lots of leaves! | Hadrosaurus right after its hello | **Delivered.** Hadrosaurus in its own character voice. |
 | `vo_isfor_i` | `voice/is_for/i.mp3` | Eye is for Ig-wan-oh-don! | Right key pressed for Iguanodon | **Delivered.** Narrator: "I is for Iguanodon!" Big excitement. |
 | `vo_name_iguanodon` | `voice/names/iguanodon.mp3` | Ig-wan-oh-don | Tapping Iguanodon or its Dinodex card | **Delivered.** Narrator says the name slowly and clearly: ig-WAN-oh-don. |
-| `vo_hello_iguanodon` | `voice/dinos/iguanodon_hello.mp3` | Hi! I'm Ig-wan-oh-don! | Iguanodon after it jumps out | Iguanodon in its own character voice. Size: large. |
-| `vo_fact_iguanodon` | `voice/dinos/iguanodon_fact.mp3` | I have spiky thumbs! | Iguanodon right after its hello | Iguanodon in its own character voice. |
+| `vo_hello_iguanodon` | `voice/dinos/iguanodon_hello.mp3` | Hi! I'm Ig-wan-oh-don! | Iguanodon after it jumps out | **Delivered.** Iguanodon in its own character voice. Size: large. |
+| `vo_fact_iguanodon` | `voice/dinos/iguanodon_fact.mp3` | I have spiky thumbs! | Iguanodon right after its hello | **Delivered.** Iguanodon in its own character voice. |
 | `vo_isfor_j` | `voice/is_for/j.mp3` | Jay is for Joo-rah-ven-ay-tor! | Right key pressed for Juravenator | Narrator: "J is for Juravenator!" Big excitement. |
 | `vo_name_juravenator` | `voice/names/juravenator.mp3` | Joo-rah-ven-ay-tor | Tapping Juravenator or its Dinodex card | **Delivered.** Narrator says the name slowly and clearly: JOO-rah-veh-NAY-tor. |
-| `vo_hello_juravenator` | `voice/dinos/juravenator_hello.mp3` | Hi! I'm Joo-rah-ven-ay-tor! | Juravenator after it jumps out | Juravenator in its own character voice. Size: small. |
-| `vo_fact_juravenator` | `voice/dinos/juravenator_fact.mp3` | I am small and quick! | Juravenator right after its hello | Juravenator in its own character voice. |
+| `vo_hello_juravenator` | `voice/dinos/juravenator_hello.mp3` | Hi! I'm Joo-rah-ven-ay-tor! | Juravenator after it jumps out | **Delivered.** Juravenator in its own character voice. Size: small. |
+| `vo_fact_juravenator` | `voice/dinos/juravenator_fact.mp3` | I am small and quick! | Juravenator right after its hello | **Delivered.** Juravenator in its own character voice. |
 | `vo_isfor_k` | `voice/is_for/k.mp3` | Kay is for Ken-troh-saurus! | Right key pressed for Kentrosaurus | **Delivered.** Narrator: "K is for Kentrosaurus!" Big excitement. |
 | `vo_name_kentrosaurus` | `voice/names/kentrosaurus.mp3` | Ken-troh-saurus | Tapping Kentrosaurus or its Dinodex card | **Delivered.** Narrator says the name slowly and clearly: KEN-troh-SOR-us. |
-| `vo_hello_kentrosaurus` | `voice/dinos/kentrosaurus_hello.mp3` | Hi! I'm Ken-troh-saurus! | Kentrosaurus after it jumps out | Kentrosaurus in its own character voice. Size: medium. |
-| `vo_fact_kentrosaurus` | `voice/dinos/kentrosaurus_fact.mp3` | I have spikes on my back! | Kentrosaurus right after its hello | Kentrosaurus in its own character voice. |
+| `vo_hello_kentrosaurus` | `voice/dinos/kentrosaurus_hello.mp3` | Hi! I'm Ken-troh-saurus! | Kentrosaurus after it jumps out | **Delivered.** Kentrosaurus in its own character voice. Size: medium. |
+| `vo_fact_kentrosaurus` | `voice/dinos/kentrosaurus_fact.mp3` | I have spikes on my back! | Kentrosaurus right after its hello | **Delivered.** Kentrosaurus in its own character voice. |
 | `vo_isfor_l` | `voice/is_for/l.mp3` | Ell is for Lam-bee-oh-saurus! | Right key pressed for Lambeosaurus | **Delivered.** Narrator: "L is for Lambeosaurus!" Big excitement. |
 | `vo_name_lambeosaurus` | `voice/names/lambeosaurus.mp3` | Lam-bee-oh-saurus | Tapping Lambeosaurus or its Dinodex card | **Delivered.** Narrator says the name slowly and clearly: LAM-bee-oh-SOR-us. |
-| `vo_hello_lambeosaurus` | `voice/dinos/lambeosaurus_hello.mp3` | Hi! I'm Lam-bee-oh-saurus! | Lambeosaurus after it jumps out | Lambeosaurus in its own character voice. Size: large. |
+| `vo_hello_lambeosaurus` | `voice/dinos/lambeosaurus_hello.mp3` | Hi! I'm Lam-bee-oh-saurus! | Lambeosaurus after it jumps out | **Delivered.** Lambeosaurus in its own character voice. Size: large. |
 | `vo_fact_lambeosaurus` | `voice/dinos/lambeosaurus_fact.mp3` | I have a round crest on my head! | Lambeosaurus right after its hello | Lambeosaurus in its own character voice. |
 | `vo_isfor_m` | `voice/is_for/m.mp3` | Em is for My-ah-sore-ah! | Right key pressed for Maiasaura | **Delivered.** Narrator: "M is for Maiasaura!" Big excitement. |
 | `vo_name_maiasaura` | `voice/names/maiasaura.mp3` | My-ah-sore-ah | Tapping Maiasaura or its Dinodex card | **Delivered.** Narrator says the name slowly and clearly: MY-ah-SOR-ah. |
-| `vo_hello_maiasaura` | `voice/dinos/maiasaura_hello.mp3` | Hi! I'm My-ah-sore-ah! | Maiasaura after it jumps out | Maiasaura in its own character voice. Size: large. |
-| `vo_fact_maiasaura` | `voice/dinos/maiasaura_fact.mp3` | I take good care of my babies! | Maiasaura right after its hello | Maiasaura in its own character voice. |
+| `vo_hello_maiasaura` | `voice/dinos/maiasaura_hello.mp3` | Hi! I'm My-ah-sore-ah! | Maiasaura after it jumps out | **Delivered.** Maiasaura in its own character voice. Size: large. |
+| `vo_fact_maiasaura` | `voice/dinos/maiasaura_fact.mp3` | I take good care of my babies! | Maiasaura right after its hello | **Delivered.** Maiasaura in its own character voice. |
 | `vo_isfor_n` | `voice/is_for/n.mp3` | En is for No-doh-saurus! | Right key pressed for Nodosaurus | **Delivered.** Narrator: "N is for Nodosaurus!" Big excitement. |
 | `vo_name_nodosaurus` | `voice/names/nodosaurus.mp3` | No-doh-saurus | Tapping Nodosaurus or its Dinodex card | **Delivered.** Narrator says the name slowly and clearly: NOH-doh-SOR-us. |
-| `vo_hello_nodosaurus` | `voice/dinos/nodosaurus_hello.mp3` | Hi! I'm No-doh-saurus! | Nodosaurus after it jumps out | Nodosaurus in its own character voice. Size: medium. |
-| `vo_fact_nodosaurus` | `voice/dinos/nodosaurus_fact.mp3` | I wear bumpy armor! | Nodosaurus right after its hello | Nodosaurus in its own character voice. |
+| `vo_hello_nodosaurus` | `voice/dinos/nodosaurus_hello.mp3` | Hi! I'm No-doh-saurus! | Nodosaurus after it jumps out | **Delivered.** Nodosaurus in its own character voice. Size: medium. |
+| `vo_fact_nodosaurus` | `voice/dinos/nodosaurus_fact.mp3` | I wear bumpy armor! | Nodosaurus right after its hello | **Delivered.** Nodosaurus in its own character voice. |
 | `vo_isfor_o` | `voice/is_for/o.mp3` | Oh is for Oh-vih-raptor! | Right key pressed for Oviraptor | **Delivered.** Narrator: "O is for Oviraptor!" Big excitement. |
 | `vo_name_oviraptor` | `voice/names/oviraptor.mp3` | Oh-vih-raptor | Tapping Oviraptor or its Dinodex card | **Delivered.** Narrator says the name slowly and clearly: OH-vih-RAP-tor. |
-| `vo_hello_oviraptor` | `voice/dinos/oviraptor_hello.mp3` | Hi! I'm Oh-vih-raptor! | Oviraptor after it jumps out | Oviraptor in its own character voice. Size: small. |
-| `vo_fact_oviraptor` | `voice/dinos/oviraptor_fact.mp3` | I sit on my eggs to keep them warm! | Oviraptor right after its hello | Oviraptor in its own character voice. |
+| `vo_hello_oviraptor` | `voice/dinos/oviraptor_hello.mp3` | Hi! I'm Oh-vih-raptor! | Oviraptor after it jumps out | **Delivered.** Oviraptor in its own character voice. Size: small. |
+| `vo_fact_oviraptor` | `voice/dinos/oviraptor_fact.mp3` | I sit on my eggs to keep them warm! | Oviraptor right after its hello | **Delivered.** Oviraptor in its own character voice. |
 | `vo_isfor_p` | `voice/is_for/p.mp3` | Pee is for Para-saw-roll-oh-fus! | Right key pressed for Parasaurolophus | **Delivered.** Narrator: "P is for Parasaurolophus!" Big excitement. |
 | `vo_name_parasaurolophus` | `voice/names/parasaurolophus.mp3` | Para-saw-roll-oh-fus | Tapping Parasaurolophus or its Dinodex card | **Delivered.** Narrator says the name slowly and clearly: PAR-ah-sor-OL-oh-fus. |
-| `vo_hello_parasaurolophus` | `voice/dinos/parasaurolophus_hello.mp3` | Hi! I'm Para-saw-roll-oh-fus! | Parasaurolophus after it jumps out | Parasaurolophus in its own character voice. Size: large. |
-| `vo_fact_parasaurolophus` | `voice/dinos/parasaurolophus_fact.mp3` | My crest goes toot, toot! | Parasaurolophus right after its hello | Parasaurolophus in its own character voice. |
+| `vo_hello_parasaurolophus` | `voice/dinos/parasaurolophus_hello.mp3` | Hi! I'm Para-saw-roll-oh-fus! | Parasaurolophus after it jumps out | **Delivered.** Parasaurolophus in its own character voice. Size: large. |
+| `vo_fact_parasaurolophus` | `voice/dinos/parasaurolophus_fact.mp3` | My crest goes toot, toot! | Parasaurolophus right after its hello | **Delivered.** Parasaurolophus in its own character voice. |
 | `vo_isfor_q` | `voice/is_for/q.mp3` | Cue is for Chee-en-joe-saurus! | Right key pressed for Qianzhousaurus | **Delivered.** Narrator: "Q is for Qianzhousaurus!" Big excitement. |
 | `vo_name_qianzhousaurus` | `voice/names/qianzhousaurus.mp3` | Chee-en-joe-saurus | Tapping Qianzhousaurus or its Dinodex card | **Delivered.** Narrator says the name slowly and clearly: chee-EN-joh-SOR-us. |
-| `vo_hello_qianzhousaurus` | `voice/dinos/qianzhousaurus_hello.mp3` | Hi! I'm Chee-en-joe-saurus! | Qianzhousaurus after it jumps out | Qianzhousaurus in its own character voice. Size: large. |
-| `vo_fact_qianzhousaurus` | `voice/dinos/qianzhousaurus_fact.mp3` | I have a long, long nose! | Qianzhousaurus right after its hello | Qianzhousaurus in its own character voice. |
+| `vo_hello_qianzhousaurus` | `voice/dinos/qianzhousaurus_hello.mp3` | Hi! I'm Chee-en-joe-saurus! | Qianzhousaurus after it jumps out | **Delivered.** Qianzhousaurus in its own character voice. Size: large. |
+| `vo_fact_qianzhousaurus` | `voice/dinos/qianzhousaurus_fact.mp3` | I have a long, long nose! | Qianzhousaurus right after its hello | **Delivered.** Qianzhousaurus in its own character voice. |
 | `vo_isfor_r` | `voice/is_for/r.mp3` | Ar is for Rah-jah-saurus! | Right key pressed for Rajasaurus | **Delivered.** Narrator: "R is for Rajasaurus!" Big excitement. |
 | `vo_name_rajasaurus` | `voice/names/rajasaurus.mp3` | Rah-jah-saurus | Tapping Rajasaurus or its Dinodex card | **Delivered.** Narrator says the name slowly and clearly: RAH-jah-SOR-us. |
-| `vo_hello_rajasaurus` | `voice/dinos/rajasaurus_hello.mp3` | Hi! I'm Rah-jah-saurus! | Rajasaurus after it jumps out | Rajasaurus in its own character voice. Size: large. |
-| `vo_fact_rajasaurus` | `voice/dinos/rajasaurus_fact.mp3` | I have a bump on my head! | Rajasaurus right after its hello | Rajasaurus in its own character voice. |
+| `vo_hello_rajasaurus` | `voice/dinos/rajasaurus_hello.mp3` | Hi! I'm Rah-jah-saurus! | Rajasaurus after it jumps out | **Delivered.** Rajasaurus in its own character voice. Size: large. |
+| `vo_fact_rajasaurus` | `voice/dinos/rajasaurus_fact.mp3` | I have a bump on my head! | Rajasaurus right after its hello | **Delivered.** Rajasaurus in its own character voice. |
 | `vo_isfor_s` | `voice/is_for/s.mp3` | Ess is for Steg-oh-saurus! | Right key pressed for Stegosaurus | **Delivered.** Narrator: "S is for Stegosaurus!" Big excitement. |
 | `vo_name_stegosaurus` | `voice/names/stegosaurus.mp3` | Steg-oh-saurus | Tapping Stegosaurus or its Dinodex card | **Delivered.** Narrator says the name slowly and clearly: STEG-oh-SOR-us. |
-| `vo_hello_stegosaurus` | `voice/dinos/stegosaurus_hello.mp3` | Hi! I'm Steg-oh-saurus! | Stegosaurus after it jumps out | Stegosaurus in its own character voice. Size: large. |
-| `vo_fact_stegosaurus` | `voice/dinos/stegosaurus_fact.mp3` | I have big plates on my back! | Stegosaurus right after its hello | Stegosaurus in its own character voice. |
+| `vo_hello_stegosaurus` | `voice/dinos/stegosaurus_hello.mp3` | Hi! I'm Steg-oh-saurus! | Stegosaurus after it jumps out | **Delivered.** Stegosaurus in its own character voice. Size: large. |
+| `vo_fact_stegosaurus` | `voice/dinos/stegosaurus_fact.mp3` | I have big plates on my back! | Stegosaurus right after its hello | **Delivered.** Stegosaurus in its own character voice. |
 | `vo_isfor_t` | `voice/is_for/t.mp3` | Tee is for Tie-ran-oh-saurus! | Right key pressed for Tyrannosaurus | **Delivered.** Narrator: "T is for Tyrannosaurus!" Big excitement. |
 | `vo_name_tyrannosaurus` | `voice/names/tyrannosaurus.mp3` | Tie-ran-oh-saurus | Tapping Tyrannosaurus or its Dinodex card | **Delivered.** Narrator says the name slowly and clearly: tie-RAN-oh-SOR-us. |
-| `vo_hello_tyrannosaurus` | `voice/dinos/tyrannosaurus_hello.mp3` | Hi! I'm Tie-ran-oh-saurus! | Tyrannosaurus after it jumps out | Tyrannosaurus in its own character voice. Size: huge. |
-| `vo_fact_tyrannosaurus` | `voice/dinos/tyrannosaurus_fact.mp3` | I have a great big ROAR! | Tyrannosaurus right after its hello | Tyrannosaurus in its own character voice. |
+| `vo_hello_tyrannosaurus` | `voice/dinos/tyrannosaurus_hello.mp3` | Hi! I'm Tie-ran-oh-saurus! | Tyrannosaurus after it jumps out | **Delivered.** Tyrannosaurus in its own character voice. Size: huge. |
+| `vo_fact_tyrannosaurus` | `voice/dinos/tyrannosaurus_fact.mp3` | I have a great big ROAR! | Tyrannosaurus right after its hello | **Delivered.** Tyrannosaurus in its own character voice. |
 | `vo_isfor_u` | `voice/is_for/u.mp3` | You is for You-tah-raptor! | Right key pressed for Utahraptor | **Delivered.** Narrator: "U is for Utahraptor!" Big excitement. |
 | `vo_name_utahraptor` | `voice/names/utahraptor.mp3` | You-tah-raptor | Tapping Utahraptor or its Dinodex card | **Delivered.** Narrator says the name slowly and clearly: YOO-tah-RAP-tor. |
-| `vo_hello_utahraptor` | `voice/dinos/utahraptor_hello.mp3` | Hi! I'm You-tah-raptor! | Utahraptor after it jumps out | Utahraptor in its own character voice. Size: medium. |
-| `vo_fact_utahraptor` | `voice/dinos/utahraptor_fact.mp3` | I have big curvy claws! | Utahraptor right after its hello | Utahraptor in its own character voice. |
+| `vo_hello_utahraptor` | `voice/dinos/utahraptor_hello.mp3` | Hi! I'm You-tah-raptor! | Utahraptor after it jumps out | **Delivered.** Utahraptor in its own character voice. Size: medium. |
+| `vo_fact_utahraptor` | `voice/dinos/utahraptor_fact.mp3` | I have big curvy claws! | Utahraptor right after its hello | **Delivered.** Utahraptor in its own character voice. |
 | `vo_isfor_v` | `voice/is_for/v.mp3` | Vee is for Veh-loss-ih-raptor! | Right key pressed for Velociraptor | **Delivered.** Narrator: "V is for Velociraptor!" Big excitement. |
 | `vo_name_velociraptor` | `voice/names/velociraptor.mp3` | Veh-loss-ih-raptor | Tapping Velociraptor or its Dinodex card | **Delivered.** Narrator says the name slowly and clearly: veh-LOSS-ih-RAP-tor. |
-| `vo_hello_velociraptor` | `voice/dinos/velociraptor_hello.mp3` | Hi! I'm Veh-loss-ih-raptor! | Velociraptor after it jumps out | Velociraptor in its own character voice. Size: small. |
-| `vo_fact_velociraptor` | `voice/dinos/velociraptor_fact.mp3` | I am covered in feathers! | Velociraptor right after its hello | Velociraptor in its own character voice. |
+| `vo_hello_velociraptor` | `voice/dinos/velociraptor_hello.mp3` | Hi! I'm Veh-loss-ih-raptor! | Velociraptor after it jumps out | **Delivered.** Velociraptor in its own character voice. Size: small. |
+| `vo_fact_velociraptor` | `voice/dinos/velociraptor_fact.mp3` | I am covered in feathers! | Velociraptor right after its hello | **Delivered.** Velociraptor in its own character voice. |
 | `vo_isfor_w` | `voice/is_for/w.mp3` | Double you is for Wer-hoe-saurus! | Right key pressed for Wuerhosaurus | **Delivered.** Narrator: "W is for Wuerhosaurus!" Big excitement. |
 | `vo_name_wuerhosaurus` | `voice/names/wuerhosaurus.mp3` | Wer-hoe-saurus | Tapping Wuerhosaurus or its Dinodex card | **Delivered.** Narrator says the name slowly and clearly: WER-hoh-SOR-us. |
-| `vo_hello_wuerhosaurus` | `voice/dinos/wuerhosaurus_hello.mp3` | Hi! I'm Wer-hoe-saurus! | Wuerhosaurus after it jumps out | Wuerhosaurus in its own character voice. Size: large. |
-| `vo_fact_wuerhosaurus` | `voice/dinos/wuerhosaurus_fact.mp3` | I have flat plates on my back! | Wuerhosaurus right after its hello | Wuerhosaurus in its own character voice. |
+| `vo_hello_wuerhosaurus` | `voice/dinos/wuerhosaurus_hello.mp3` | Hi! I'm Wer-hoe-saurus! | Wuerhosaurus after it jumps out | **Delivered.** Wuerhosaurus in its own character voice. Size: large. |
+| `vo_fact_wuerhosaurus` | `voice/dinos/wuerhosaurus_fact.mp3` | I have flat plates on my back! | Wuerhosaurus right after its hello | **Delivered.** Wuerhosaurus in its own character voice. |
 | `vo_isfor_x` | `voice/is_for/x.mp3` | Ex is for Zee-no-sair-ah-tops! | Right key pressed for Xenoceratops | **Delivered.** Narrator: "X is for Xenoceratops!" Big excitement. |
 | `vo_name_xenoceratops` | `voice/names/xenoceratops.mp3` | Zee-no-sair-ah-tops | Tapping Xenoceratops or its Dinodex card | **Delivered.** Narrator says the name slowly and clearly: ZEE-noh-SER-ah-tops. |
-| `vo_hello_xenoceratops` | `voice/dinos/xenoceratops_hello.mp3` | Hi! I'm Zee-no-sair-ah-tops! | Xenoceratops after it jumps out | Xenoceratops in its own character voice. Size: large. |
-| `vo_fact_xenoceratops` | `voice/dinos/xenoceratops_fact.mp3` | I have lots and lots of horns! | Xenoceratops right after its hello | Xenoceratops in its own character voice. |
+| `vo_hello_xenoceratops` | `voice/dinos/xenoceratops_hello.mp3` | Hi! I'm Zee-no-sair-ah-tops! | Xenoceratops after it jumps out | **Delivered.** Xenoceratops in its own character voice. Size: large. |
+| `vo_fact_xenoceratops` | `voice/dinos/xenoceratops_fact.mp3` | I have lots and lots of horns! | Xenoceratops right after its hello | **Delivered.** Xenoceratops in its own character voice. |
 | `vo_isfor_y` | `voice/is_for/y.mp3` | Why is for You-tie-ran-us! | Right key pressed for Yutyrannus | **Delivered.** Narrator: "Y is for Yutyrannus!" Big excitement. |
 | `vo_name_yutyrannus` | `voice/names/yutyrannus.mp3` | You-tie-ran-us | Tapping Yutyrannus or its Dinodex card | **Delivered.** Narrator says the name slowly and clearly: YOO-tie-RAN-us. |
-| `vo_hello_yutyrannus` | `voice/dinos/yutyrannus_hello.mp3` | Hi! I'm You-tie-ran-us! | Yutyrannus after it jumps out | Yutyrannus in its own character voice. Size: large. |
-| `vo_fact_yutyrannus` | `voice/dinos/yutyrannus_fact.mp3` | I am fluffy, like a big chick! | Yutyrannus right after its hello | Yutyrannus in its own character voice. |
+| `vo_hello_yutyrannus` | `voice/dinos/yutyrannus_hello.mp3` | Hi! I'm You-tie-ran-us! | Yutyrannus after it jumps out | **Delivered.** Yutyrannus in its own character voice. Size: large. |
+| `vo_fact_yutyrannus` | `voice/dinos/yutyrannus_fact.mp3` | I am fluffy, like a big chick! | Yutyrannus right after its hello | **Delivered.** Yutyrannus in its own character voice. |
 | `vo_isfor_z` | `voice/is_for/z.mp3` | Zee is for Zoo-nee-sair-ah-tops! | Right key pressed for Zuniceratops | **Delivered.** Narrator: "Z is for Zuniceratops!" Big excitement. |
 | `vo_name_zuniceratops` | `voice/names/zuniceratops.mp3` | Zoo-nee-sair-ah-tops | Tapping Zuniceratops or its Dinodex card | **Delivered.** Narrator says the name slowly and clearly: ZOO-nee-SER-ah-tops. |
-| `vo_hello_zuniceratops` | `voice/dinos/zuniceratops_hello.mp3` | Hi! I'm Zoo-nee-sair-ah-tops! | Zuniceratops after it jumps out | Zuniceratops in its own character voice. Size: medium. |
-| `vo_fact_zuniceratops` | `voice/dinos/zuniceratops_fact.mp3` | I have two big horns! | Zuniceratops right after its hello | Zuniceratops in its own character voice. |
+| `vo_hello_zuniceratops` | `voice/dinos/zuniceratops_hello.mp3` | Hi! I'm Zoo-nee-sair-ah-tops! | Zuniceratops after it jumps out | **Delivered.** Zuniceratops in its own character voice. Size: medium. |
+| `vo_fact_zuniceratops` | `voice/dinos/zuniceratops_fact.mp3` | I have two big horns! | Zuniceratops right after its hello | **Delivered.** Zuniceratops in its own character voice. |
+| `vo_fact_xenoceratops_2` | `voice/dinos/xenoceratops_fact_2.mp3` | I have lots and lots of horns! | Xenoceratops right after its hello (second take, picked at random) | **Delivered.** A second take of the same line. |
+| `vo_fact_hadrosaurus_2` | `voice/dinos/hadrosaurus_fact_2.mp3` | I munch lots and lots of leaves! | Hadrosaurus right after its hello (second take, picked at random) | **Delivered.** A second take of the same line. |
+| `vo_hello_hadrosaurus_2` | `voice/dinos/hadrosaurus_hello_2.mp3` | Hi! I'm Had-roh-saurus! | Hadrosaurus after it jumps out (second take, picked at random) | **Delivered.** A second take of the same line. |
+| `vo_hello_tyrannosaurus_2` | `voice/dinos/tyrannosaurus_hello_2.mp3` | Hi! I'm Tie-ran-oh-saurus! | Tyrannosaurus after it jumps out (second take, picked at random) | **Delivered.** A second take of the same line. |
 | `vo_hiding_small` | `voice/dinos/hiding_small.mp3` | Hee hee hee! | A hidden small dinosaur giggles behind the bush when other keys are pressed | **Delivered.** A playful dino voice sized for small dinosaurs, very short. |
 | `vo_hiding_medium` | `voice/dinos/hiding_medium.mp3` | Hee hee, can't see me! | A hidden medium dinosaur giggles behind the bush when other keys are pressed | **Delivered.** A playful dino voice sized for medium dinosaurs, very short. |
 | `vo_hiding_large` | `voice/dinos/hiding_large.mp3` | Ho ho, I'm hiding! | A hidden large dinosaur giggles behind the bush when other keys are pressed | **Delivered.** A playful dino voice sized for large dinosaurs, very short. |

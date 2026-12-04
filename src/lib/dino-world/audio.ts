@@ -6,7 +6,7 @@
 // until the first key press or tap, because browsers block sound before that.
 
 import { DINOS, LETTERS } from './dinos';
-import { RECORDED, SOUND_BY_ID } from './sounds';
+import { DINO_TAKES, RECORDED, SOUND_BY_ID } from './sounds';
 
 const BASE = '/dino-world/audio/';
 
@@ -30,6 +30,7 @@ const TAKES: Record<string, string[]> = {
   sfx_roar_large: ['sfx_roar_large', 'sfx_roar_large_2'],
   sfx_note_p: ['sfx_note_p', 'sfx_note_p_2'],
   ui_dinodex_open: ['ui_dinodex_open', 'ui_dinodex_open_2'],
+  ...Object.fromEntries(DINO_TAKES.map((id) => [id, [id, `${id}_2`]])),
 };
 
 type Priority = 0 | 1 | 2 | 3; // 0 chatter, 1 letter, 2 prompt, 3 must-say
@@ -184,7 +185,8 @@ class DinoAudio {
     const cue = SOUND_BY_ID.get(id);
     if (!cue) console.warn('[dino] unknown voice cue', id);
     if (!cue || !this.settings.voice) return Promise.resolve();
-    const buf = this.buffers.get(id);
+    const takes = TAKES[id]?.filter((t) => this.buffers.has(t));
+    const buf = this.buffers.get(takes?.length ? takes[Math.floor(Math.random() * takes.length)] : id);
     const text = cue.text;
     const synthOk = 'speechSynthesis' in window && text !== undefined && text !== '';
     if (!buf && !synthOk) return Promise.resolve();
