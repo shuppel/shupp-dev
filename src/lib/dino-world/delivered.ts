@@ -190,7 +190,7 @@ export const SHEETS: Readonly<Record<string, SheetMeta>> = {
   ui_keyboard_frame: {file: "ui/keyboard_frame.webp",cell: [2200,720],grid: [1,1],anims: {"static": [0,1,0,false]}},
   ui_keycap: {file: "ui/keycap.webp",cell: [160,160],grid: [5,1],anims: {"states": [0,5,120,false]}},
   ui_keycap_wide: {file: "ui/keycap_wide.webp",cell: [960,160],grid: [3,1],anims: {"states": [0,3,120,false]}},
-  ui_logo: {file: "ui/logo.webp",cell: [1200,480],grid: [1,1],anims: {"static": [0,1,0,false]}},
+  ui_logo: {file: "ui/logo.webp",cell: [1380,1055],grid: [1,1],anims: {"static": [0,1,0,false]}},
   ui_mode_icons: {file: "ui/mode_icons.webp",cell: [128,128],grid: [3,1],anims: {"states": [0,3,120,false]}},
   ui_panel: {file: "ui/panel.webp",cell: [1200,900],grid: [1,1],anims: {"static": [0,1,0,false]}},
   ui_press_any_key: {file: "ui/press_any_key.webp",cell: [640,160],grid: [2,1],anims: {"states": [0,2,120,false]}},

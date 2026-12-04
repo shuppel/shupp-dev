@@ -137,7 +137,7 @@ const fx: [string, string, number, boolean, string][] = [
 for (const [id, size, frames, loop, notes] of fx) add({ id, group: 'fx', file: `fx/${id.replace(/^fx_/, '')}.png`, size: `${size} per frame`, notes, anims: [a('play', frames, loop, loop ? 'Loops' : 'One shot')] });
 
 // ── UI ───────────────────────────────────────────────────────────────────
-add({ id: 'ui_logo', group: 'ui', file: 'ui/logo.png', size: '1200 × 480', notes: 'Game logo "Dino Letters" with a dinosaur peeking over the letters. Chunky, friendly type.' });
+add({ id: 'ui_logo', group: 'ui', file: 'ui/logo.png', size: 'about 1380 × 1055, transparent', notes: 'Game logo "Dino Letters": a baby dinosaur hatching from an egg above the lettering, with leaves and a waterfall.' });
 add({ id: 'ui_press_any_key', group: 'ui', file: 'ui/press_any_key.png', size: '640 × 160, 2 frames', notes: 'Pulsing keycap graphic on the title screen. Picture-only (a key being pressed by a finger) so non-readers get it.' });
 add({ id: 'ui_keycap', group: 'ui', file: 'ui/keycap.png', size: '160 × 160, 5 states', notes: 'One blank keycap, letters drawn at runtime. States: normal, pressed, target (glowing), hint (bouncing, brighter), found (with a tiny star). Also a version with the F and J home-row bump.' });
 add({ id: 'ui_keycap_wide', group: 'ui', file: 'ui/keycap_wide.png', size: '960 × 160, 3 states', notes: 'Space bar keycap with a speaker icon ("hear it again"). States: normal, pressed, glowing.' });

@@ -279,7 +279,7 @@ All text is drawn at runtime in the letter font; art has no baked-in words.
 
 | Id | File | Size | Animations | Notes |
 | --- | --- | --- | --- | --- |
-| `ui_logo` | `ui/logo.png` | 1200 × 480 | static | **Delivered.** Game logo "Dino Letters" with a dinosaur peeking over the letters. Chunky, friendly type. |
+| `ui_logo` | `ui/logo.png` | about 1380 × 1055, transparent | static | **Delivered.** Game logo "Dino Letters": a baby dinosaur hatching from an egg above the lettering, with leaves and a waterfall. |
 | `ui_press_any_key` | `ui/press_any_key.png` | 640 × 160, 2 frames | static | **Delivered.** Pulsing keycap graphic on the title screen. Picture-only (a key being pressed by a finger) so non-readers get it. |
 | `ui_keycap` | `ui/keycap.png` | 160 × 160, 5 states | static | **Delivered.** One blank keycap, letters drawn at runtime. States: normal, pressed, target (glowing), hint (bouncing, brighter), found (with a tiny star). Also a version with the F and J home-row bump. |
 | `ui_keycap_wide` | `ui/keycap_wide.png` | 960 × 160, 3 states | static | **Delivered.** Space bar keycap with a speaker icon ("hear it again"). States: normal, pressed, glowing. |
