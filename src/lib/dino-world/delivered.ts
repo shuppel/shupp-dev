@@ -138,6 +138,7 @@ export const SHEETS: Readonly<Record<string, SheetMeta>> = {
   fx_steam: {file: "fx/steam.webp",cell: [128,256],grid: [8,1],anims: {"play": [0,8,100,true]}},
   fx_stone_glow: {file: "fx/stone_glow.webp",cell: [256,256],grid: [6,1],anims: {"play": [0,6,100,true]}},
   fx_zzz: {file: "fx/zzz.webp",cell: [96,96],grid: [6,1],anims: {"play": [0,6,100,true]}},
+  canyon_nest_banner: {file: "scenes/canyon_nest/banner.webp",cell: [1200,240],grid: [1,1],anims: {"static": [0,1,0,false]}},
   canyon_nest_far: {file: "scenes/canyon_nest/far.webp",cell: [3826,491],grid: [1,1],anims: {"static": [0,1,0,false]}},
   canyon_nest_ground: {file: "scenes/canyon_nest/ground.webp",cell: [2400,342],grid: [1,1],anims: {"static": [0,1,0,false]},top: 0.235},
   canyon_nest_near: {file: "scenes/canyon_nest/near.webp",cell: [3828,732],grid: [1,1],anims: {"static": [0,1,0,false]}},

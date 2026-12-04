@@ -417,7 +417,7 @@ const description =
     .speaker svg { display: none; }
     .speaker:active { background-position: 100% 0; }
     .prompt { background: none; border: 22px solid transparent; border-image: url(/dino-world/sprites/ui/prompt_card.webp) 40 fill / 22px; border-radius: 0; box-shadow: none; padding: 0 0 0 8px; filter: drop-shadow(0 6px 0 rgba(0,0,0,.12)); }
-    .banner.art { background-size: cover; background-position: center; color: #fff; -webkit-text-stroke: 7px #4a3320; paint-order: stroke fill; padding: 26px 90px 20px; border-radius: 22px; }
+    .banner.art { background-size: cover; background-position: center; color: #fff; -webkit-text-stroke: 7px #4a3320; paint-order: stroke fill; padding: 0; border-radius: 22px; width: min(86vw, 900px); aspect-ratio: 5 / 1; display: grid; place-items: center; }
     .kb { border-top: 0; border: 18px solid transparent; border-image: url(/dino-world/sprites/ui/keyboard_frame.webp) 40 fill / 18px; background: var(--kb-edge); }
     .key:not(.space) { background: url(/dino-world/sprites/ui/keycap.webp) 0 0 / 500% 100% no-repeat; box-shadow: none; border-radius: 0; }
     .key:not(.space).down { background-position: 25% 0; box-shadow: none; }

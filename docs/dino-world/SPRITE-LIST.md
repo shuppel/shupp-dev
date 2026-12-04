@@ -4,14 +4,14 @@ Every sprite, animation, background and interface piece the game needs.
 Generated from `src/lib/dino-world/sprites.ts` by `npm run dino:lists`;
 edit that file, not this one.
 
-**Total: 220 files, 1366 animation frames. Delivered: 192.** The explorer: 2 · The 26 dinosaurs: 104 · World and backgrounds: 34 · Props: 27 · Effects: 16 · Interface: 15 · Dinodex: 6 · Space map: 15 · Type: 1.
+**Total: 220 files, 1366 animation frames. Delivered: 193.** The explorer: 2 · The 26 dinosaurs: 104 · World and backgrounds: 34 · Props: 27 · Effects: 16 · Interface: 15 · Dinodex: 6 · Space map: 15 · Type: 1.
 
 ## Still needed
 
-26 files are not delivered yet (or were delivered but can't be used; see their notes):
+25 files are not delivered yet (or were delivered but can't be used; see their notes):
 
 - **The 26 dinosaurs:** `dino_ankylosaurus_card`
-- **World and backgrounds:** `canyon_nest_props`, `canyon_nest_banner`, `cloud_set`
+- **World and backgrounds:** `canyon_nest_props`, `cloud_set`
 - **Props:** `hide_bush`
 - **Effects:** `fx_confetti`
 - **Dinodex:** `dex_book`, `dex_card_frame`, `dex_card_big`, `dex_stamp`, `dex_complete_banner`
@@ -211,7 +211,7 @@ Five zones in trail order, each with a parallax set, plus the title screen.
 | `canyon_nest_near` | `scenes/canyon_nest/near.png` | 2000 × 600, tiles horizontally | static | **Delivered.** Canyon Nest near layer (scrolls at 0.45×): flat-topped rock pillars with nests on top |
 | `canyon_nest_ground` | `scenes/canyon_nest/ground.png` | 512 × 360, tiles horizontally | static | **Delivered.** Canyon Nest ground strip under the trail with a dirt path through it. |
 | `canyon_nest_props` | `scenes/canyon_nest/props.png` | 160 × 160 per cell, 6 cells | static | Canyon Nest small trail props: nest with eggs, crystals (4-frame shimmer), feather, cactus, skull-free fossil bones, tumbleweed. Static, or 4-frame sway where noted. |
-| `canyon_nest_banner` | `scenes/canyon_nest/banner.png` | 1200 × 240 | static | Zone banner art for "Canyon Nest" arrival (the name is drawn as text on top). |
+| `canyon_nest_banner` | `scenes/canyon_nest/banner.png` | 1200 × 240 | static | **Delivered.** Zone banner art for "Canyon Nest" arrival (the name is drawn as text on top). |
 | `zone_gate` | `scenes/shared/zone_gate.png` | 384 × 512, 2 states | static | **Delivered.** Vine archway that marks the border between zones; closed and open states. Astro walks through it. |
 | `pterosaur_flyby` | `scenes/shared/pterosaur.png` | 192 × 128 per frame | flap (6, loop): Glides across left to right | **Delivered.** Ambient flier across the sky. |
 | `cloud_set` | `scenes/shared/clouds.png` | 512 × 256 per cell, 4 cells | static | Soft clouds that drift slowly across the sky in every zone. |
