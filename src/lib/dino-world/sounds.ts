@@ -34,7 +34,8 @@ export const RECORDED: ReadonlySet<string> = new Set<string>([
   'music_meadow', 'music_fern_forest', 'music_river_delta', 'music_volcano_ridge', 'music_canyon_nest',
   'music_free_play', 'music_dinodex', 'music_celebration',
   'amb_meadow', 'amb_fern_forest', 'amb_river_delta', 'amb_volcano_ridge', 'amb_canyon_nest',
-  'ui_start', 'ui_dinodex_open', 'ui_dinodex_close', 'ui_page_turn', 'ui_card_tap', 'ui_grownup_hold', 'ui_grownup_open', 'ui_toggle',
+  'ui_start', 'ui_dinodex_open', 'ui_dinodex_close', 'ui_page_turn', 'ui_card_tap', 'ui_grownup_hold', 'ui_grownup_open', 'ui_toggle', 'ui_dinodex_open_2',
+  'sfx_giggle_wiggle', 'sfx_bush_rustle', 'sfx_bush_poof', 'sfx_reveal_tada', 'sfx_egg_fly', 'sfx_egg_land', 'sfx_egg_hatch', 'sfx_stone_light', 'sfx_footstep_explorer', 'sfx_footstep_small', 'sfx_footstep_medium', 'sfx_footstep_large', 'sfx_footstep_huge', 'sfx_zone_arrive', 'sfx_confetti', 'sfx_milestone', 'sfx_space_bar', 'sfx_other_key', 'sfx_fly_in', 'sfx_splash', 'sfx_geyser', 'sfx_chick_peep',
 ]);
 
 const cues: SoundCue[] = [];
@@ -92,19 +93,20 @@ const sfx: [string, string, string, string][] = [
   ['sfx_milestone', 'milestone:', 'Every fifth dinosaur found', 'Mini fanfare, 2 s.'],
   ['sfx_space_bar', 'space:', 'Space bar pressed (replays the prompt)', 'Friendly "boop" with a slight echo.'],
   ['sfx_other_key', 'other:', 'Any non-letter key (numbers, arrows, Enter, Shift...)', 'Cartoon spring "boing". Every key does something.'],
-  ['sfx_fly_in', 'flyin:', 'Pterosaur flies across the sky (ambient)', 'Soft wing flaps passing left to right.'],
+  ['sfx_fly_in', 'flyin:', 'Pterosaur flies across the sky (ambient, each pass)', 'Soft wing flaps passing left to right.'],
   ['sfx_splash', 'splash:', 'River Delta dinosaur jumps out next to water', 'Small playful splash.'],
-  ['sfx_geyser', 'geyser:', 'Geyser puffs on Volcano Ridge (ambient)', 'Soft hiss and bubble, not loud.'],
-  ['sfx_chick_peep', 'peep:', 'Hatchlings in Canyon Nest (ambient, and on the final celebration)', 'Two or three tiny peeps.'],
+  ['sfx_geyser', 'geyser:', 'Geyser puffs on Volcano Ridge (ambient, every few seconds at random)', 'Soft hiss and bubble, not loud.'],
+  ['sfx_chick_peep', 'peep:', 'Hatchlings in Canyon Nest (ambient, every few seconds at random, and on the final celebration)', 'Two or three tiny peeps.'],
 ];
 for (const [id, synth, when, notes] of sfx) {
-  add({ id, group: 'sfx', file: `sfx/${id.replace(/^sfx_/, '')}.ogg`, synth, when, notes });
+  add({ id, group: 'sfx', file: `sfx/${id.replace(/^sfx_/, '')}.mp3`, synth, when, notes });
 }
 
 // ── UI ───────────────────────────────────────────────────────────────────
 const ui: [string, string, string, string][] = [
   ['ui_start', 'start:', 'First key press or tap on the title screen', 'Big happy "let\'s go" whoosh-chime.'],
-  ['ui_dinodex_open', 'book:open', 'Dinodex book opens', 'Book thump and page flutter.'],
+  ['ui_dinodex_open', 'book:open', 'Dinodex book opens (alternates with ui_dinodex_open_2)', 'Book thump and page flutter.'],
+  ['ui_dinodex_open_2', 'book:open', 'Dinodex book opens (second take, picked at random)', 'Book thump and page flutter, a second variation.'],
   ['ui_dinodex_close', 'book:close', 'Dinodex book closes', 'Soft book close.'],
   ['ui_page_turn', 'page:', 'Turning between Dinodex cards', 'Paper page turn.'],
   ['ui_card_tap', 'tap:', 'Tapping a Dinodex card or an on-screen key', 'Soft wooden tap.'],

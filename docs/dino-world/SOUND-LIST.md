@@ -4,7 +4,7 @@ Every music cue, ambience loop, sound effect and voice line the game plays.
 Generated from `src/lib/dino-world/sounds.ts` by `npm run dino:lists`; edit
 that file, not this one.
 
-**Total: 367 files. Delivered: 21.** Music: 9 · Ambience: 5 · Sound effects: 56 · Interface: 8 · Voice lines: 289.
+**Total: 368 files. Delivered: 44.** Music: 9 · Ambience: 5 · Sound effects: 56 · Interface: 9 · Voice lines: 289.
 
 ## Delivery
 
@@ -78,45 +78,46 @@ Short, soft and happy. Nothing in the game sounds like "wrong": no buzzers, no s
 | `sfx_note_x` | `sfx/notes/x.ogg` | Every press of X, right or not (the musical heart of "every key is happy") | A single marimba or xylophone note; letters map up a C major pentatonic scale over two octaves, so mashing keys always sounds like music. X is note 24 of 26. |
 | `sfx_note_y` | `sfx/notes/y.ogg` | Every press of Y, right or not (the musical heart of "every key is happy") | A single marimba or xylophone note; letters map up a C major pentatonic scale over two octaves, so mashing keys always sounds like music. Y is note 25 of 26. |
 | `sfx_note_z` | `sfx/notes/z.ogg` | Every press of Z, right or not (the musical heart of "every key is happy") | A single marimba or xylophone note; letters map up a C major pentatonic scale over two octaves, so mashing keys always sounds like music. Z is note 26 of 26. |
-| `sfx_correct` | `sfx/correct.ogg` | Right key pressed for the dinosaur on screen | Rising three-note chime plus a sparkle tail. Under 1 s. The happiest sound in the game. |
-| `sfx_letter_pop` | `sfx/letter_pop.ogg` | A letter bubble pops out of the pressed key and floats up | Soft bubbly "bloop". Under 0.3 s. Plays a lot, so it must never get annoying. |
-| `sfx_bubble_burst` | `sfx/bubble_burst.ogg` | A floating letter bubble pops at the top of the sky | Tiny wet pop. Under 0.2 s. |
-| `sfx_giggle_wiggle` | `sfx/giggle_wiggle.ogg` | Hidden dinosaur wiggles when a different key is pressed | Boing-boing spring wobble. Not a "wrong" buzz. |
-| `sfx_bush_rustle` | `sfx/bush_rustle.ogg` | The bush the dinosaur hides behind shakes | Leafy shake, 0.5 s. |
-| `sfx_bush_poof` | `sfx/bush_poof.ogg` | The bush pops away and the dinosaur jumps out | Leafy poof with a tiny whoosh. |
-| `sfx_reveal_tada` | `sfx/reveal_tada.ogg` | Dinosaur lands after jumping out | Short "ta-da" sting on toy brass or kazoo. |
-| `sfx_roar_small` | `sfx/roar_small.ogg` | Small dinosaur cheers (F, J, O, V) | Chirpy squeak-roar, like a happy bird. Never scary. |
-| `sfx_roar_medium` | `sfx/roar_medium.ogg` | Medium dinosaur cheers (A, C, G, K, N, U, Z) | Playful growl-giggle. |
-| `sfx_roar_large` | `sfx/roar_large.ogg` | Large dinosaur cheers (E, H, I, L, M, P, Q, R, S, W, X, Y) | Big friendly honk or rumble, rounded and warm. |
-| `sfx_roar_huge` | `sfx/roar_huge.ogg` | Huge dinosaur cheers (B, D, T) | Deep, booming, happy roar with a smile in it. The T. rex roar is the star: big but silly. |
-| `sfx_toot` | `sfx/toot.ogg` | Parasaurolophus cheers (plays with its roar) | Tuba or trombone "toot toot" through its crest. |
-| `sfx_egg_fly` | `sfx/egg_fly.ogg` | An egg flies from the dinosaur up into the egg row | Rising slide whistle, 0.6 s. |
-| `sfx_egg_land` | `sfx/egg_land.ogg` | The egg lands in its slot in the egg row | Bright glockenspiel plink. |
-| `sfx_egg_hatch` | `sfx/egg_hatch.ogg` | An egg in the row cracks to show the dinosaur icon | Small crack plus a chick-like peep. |
-| `sfx_stone_light` | `sfx/stone_light.ogg` | The letter stone next to a found dinosaur lights up | Warm magical shimmer, 1 s. |
-| `sfx_footstep_explorer` | `sfx/footstep_explorer.ogg` | Each step of Astro walking the trail | Soft padded step on grass. Three variations would be ideal (_1, _2, _3). |
-| `sfx_footstep_small` | `sfx/footstep_small.ogg` | Small dinosaur steps (Free Play run-in) | Light tippy-taps. |
-| `sfx_footstep_medium` | `sfx/footstep_medium.ogg` | Medium dinosaur steps | Soft thud. |
-| `sfx_footstep_large` | `sfx/footstep_large.ogg` | Large dinosaur steps | Heavier thud, still soft. |
-| `sfx_footstep_huge` | `sfx/footstep_huge.ogg` | Huge dinosaur steps (with a small screen shake) | Big, low, bouncy THOOM. Fun, not frightening. |
-| `sfx_zone_arrive` | `sfx/zone_arrive.ogg` | Arriving in a new zone (the zone banner slides in) | Short welcome flourish, about 1.5 s, in the key of that zone music. |
-| `sfx_confetti` | `sfx/confetti.ogg` | Confetti burst on the final dinosaur and on milestones | Party popper plus paper flutter. |
-| `sfx_milestone` | `sfx/milestone.ogg` | Every fifth dinosaur found | Mini fanfare, 2 s. |
-| `sfx_space_bar` | `sfx/space_bar.ogg` | Space bar pressed (replays the prompt) | Friendly "boop" with a slight echo. |
-| `sfx_other_key` | `sfx/other_key.ogg` | Any non-letter key (numbers, arrows, Enter, Shift...) | Cartoon spring "boing". Every key does something. |
-| `sfx_fly_in` | `sfx/fly_in.ogg` | Pterosaur flies across the sky (ambient) | Soft wing flaps passing left to right. |
-| `sfx_splash` | `sfx/splash.ogg` | River Delta dinosaur jumps out next to water | Small playful splash. |
-| `sfx_geyser` | `sfx/geyser.ogg` | Geyser puffs on Volcano Ridge (ambient) | Soft hiss and bubble, not loud. |
-| `sfx_chick_peep` | `sfx/chick_peep.ogg` | Hatchlings in Canyon Nest (ambient, and on the final celebration) | Two or three tiny peeps. |
+| `sfx_correct` | `sfx/correct.mp3` | Right key pressed for the dinosaur on screen | Rising three-note chime plus a sparkle tail. Under 1 s. The happiest sound in the game. |
+| `sfx_letter_pop` | `sfx/letter_pop.mp3` | A letter bubble pops out of the pressed key and floats up | Soft bubbly "bloop". Under 0.3 s. Plays a lot, so it must never get annoying. |
+| `sfx_bubble_burst` | `sfx/bubble_burst.mp3` | A floating letter bubble pops at the top of the sky | Tiny wet pop. Under 0.2 s. |
+| `sfx_giggle_wiggle` | `sfx/giggle_wiggle.mp3` | Hidden dinosaur wiggles when a different key is pressed | **Delivered.** Boing-boing spring wobble. Not a "wrong" buzz. |
+| `sfx_bush_rustle` | `sfx/bush_rustle.mp3` | The bush the dinosaur hides behind shakes | **Delivered.** Leafy shake, 0.5 s. |
+| `sfx_bush_poof` | `sfx/bush_poof.mp3` | The bush pops away and the dinosaur jumps out | **Delivered.** Leafy poof with a tiny whoosh. |
+| `sfx_reveal_tada` | `sfx/reveal_tada.mp3` | Dinosaur lands after jumping out | **Delivered.** Short "ta-da" sting on toy brass or kazoo. |
+| `sfx_roar_small` | `sfx/roar_small.mp3` | Small dinosaur cheers (F, J, O, V) | Chirpy squeak-roar, like a happy bird. Never scary. |
+| `sfx_roar_medium` | `sfx/roar_medium.mp3` | Medium dinosaur cheers (A, C, G, K, N, U, Z) | Playful growl-giggle. |
+| `sfx_roar_large` | `sfx/roar_large.mp3` | Large dinosaur cheers (E, H, I, L, M, P, Q, R, S, W, X, Y) | Big friendly honk or rumble, rounded and warm. |
+| `sfx_roar_huge` | `sfx/roar_huge.mp3` | Huge dinosaur cheers (B, D, T) | Deep, booming, happy roar with a smile in it. The T. rex roar is the star: big but silly. |
+| `sfx_toot` | `sfx/toot.mp3` | Parasaurolophus cheers (plays with its roar) | Tuba or trombone "toot toot" through its crest. |
+| `sfx_egg_fly` | `sfx/egg_fly.mp3` | An egg flies from the dinosaur up into the egg row | **Delivered.** Rising slide whistle, 0.6 s. |
+| `sfx_egg_land` | `sfx/egg_land.mp3` | The egg lands in its slot in the egg row | **Delivered.** Bright glockenspiel plink. |
+| `sfx_egg_hatch` | `sfx/egg_hatch.mp3` | An egg in the row cracks to show the dinosaur icon | **Delivered.** Small crack plus a chick-like peep. |
+| `sfx_stone_light` | `sfx/stone_light.mp3` | The letter stone next to a found dinosaur lights up | **Delivered.** Warm magical shimmer, 1 s. |
+| `sfx_footstep_explorer` | `sfx/footstep_explorer.mp3` | Each step of Astro walking the trail | **Delivered.** Soft padded step on grass. Three variations would be ideal (_1, _2, _3). |
+| `sfx_footstep_small` | `sfx/footstep_small.mp3` | Small dinosaur steps (Free Play run-in) | **Delivered.** Light tippy-taps. |
+| `sfx_footstep_medium` | `sfx/footstep_medium.mp3` | Medium dinosaur steps | **Delivered.** Soft thud. |
+| `sfx_footstep_large` | `sfx/footstep_large.mp3` | Large dinosaur steps | **Delivered.** Heavier thud, still soft. |
+| `sfx_footstep_huge` | `sfx/footstep_huge.mp3` | Huge dinosaur steps (with a small screen shake) | **Delivered.** Big, low, bouncy THOOM. Fun, not frightening. |
+| `sfx_zone_arrive` | `sfx/zone_arrive.mp3` | Arriving in a new zone (the zone banner slides in) | **Delivered.** Short welcome flourish, about 1.5 s, in the key of that zone music. |
+| `sfx_confetti` | `sfx/confetti.mp3` | Confetti burst on the final dinosaur and on milestones | **Delivered.** Party popper plus paper flutter. |
+| `sfx_milestone` | `sfx/milestone.mp3` | Every fifth dinosaur found | **Delivered.** Mini fanfare, 2 s. |
+| `sfx_space_bar` | `sfx/space_bar.mp3` | Space bar pressed (replays the prompt) | **Delivered.** Friendly "boop" with a slight echo. |
+| `sfx_other_key` | `sfx/other_key.mp3` | Any non-letter key (numbers, arrows, Enter, Shift...) | **Delivered.** Cartoon spring "boing". Every key does something. |
+| `sfx_fly_in` | `sfx/fly_in.mp3` | Pterosaur flies across the sky (ambient, each pass) | **Delivered.** Soft wing flaps passing left to right. |
+| `sfx_splash` | `sfx/splash.mp3` | River Delta dinosaur jumps out next to water | **Delivered.** Small playful splash. |
+| `sfx_geyser` | `sfx/geyser.mp3` | Geyser puffs on Volcano Ridge (ambient, every few seconds at random) | **Delivered.** Soft hiss and bubble, not loud. |
+| `sfx_chick_peep` | `sfx/chick_peep.mp3` | Hatchlings in Canyon Nest (ambient, every few seconds at random, and on the final celebration) | **Delivered.** Two or three tiny peeps. |
 
-## Interface (8)
+## Interface (9)
 
 Mostly heard by grown-ups and in the Dinodex.
 
 | Id | File | When | Direction |
 | --- | --- | --- | --- |
 | `ui_start` | `ui/start.mp3` | First key press or tap on the title screen | **Delivered.** Big happy "let's go" whoosh-chime. |
-| `ui_dinodex_open` | `ui/dinodex_open.mp3` | Dinodex book opens | **Delivered.** Book thump and page flutter. |
+| `ui_dinodex_open` | `ui/dinodex_open.mp3` | Dinodex book opens (alternates with ui_dinodex_open_2) | **Delivered.** Book thump and page flutter. |
+| `ui_dinodex_open_2` | `ui/dinodex_open_2.mp3` | Dinodex book opens (second take, picked at random) | **Delivered.** Book thump and page flutter, a second variation. |
 | `ui_dinodex_close` | `ui/dinodex_close.mp3` | Dinodex book closes | **Delivered.** Soft book close. |
 | `ui_page_turn` | `ui/page_turn.mp3` | Turning between Dinodex cards | **Delivered.** Paper page turn. |
 | `ui_card_tap` | `ui/card_tap.mp3` | Tapping a Dinodex card or an on-screen key | **Delivered.** Soft wooden tap. |

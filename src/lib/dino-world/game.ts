@@ -191,6 +191,16 @@ class Game {
       if (logo) logo.innerHTML = `<img class="logo-art" src="${SPRITE_BASE}${DELIVERED.ui_logo}" alt="" draggable="false">`;
     }
     if (has('pterosaur_flyby')) byId('ptero').innerHTML = sheetHTML('pterosaur_flyby', 'flap');
+    // Wing flaps each time the pterosaur crosses the sky, once the game is under way.
+    const flyIn = () => this.state !== 'title' && audio.play('sfx_fly_in');
+    byId('ptero').addEventListener('animationstart', flyIn);
+    byId('ptero').addEventListener('animationiteration', flyIn);
+    // Zone life: geyser puffs on Volcano Ridge, chicks peeping in Canyon Nest.
+    window.setInterval(() => {
+      if (this.state === 'title' || this.state === 'party' || document.hidden || Math.random() < 0.5) return;
+      if (this.zone.id === 'volcano_ridge') audio.play('sfx_geyser');
+      else if (this.zone.id === 'canyon_nest') audio.play('sfx_chick_peep');
+    }, 7000);
     if (has('ui_rotate_hint')) {
       const rot = byId('rotate');
       rot.querySelector('svg')?.remove();

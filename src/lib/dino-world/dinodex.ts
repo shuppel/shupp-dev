@@ -68,7 +68,7 @@ export class Dinodex {
   /** Opens on the newest find, or on A when the book is empty. */
   open(): void {
     if (this.isOpen) return;
-    audio.play('ui_dinodex_open');
+    audio.play(Math.random() < 0.5 ? 'ui_dinodex_open' : 'ui_dinodex_open_2');
     this.zoneMusic = audio.currentMusic;
     audio.music('music_dinodex');
     const found = this.found();
