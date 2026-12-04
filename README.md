@@ -1,289 +1,128 @@
-# Shupp.Dev - Professional Portfolio & Blog
+# shupp.dev
 
-A professional portfolio and blog website built with Astro, featuring a content management system for dynamic content and a modern, responsive design.
+Erikk Shupp's personal site, built with [Astro](https://astro.build) and
+deployed on Netlify. The front door is **The Scattered Atlas**, a small sprite
+JRPG drawn by a Bevy (Rust → WebAssembly) game. Everything the game links to is
+a plain, fast reading page with a JSON twin for agents and tools.
 
-## Features
+## What's on the site
 
-- Responsive design for all devices
-- Content Management System (CMS) using Astro Content Collections
-- Professional portfolio showcase
-- Dynamic blog with category filtering
-- Interactive roadmap page
-- Modern UI with clean design
+| Area | Path | What it is |
+| --- | --- | --- |
+| The Scattered Atlas | `/` | Full-screen canvas game. Walk the ship Atlier (Bridge, Dockyard, Engine Room, Captain's Quarters), talk to the crew, open terminals that list the site's pages, travel by star map, and open the JRPG menu (Status, Items, Quests, Map) in a stone, blue or orange theme. Falls back to a plain list of destinations if WebGL2 is missing. `/atlas` and `/home` redirect here. |
+| Reading pages | `/galaxy/`, `/press/`, `/portfolio/`, `/about/`, `/resume/`, `/thoughtful-app-co/`, `/brain-gate/`, `/legal-notice/` | Game-styled content pages: one piece per page, no JavaScript needed, styled with the game's palette, fonts and pixel sprites. Each has a JSON twin at the same path with `.json` (for example `/galaxy.json`, `/galaxy/<slug>.json`). |
+| Dino Letters | `/dino-world` | A keyboard game for children aged three and up. A dinosaur hides at each letter on an alphabet trail and its key glows on a big on-screen keyboard. Nothing can be failed. |
+| Design studies | `/design/spec`, `/design/acrylics`, `/design/prismatic`, `/design/void`, `/design/ephemeral`, `/design/saas-game-ui` | Standalone design-system showcases, each owning its own document and tokens. |
+| 404 | any missing path | The Atlier drifts off the chart, with links back to the main destinations. |
+| Feeds | `/rss.xml`, `/sitemap-index.xml` | RSS of Galaxy notes, and the sitemap. |
 
-## Project Structure
+## Project structure
 
 ```text
 /
+├── atlas/                 # The Scattered Atlas: Bevy crate compiled to WASM (see atlas/README.md)
+│   ├── src/               #   scenes, dialogue, terminals, menu, page bridge
+│   ├── masks/             #   walk masks, compiled in
+│   └── roadmap/           #   planned worlds (dino-world.md)
+├── design-spec/           # Design system as JSON (shupp.spec.json, template.spec.json)
+├── docs/                  # Feature docs: reading pages, Dino World, design studies
 ├── public/
-│   └── favicon.svg
+│   ├── atlas/             #   game art (assets/) and the committed WASM build (pkg/)
+│   ├── og/                #   X / Open Graph share cards
+│   └── ...                #   fonts, favicons, design-study assets
+├── scripts/               # Build helpers, share-card renderers, tests
 ├── src/
-│   ├── components/
-│   │   ├── BentoGrid.astro
-│   │   ├── RelatedBlogPosts.astro
-│   │   ├── RelatedProjects.astro
-│   ├── content/                    # Content Collections (CMS)
-│   │   ├── authors/                # Author profiles
-│   │   ├── blog/                   # Blog posts
-│   │   ├── credentials/            # Certifications and credentials
-│   │   ├── projects/               # Portfolio projects
-│   │   ├── roadmap/                # Roadmap items
-│   │   └── config.ts               # Content schema definitions
-│   ├── layouts/
-│   │   └── ReadingLayout.astro     # Layout for the reading pages
-│   └── pages/
-│       ├── index.astro             # Homepage
-│       ├── about.astro             # About page
-│       ├── portfolio.astro         # Portfolio page
-│       ├── blog.astro              # Blog listing page
-│       ├── blog-bento.astro        # Alternative blog layout
-│       ├── roadmap.astro           # Roadmap/future plans
-│       └── blog/
-│           └── [slug].astro        # Dynamic blog post page
-└── package.json
+│   ├── components/        # Reading/, SEO/, acrylics/, design/
+│   ├── config/            # site.ts, features.ts (feature flags)
+│   ├── content/           # Content collections (Markdown)
+│   ├── content.config.ts  # Collection schemas (Zod)
+│   ├── data/              # Static data for design studies
+│   ├── layouts/           # ReadingLayout.astro, GameStudy.astro
+│   ├── lib/
+│   │   ├── atlas/         #   registry.ts builds the game's content JSON from the collections
+│   │   ├── dino-world/    #   Dino Letters game, art and audio
+│   │   ├── reading/       #   data shaping for reading pages and their JSON twins
+│   │   ├── design-spec/   #   renders the design spec page
+│   │   └── markdown/      #   remark plugins
+│   ├── pages/             # Routes
+│   └── styles/
+├── astro.config.mjs
+└── netlify.toml           # Build, redirects and cache headers
 ```
 
-## 🧞 Commands
+There is no shared site-wide layout. The homepage, Dino Letters and the design
+studies are standalone documents, and the content pages use
+`ReadingLayout.astro`.
 
-All commands are run from the root of the project, from a terminal:
+## Commands
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run screenshot`      | Capture screenshots of the production site        |
-| `npm run screenshot:local`| Capture screenshots of the local dev server       |
-| `npm run lint`            | Check code style and lint errors                  |
-| `npm run typecheck`       | Run TypeScript type checking                      |
+Run from the project root.
 
-## Technologies
+| Command | Action |
+| :-- | :-- |
+| `npm install` | Install dependencies |
+| `npm run dev` | Start the dev server at `localhost:4321` |
+| `npm run build` | Sync podcast episodes, then build to `./dist/` |
+| `npm run preview` | Preview the production build |
+| `npm run lint` / `npm run lint:fix` | ESLint over `.ts`, `.tsx` and `.astro` |
+| `npm run typecheck` | `astro check` and `tsc --noEmit` |
+| `npm run sync:podcast` | Pull new episodes from the Spotify RSS feed into `src/content/press/` |
+| `npm run dino:lists` | Regenerate the Dino World sound and sprite briefs in `docs/dino-world/` |
+| `npm run test:saas-game-ui` | Run the SaaS Game UI study's pathfinding tests |
+| `./scripts/build-atlas.sh` | Rebuild the game WASM into `public/atlas/pkg/` (needs Rust, `wasm-bindgen-cli` and `wasm-opt`; see `atlas/README.md`) |
+| `node scripts/og/render.mjs` | Re-render the share cards in `public/og/` and `public/og-default.png` (needs Playwright's Chromium) |
 
-- [Astro](https://astro.build) - The web framework for content-driven websites
-- [Astro Content Collections](https://docs.astro.build/en/guides/content-collections/) - For content management
-- CSS - Custom styling with modern CSS features
-- JavaScript - For interactive elements
+The game's WASM build and the share cards are committed, so the Netlify build
+needs neither Rust nor a browser.
 
-## Content Management System (CMS)
+## Content
 
-This site uses Astro Content Collections as a headless CMS for managing content. Here's how to use it:
+Content lives in Astro content collections under `src/content/`, with schemas
+in `src/content.config.ts`:
 
-### Content Types
+| Collection | Used for |
+| --- | --- |
+| `galaxy` | Writing (Scribe Galaxy notes and articles), also the RSS feed |
+| `press` | Talks, shows, interviews and podcast episodes |
+| `projects` | Portfolio projects |
+| `thoughtful-apps` | Thoughtful App Co. apps |
+| `authors` | Author profile and bio |
+| `resume`, `experience`, `education`, `credentials`, `skills` | Resume, plus the game's quest log, items and stats |
+| `principles` | Guiding principles |
 
-The site supports the following content types:
+`src/content/_archive/` holds retired content that is not built.
 
-1. **Blog Posts** (`/src/content/blog/`)
-   - Markdown files for blog posts with frontmatter for metadata
-   - Supported fields include title, description, publication date, categories, tags, etc.
+To add a piece, drop a Markdown file into the right folder with the frontmatter
+its schema requires. The game picks up changes on the next build, because
+`src/lib/atlas/registry.ts` builds the game's destinations, dialogue and player
+stats from these collections.
 
-2. **Projects** (`/src/content/projects/`)
-   - Showcase your professional projects
-   - Include details like technologies used, project dates, and links
+## Docs
 
-3. **Author Profiles** (`/src/content/authors/`)
-   - Store information about content authors (bio, social links, etc.)
-   - Used across the site for attribution and about pages
+- [atlas/README.md](atlas/README.md): how the game is built, page ↔ game messages, controls
+- [atlas/ROADMAP.md](atlas/ROADMAP.md): what's next for the game
+- [docs/reading-pages.md](docs/reading-pages.md): reading-page design and the `shupp-page@0.1` JSON format
+- [docs/dino-world/README.md](docs/dino-world/README.md): Dino Letters design rules and modes
+- [design-spec/README.md](design-spec/README.md): the design spec's layers
+- [docs/](docs/): design-study notes (acrylics, SaaS Game UI, design references)
 
-4. **Roadmap Items** (`/src/content/roadmap/`)
-   - Define future plans and track progress
-   - Items can be marked as current, upcoming, or future
-   - Basic items vs. phase items for different sections
+## Environment
 
-5. **Principles** (`/src/content/principles/`)
-   - Core guiding principles for development
-   - Displayed on the roadmap page
+Copy `.env.example` to `.env` for local overrides. All are optional.
 
-6. **Credentials** (`/src/content/credentials/`)
-   - Store professional certifications and credentials
-   - Display badges and certifications on relevant pages
-
-### Content Relationships
-
-The CMS implements content relationships to create a cohesive information architecture:
-
-- Roadmap items can be connected to phases via the `relatedRoadmapItems` field
-- Blog posts can be connected to projects via the `relatedProjects` field
-- Projects can link to related blog posts via the `relatedBlogPosts` field
-
-These relationships allow for dynamic generation of related content sections throughout the site.
-
-### Adding New Content
-
-To add new content, create a Markdown file in the appropriate directory with the required frontmatter fields. Examples:
-
-#### Blog Post Example:
-
-```md
----
-title: My New Blog Post
-description: A brief description of the post
-pubDate: 2025-05-15
-updatedDate: 2025-05-16
-author: Erikk Shupp
-categories: [Technology, Web Development]
-tags: [Astro, CMS]
-featured: true
-relatedProjects: [portfolio-website]  # Optional related project slugs
----
-
-Your blog post content goes here, written in Markdown format.
-```
-
-#### Project Example:
-
-```md
----
-title: My Portfolio Project
-description: A brief description of the project
-projectDate: 2025-04-01
-completed: true
-technologies: [Astro, CSS, JavaScript]
-featured: true
-projectUrl: https://example.com
-githubUrl: https://github.com/username/project
-relatedBlogPosts: [my-blog-post-slug]  # Optional related blog post slugs
----
-
-Detailed description of the project goes here. This can include challenges, solutions, and outcomes.
-```
-
-#### Basic Roadmap Item Example:
-
-```md
----
-title: New Feature
-description: Detailed description of the planned feature
-phase: upcoming  # current, upcoming, or future
-status: next     # now, next, later, or exploring
-order: 3
-features:
-  - Feature point one
-  - Feature point two
-  - Feature point three
-completedItems:
-  - Already completed sub-item
----
-
-Additional details about the roadmap item can go here.
-```
-
-#### Roadmap Phase Example:
-
-```md
----
-title: Phase 1: Feature Name
-description: Detailed description of this development phase
-phase: current  # current, upcoming, or future
-status: now     # now, next, later, or exploring
-order: 1
-timeframe: Q2 2025
-goals:
-  - Goal one
-  - Goal two
-  - Goal three
-relatedRoadmapItems:
-  - feature-item-slug  # Connects to specific roadmap items
----
-
-Details about this phase and its significance in the development roadmap.
-```
-
-#### Author Profile Example:
-
-```md
----
-name: Full Name
-title: Professional Title
-email: email@example.com
-location: City, State
-shortBio: Brief tagline or description
-longBio: |
-   Detailed biography with multiple paragraphs.
-
-   This can span multiple lines and paragraphs.
-socialLinks:
-   github: https://github.com/username
-   linkedin: https://linkedin.com/in/username
-   twitter: https://twitter.com/username
-skills:
-   - Skill One
-   - Skill Two
-interests:
-   - Interest One
-   - Interest Two
----
-```
-
-### Schema Validation
-
-All content uses Zod schema validation defined in `/src/content/config.ts` to ensure data integrity. Refer to this file for the complete schema of each content type.
-
-## Getting Started
-
-1. Clone this repository
-2. Install dependencies with `npm install`
-3. (Optional) Copy `.env.example` to `.env` and configure feature flags
-4. Start the development server with `npm run dev`
-5. Navigate to `localhost:4321` in your browser
-
-## Feature Flags
-
-The site includes feature flags for controlling various features:
-
-- **`ENABLE_TLDRAW`** - Enable/disable TLDraw mockup embeds in Thoughtful App Co. pages (default: `false`)
-   - When disabled, mockup sections are completely hidden
-   - Set to `true` to show interactive TLDraw mockups
-
-To enable feature flags:
-1. Copy `.env.example` to `.env`
-2. Set the desired flag values
-3. Restart the development server
-
-## Customization
-
-- Update author information in the `/src/content/authors/` directory
-- Add your own projects in the `/src/content/projects/` directory
-- Add blog posts in the `/src/content/blog/` directory
-- Update your roadmap in the `/src/content/roadmap/` directory
-- Design tokens live in `design-spec/shupp.spec.json`
-
-## 📸 Automated Screenshots
-
-This project includes automated screenshot capture that runs on code commits and deployments.
-
-### Setup
-Set the `SCREENSHOT_MACHINE_API_KEY` environment variable:
-- **Local**: Add to your shell profile or `.env` file
-- **Netlify**: Add in site settings under Environment Variables
-
-### How It Works
-- **Local Post-commit**: Captures screenshots after each commit on main/master branch
-- **Netlify Post-build**: Captures screenshots after successful deployments
-- **Manual**: Run `npm run screenshot` or `npm run screenshot:local`
-
-### Screenshot Structure
-```
-screenshots/
-├── 2025-09-21-a1b2c3d/     # Date and commit hash
-│   ├── home.png            # Homepage screenshot
-│   ├── portfolio.png       # Portfolio page
-│   ├── blog.png           # Blog page
-│   ├── tools.png          # Tools page
-│   ├── about.png          # About page
-│   ├── thoughtful-apps.png # Thoughtful Apps page
-│   └── metadata.json      # Capture metadata
-└── latest/                 # Symlink to most recent (local only)
-```
-
-### Viewing Screenshots
-- **Local**: Navigate to `screenshots/latest/` directory
-- **Production**: Visit `https://your-site.com/screenshots/latest.json` for metadata, then access specific images
+| Variable | Default | Effect |
+| --- | --- | --- |
+| `ENABLE_SAAS_GAME_UI` | `true` | Set `false` at build time to withdraw the SaaS Game UI study |
+| `ENABLE_TLDRAW` | `false` | Show TLDraw mockup embeds on Thoughtful App Co. pages |
+| `SPOTIFY_RSS_URL` | unset | Podcast feed for `npm run sync:podcast` |
 
 ## Deployment
 
-This site can be deployed on any static hosting service like Netlify, Vercel, or GitHub Pages. The site includes a `netlify.toml` file for easy deployment on Netlify with automatic screenshot capture.
+Netlify builds with `npm run build` on Node 22 and publishes `dist/`.
+`netlify.toml` also holds the redirects (`/atlas` and `/home` to `/`) and
+the cache headers: the game files under `/atlas/pkg/` are cached for good
+because the page always requests them with a build hash, and the art under
+`/atlas/assets/` is cached for an hour.
 
 ## License
 
