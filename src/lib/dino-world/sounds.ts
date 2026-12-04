@@ -146,8 +146,10 @@ for (const d of DINOS) {
   say(`vo_name_${d.id}`, `names/${d.id}`, d.speak, `Tapping ${d.name} or its Dinodex card`, `Narrator says the name slowly and clearly: ${d.sayIt}.`);
   say(`vo_hello_${d.id}`, `dinos/${d.id}_hello`, `Hi! I'm ${d.speak}!`, `${d.name} after it jumps out`, `${d.name} in its own character voice. Size: ${d.size}.`);
   say(`vo_fact_${d.id}`, `dinos/${d.id}_fact`, d.fact, `${d.name} right after its hello`, `${d.name} in its own character voice.`);
-  say(`vo_hiding_${d.id}`, `dinos/${d.id}_hiding`, 'Hee hee!', `${d.name} giggles behind the bush when other keys are pressed`, `${d.name} giggling, very short.`);
 }
+// Hiding giggles: a shared pool of 5 for every dinosaur, picked at random (never the same twice in a row).
+const hiding = ['Hee hee!', 'Hee hee, can\'t see me!', 'Giggle giggle!', 'Psst! Over here!', 'Hehe, I\'m hiding!'];
+hiding.forEach((t, i) => say(`vo_hiding_${i + 1}`, `dinos/hiding_${i + 1}`, t, 'The hidden dinosaur giggles behind the bush when other keys are pressed (any dinosaur)', 'A playful, generic dino voice, very short. Shared by all 26 dinosaurs.'));
 const praise = ['Great job!', 'You found it!', 'Hooray!', 'Wow, well done!', 'Yay!', 'Super!'];
 praise.forEach((t, i) => say(`vo_praise_${i + 1}`, `narrator/praise_${i + 1}`, t, 'Right key, picked at random (never the same twice in a row)'));
 const go = ["Let's go!", 'Off we go!', 'Who is next?', "Let's find another one!"];

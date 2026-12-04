@@ -62,6 +62,7 @@ class Game {
   settings: Settings = loadSettings();
   progress: Progress = { order: [], found: [] };
   state: State = 'title';
+  lastGiggle = 0;
 
   // DOM
   root = byId('dw');
@@ -854,7 +855,13 @@ class Game {
     play(spot.querySelector('.bush-art'), 'rustle', 'sway');
     replay(this.explorer, 'giggle');
     audio.play('sfx_giggle_wiggle');
-    if (Math.random() < 0.3) void audio.say(`vo_hiding_${dinoFor(this.target()).id}`, 0);
+    if (Math.random() < 0.3) {
+      // One of the 5 shared giggles, never the same one twice in a row.
+      let n = this.lastGiggle;
+      while (n === this.lastGiggle) n = 1 + Math.floor(Math.random() * 5);
+      this.lastGiggle = n;
+      void audio.say(`vo_hiding_${n}`, 0);
+    }
     setTimeout(() => {
       spot.classList.remove('giggle');
       this.explorer.classList.remove('giggle');
