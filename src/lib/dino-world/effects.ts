@@ -43,7 +43,10 @@ export class Effects {
     }
 
     const b = this.place('bubble', { x, y });
-    b.textContent = text;
+    // The sphere wobbles inside the floating wrapper; the letter sits in it.
+    b.innerHTML = '<div class="bb"><span></span></div>';
+    (b.querySelector('span') as HTMLElement).textContent = text;
+    b.style.setProperty('--w', `${0.8 + Math.random() * 0.5}s`);
     b.style.setProperty('--c', color);
     b.style.setProperty('--dx', `${(Math.random() - 0.5) * 160}px`);
     b.style.setProperty('--dy', `${-(sr.height * (0.45 + Math.random() * 0.3))}px`);
