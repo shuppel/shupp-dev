@@ -30,7 +30,12 @@ export interface SoundCue {
 }
 
 /** Cue ids that have a delivered recording in public/dino-world/audio/. */
+/** Letters whose "X is for ..." line is recorded. Add a letter here when its file arrives. */
+const ISFOR_RECORDED = 'abcdefghiklmnopqrstuvwxyz';
+
 export const RECORDED: ReadonlySet<string> = new Set<string>([
+  ...ISFOR_RECORDED.split('').map((l) => `vo_isfor_${l}`),
+  ...DINOS.map((d) => `vo_name_${d.id}`),
   'music_meadow', 'music_fern_forest', 'music_river_delta', 'music_volcano_ridge', 'music_canyon_nest',
   'music_free_play', 'music_dinodex', 'music_celebration',
   'amb_meadow', 'amb_fern_forest', 'amb_river_delta', 'amb_volcano_ridge', 'amb_canyon_nest',
