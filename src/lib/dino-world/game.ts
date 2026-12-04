@@ -14,6 +14,7 @@ import { Dinodex } from './dinodex';
 import { byId, replay } from './dom';
 import { Effects, type Point } from './effects';
 import { FreePlay } from './free-play';
+import { DELIVERED, SPRITE_BASE } from './sprites';
 import { GrownUpPanel, loadSettings, lockScreen, type Settings } from './grown-up';
 import { loadObject, save } from './storage';
 
@@ -331,7 +332,10 @@ class Game {
 
     this.explorer = document.createElement('div');
     this.explorer.className = 'explorer';
-    this.explorer.innerHTML = spriteOr('astro_sheet', explorerSVG(), 'Astro');
+    const astro = DELIVERED.astro_sheet;
+    this.explorer.innerHTML = astro
+      ? `<div class="astro-sheet" role="img" aria-label="Astro" style="background-image:url(${SPRITE_BASE}${astro})"></div>`
+      : explorerSVG();
     this.world.appendChild(this.explorer);
     this.explorerX = this.index > 0 ? this.stationX(this.index) - EXPLORER_GAP : FIRST_X - EXPLORER_GAP - 520;
     this.walkTo = this.explorerX;
@@ -733,9 +737,13 @@ class Game {
     const spot = this.spots.get(this.target());
     if (!spot) return;
     replay(spot, 'giggle');
+    replay(this.explorer, 'giggle');
     audio.play('sfx_giggle_wiggle');
     if (Math.random() < 0.3) void audio.say(`vo_hiding_${dinoFor(this.target()).id}`, 0);
-    setTimeout(() => spot.classList.remove('giggle'), 520);
+    setTimeout(() => {
+      spot.classList.remove('giggle');
+      this.explorer.classList.remove('giggle');
+    }, 520);
   }
 
   bounceDino(l: string): void {
@@ -942,13 +950,13 @@ class Game {
     const { width, height } = this.fx.size;
     for (let i = 0; i < 4; i++) setTimeout(() => this.fx.confetti({ x: width * (0.2 + i * 0.2), y: height * 0.3 }, 40), i * 400);
     audio.play('sfx_chick_peep');
-    this.explorer.classList.add('cheer');
+    this.explorer.classList.add('dance');
 
     return this.scene(async (step) => {
       await step(audio.say('vo_all_found', 3));
       await step(wait(2500));
       party.hidden = true;
-      this.explorer.classList.remove('cheer');
+      this.explorer.classList.remove('dance');
       // Next time the trail starts over; for now, every letter calls a friend.
       this.progress = { order: this.newOrder(), found: [] };
       save(PROGRESS_KEY, this.progress);

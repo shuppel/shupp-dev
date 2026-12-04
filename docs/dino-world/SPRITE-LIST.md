@@ -4,7 +4,7 @@ Every sprite, animation, background and interface piece the game needs.
 Generated from `src/lib/dino-world/sprites.ts` by `npm run dino:lists`;
 edit that file, not this one.
 
-**Total: 194 files, 1366 animation frames.** The explorer: 2 · The 26 dinosaurs: 78 · World and backgrounds: 34 · Props: 27 · Effects: 16 · Interface: 15 · Dinodex: 6 · Space map: 15 · Type: 1.
+**Total: 194 files, 1366 animation frames. Delivered: 1.** The explorer: 2 · The 26 dinosaurs: 78 · World and backgrounds: 34 · Props: 27 · Effects: 16 · Interface: 15 · Dinodex: 6 · Space map: 15 · Type: 1.
 
 ## Style
 
@@ -34,7 +34,7 @@ Astro the Archivist, the player character.
 
 | Id | File | Size | Animations | Notes |
 | --- | --- | --- | --- | --- |
-| `astro_sheet` | `cast/astro/sheet.png` | 192 × 256 per cell, pivot 96, 248 | idle (4, loop): Breathing, small hat wobble<br>walk (6, loop): Happy bouncy walk along the trail (about 8 fps)<br>point (4): Points at the bush where a dinosaur is hiding, then holds<br>look_keyboard (4): Glances down toward the keyboard while the prompt plays<br>cheer (6): Jumps with both arms up when a dinosaur is found<br>wave (6, loop): Waves at the dinosaur that just said hello<br>giggle (4): Little laugh when a different letter is pressed (never sad or disappointed)<br>book_open (6): Opens the Dinodex and holds it up<br>dance (8, loop): Victory dance at the end | Astro the Archivist in field gear (safari hat, satchel, the Dinodex book). Facing right only; the trail scrolls left to right. Chunky, round, readable at small size. |
+| `astro_sheet` | `cast/astro/sheet.png` | 192 × 256 per cell, pivot 96, 248 | idle (4, loop): Breathing, small hat wobble<br>walk (6, loop): Happy bouncy walk along the trail (about 8 fps)<br>point (4): Points at the bush where a dinosaur is hiding, then holds<br>look_keyboard (4): Glances down toward the keyboard while the prompt plays<br>cheer (6): Jumps with both arms up when a dinosaur is found<br>wave (6, loop): Waves at the dinosaur that just said hello<br>giggle (4): Little laugh when a different letter is pressed (never sad or disappointed)<br>book_open (6): Opens the Dinodex and holds it up<br>dance (8, loop): Victory dance at the end | **Delivered.** Astro the Archivist in field gear (safari hat, satchel, the Dinodex book). Facing right only; the trail scrolls left to right. Chunky, round, readable at small size. |
 | `astro_portrait` | `cast/astro/portrait.png` | 256 × 256, 4 mouth shapes | static | Astro head for the title screen and the intro line. Mouth shapes: closed, open, wide, smile. |
 
 ## The 26 dinosaurs (78)

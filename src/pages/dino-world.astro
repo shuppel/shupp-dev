@@ -196,6 +196,22 @@ const description =
     .explorer.cheer svg { animation: cheer .5s ease-in-out 3; }
     .explorer .arm { transform-origin: 58px 50px; }
     .explorer.cheer .arm, .explorer.point .arm { transform: rotate(-110deg); transition: transform .2s; }
+    /* Astro sprite sheet: 8 × 9 cells of 192 × 256, pivot (96, 248), drawn at 0.9×. */
+    .astro-sheet { position: absolute; left: -40.4px; bottom: -7.2px; width: 172.8px; height: 230.4px; background-repeat: no-repeat; background-size: 1382.4px 2073.6px; animation: astro-idle .8s steps(4, jump-none) infinite; }
+    .explorer.giggle .astro-sheet { animation: astro-giggle 0.45s steps(4, jump-none) forwards; }
+    .explorer.point .astro-sheet { animation: astro-point 0.4s steps(4, jump-none) forwards; }
+    .explorer.walking .astro-sheet { animation: astro-walk 0.6s steps(6, jump-none) infinite; }
+    .explorer.cheer .astro-sheet { animation: astro-cheer 0.6s steps(6, jump-none) infinite; }
+    .explorer.dance .astro-sheet { animation: astro-dance 0.8s steps(8, jump-none) infinite; }
+    @keyframes astro-idle { from { background-position: 0 0.0px; } to { background-position: -518.4px 0.0px; } }
+    @keyframes astro-walk { from { background-position: 0 -230.4px; } to { background-position: -864.0px -230.4px; } }
+    @keyframes astro-point { from { background-position: 0 -460.8px; } to { background-position: -518.4px -460.8px; } }
+    @keyframes astro-look { from { background-position: 0 -691.2px; } to { background-position: -518.4px -691.2px; } }
+    @keyframes astro-cheer { from { background-position: 0 -921.6px; } to { background-position: -864.0px -921.6px; } }
+    @keyframes astro-wave { from { background-position: 0 -1152.0px; } to { background-position: -864.0px -1152.0px; } }
+    @keyframes astro-giggle { from { background-position: 0 -1382.4px; } to { background-position: -518.4px -1382.4px; } }
+    @keyframes astro-book { from { background-position: 0 -1612.8px; } to { background-position: -864.0px -1612.8px; } }
+    @keyframes astro-dance { from { background-position: 0 -1843.2px; } to { background-position: -1209.6px -1843.2px; } }
 
     @keyframes peek { 0%, 100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-6%) rotate(-3deg); } 60% { transform: translateY(-2%) rotate(2deg); } }
     @keyframes giggle { 0%, 100% { transform: translateX(0) rotate(0); } 20% { transform: translateX(-4%) rotate(-5deg); } 50% { transform: translateX(4%) rotate(5deg) translateY(-8%); } 80% { transform: translateX(-2%) rotate(-2deg); } }

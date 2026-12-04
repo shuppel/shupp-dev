@@ -15,8 +15,10 @@ import { DINOS, LETTERS, ZONES } from './dinos';
 
 export const SPRITE_BASE = '/dino-world/sprites/';
 
-/** Delivered sprite files, by sprite id. Empty until art arrives. */
-export const DELIVERED: Readonly<Record<string, string>> = {};
+/** Delivered sprite files, by sprite id. */
+export const DELIVERED: Readonly<Record<string, string>> = {
+  astro_sheet: 'cast/astro/sheet.png',
+};
 
 export type SpriteGroup = 'character' | 'dinosaur' | 'world' | 'prop' | 'fx' | 'ui' | 'dinodex' | 'spacemap' | 'font';
 

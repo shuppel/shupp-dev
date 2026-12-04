@@ -3,7 +3,7 @@
 //   npm run dino:lists
 import { writeFileSync } from 'node:fs';
 import { SOUNDS, type SoundGroup } from '../src/lib/dino-world/sounds';
-import { SPRITES, type SpriteGroup } from '../src/lib/dino-world/sprites';
+import { DELIVERED, SPRITES, type SpriteGroup } from '../src/lib/dino-world/sprites';
 
 const esc = (s: string) => s.replace(/\|/g, '\\|');
 
@@ -69,7 +69,7 @@ Every sprite, animation, background and interface piece the game needs.
 Generated from \`src/lib/dino-world/sprites.ts\` by \`npm run dino:lists\`;
 edit that file, not this one.
 
-**Total: ${SPRITES.length} files, ${frames} animation frames.** ${spriteGroups.map(([g, ti]) => `${ti}: ${SPRITES.filter((x) => x.group === g).length}`).join(' · ')}.
+**Total: ${SPRITES.length} files, ${frames} animation frames. Delivered: ${Object.keys(DELIVERED).length}.** ${spriteGroups.map(([g, ti]) => `${ti}: ${SPRITES.filter((x) => x.group === g).length}`).join(' · ')}.
 
 ## Style
 
@@ -108,7 +108,8 @@ for (const [g, title, intro] of spriteGroups) {
     for (const x of list) {
       const n = x.anims?.length ?? 0;
       const an = x.anims?.map((a) => `${a.name} (${a.frames}${a.loop ? ', loop' : ''})${n > 1 || a.name !== 'play' ? `: ${a.notes}` : ''}`).join('<br>') ?? 'static';
-      t += `| \`${x.id}\` | \`${x.file}\` | ${x.size} | ${esc(an)} | ${esc(x.notes)} |\n`;
+      const done = DELIVERED[x.id] ? '**Delivered.** ' : '';
+      t += `| \`${x.id}\` | \`${x.file}\` | ${x.size} | ${esc(an)} | ${done}${esc(x.notes)} |\n`;
     }
   }
   t += '\n';
