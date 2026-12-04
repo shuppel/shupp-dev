@@ -4,17 +4,17 @@ Every sprite, animation, background and interface piece the game needs.
 Generated from `src/lib/dino-world/sprites.ts` by `npm run dino:lists`;
 edit that file, not this one.
 
-**Total: 220 files, 1366 animation frames. Delivered: 193.** The explorer: 2 · The 26 dinosaurs: 104 · World and backgrounds: 34 · Props: 27 · Effects: 16 · Interface: 15 · Dinodex: 6 · Space map: 15 · Type: 1.
+**Total: 221 files, 1362 animation frames. Delivered: 193.** The explorer: 2 · The 26 dinosaurs: 104 · World and backgrounds: 34 · Props: 27 · Effects: 16 · Interface: 15 · Dinodex: 7 · Space map: 15 · Type: 1.
 
 ## Still needed
 
-25 files are not delivered yet (or were delivered but can't be used; see their notes):
+26 files are not delivered yet (or were delivered but can't be used; see their notes):
 
 - **The 26 dinosaurs:** `dino_ankylosaurus_card`
 - **World and backgrounds:** `canyon_nest_props`, `cloud_set`
 - **Props:** `hide_bush`
 - **Effects:** `fx_confetti`
-- **Dinodex:** `dex_book`, `dex_card_frame`, `dex_card_big`, `dex_stamp`, `dex_complete_banner`
+- **Dinodex:** `dex_journal`, `dex_page`, `dex_holo_base`, `dex_buttons`, `dex_stamp`, `dex_complete_banner`
 - **Space map:** `map_space_bg`, `map_stars_far`, `map_nebula`, `map_stars_near`, `map_dino_planet`, `map_zone_pins`, `map_route`, `map_astro_marker`, `map_crescent`, `map_moon`, `map_comet`, `map_frame`, `map_open_close`, `ui_map_button`, `ui_map_close`
 
 ## Style
@@ -295,18 +295,19 @@ All text is drawn at runtime in the letter font; art has no baked-in words.
 | `ui_rotate_hint` | `ui/rotate_hint.png` | 384 × 384, 4 frames | turn (4, loop): Rotates 90 degrees and back | **Delivered.** A phone turning sideways, for portrait phones. |
 | `ui_mode_icons` | `ui/mode_icons.png` | 128 × 128 per cell, 3 cells | static | **Delivered.** Mode icons: Trail (footprints A to Z), Mixed-up (shuffled eggs), Free Play (a dinosaur running in). |
 
-## Dinodex (6)
+## Dinodex (7)
 
 The collection book.
 
 | Id | File | Size | Animations | Notes |
 | --- | --- | --- | --- | --- |
-| `dex_book` | `dinodex/book.png` | 1600 × 1000 | open (6): Book opens<br>close (4): Book closes | Open field-guide book, two pages. The 26-card grid sits on it. |
-| `dex_card_frame` | `dinodex/card_frame.png` | 220 × 260, 3 states | static | Card slot in the grid: locked (silhouette and letter), new (sparkling), found (full colour). |
-| `dex_card_big` | `dinodex/card_big.png` | 900 × 1100 | static | Large card shown when a found dinosaur is tapped: big letter, the card illustration, the name and a speaker button. |
-| `dex_stamp` | `dinodex/stamp.png` | 256 × 256 | stamp (6): Thump | Footprint stamp that thumps onto a newly found card. |
+| `dex_journal` | `dinodex/journal.png` | 1600 × 900 | static | Holo Field Journal frame: dark leather and brass case with two windows, left for a parchment page, right for a glass holo screen. Leave both windows empty (transparent). |
+| `dex_page` | `dinodex/page.png` | 760 × 760, tiles | static | Parchment page texture with a faint hex grid, for the left page. |
+| `dex_holo_base` | `dinodex/holo_base.png` | 512 × 160 per frame | glow (6, loop): Glow pulses | Round brass projector the dinosaur hologram stands on, with a cyan glow. |
+| `dex_buttons` | `dinodex/buttons.png` | 128 × 128 per cell, 4 cells × 2 states | static | Brass buttons: previous, next, close, hear-it; up and pressed. |
+| `dex_stamp` | `dinodex/stamp.png` | 256 × 256 | stamp (6): Thump | FOUND stamp that thumps onto the page of a found dinosaur. |
 | `dex_complete_banner` | `dinodex/complete_banner.png` | 1200 × 300 | static | Ribbon banner for the finished book (text drawn at runtime). |
-| `dex_silhouette` | `dinodex/silhouette.png` | n/a | static | No art needed: silhouettes are made in code by filling each card illustration with one colour. |
+| `dex_silhouette` | `dinodex/silhouette.png` | n/a | static | No art needed: still-hiding dinosaurs show as a dark hologram made in code. |
 
 ## Space map (15)
 

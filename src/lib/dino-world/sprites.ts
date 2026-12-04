@@ -154,12 +154,14 @@ add({ id: 'ui_rotate_hint', group: 'ui', file: 'ui/rotate_hint.png', size: '384 
 add({ id: 'ui_mode_icons', group: 'ui', file: 'ui/mode_icons.png', size: '128 × 128 per cell, 3 cells', notes: 'Mode icons: Trail (footprints A to Z), Mixed-up (shuffled eggs), Free Play (a dinosaur running in).' });
 
 // ── Dinodex ──────────────────────────────────────────────────────────────
-add({ id: 'dex_book', group: 'dinodex', file: 'dinodex/book.png', size: '1600 × 1000', notes: 'Open field-guide book, two pages. The 26-card grid sits on it.', anims: [a('open', 6, false, 'Book opens'), a('close', 4, false, 'Book closes')] });
-add({ id: 'dex_card_frame', group: 'dinodex', file: 'dinodex/card_frame.png', size: '220 × 260, 3 states', notes: 'Card slot in the grid: locked (silhouette and letter), new (sparkling), found (full colour).' });
-add({ id: 'dex_card_big', group: 'dinodex', file: 'dinodex/card_big.png', size: '900 × 1100', notes: 'Large card shown when a found dinosaur is tapped: big letter, the card illustration, the name and a speaker button.' });
-add({ id: 'dex_stamp', group: 'dinodex', file: 'dinodex/stamp.png', size: '256 × 256', notes: 'Footprint stamp that thumps onto a newly found card.', anims: [a('stamp', 6, false, 'Thump')] });
+// The Dinodex is the Holo Field Journal: a parchment page and a glass holo screen. It is drawn in CSS today; these replace the CSS look.
+add({ id: 'dex_journal', group: 'dinodex', file: 'dinodex/journal.png', size: '1600 × 900', notes: 'Holo Field Journal frame: dark leather and brass case with two windows, left for a parchment page, right for a glass holo screen. Leave both windows empty (transparent).' });
+add({ id: 'dex_page', group: 'dinodex', file: 'dinodex/page.png', size: '760 × 760, tiles', notes: 'Parchment page texture with a faint hex grid, for the left page.' });
+add({ id: 'dex_holo_base', group: 'dinodex', file: 'dinodex/holo_base.png', size: '512 × 160 per frame', notes: 'Round brass projector the dinosaur hologram stands on, with a cyan glow.', anims: [a('glow', 6, true, 'Glow pulses')] });
+add({ id: 'dex_buttons', group: 'dinodex', file: 'dinodex/buttons.png', size: '128 × 128 per cell, 4 cells × 2 states', notes: 'Brass buttons: previous, next, close, hear-it; up and pressed.' });
+add({ id: 'dex_stamp', group: 'dinodex', file: 'dinodex/stamp.png', size: '256 × 256', notes: 'FOUND stamp that thumps onto the page of a found dinosaur.', anims: [a('stamp', 6, false, 'Thump')] });
 add({ id: 'dex_complete_banner', group: 'dinodex', file: 'dinodex/complete_banner.png', size: '1200 × 300', notes: 'Ribbon banner for the finished book (text drawn at runtime).' });
-add({ id: 'dex_silhouette', group: 'dinodex', file: 'dinodex/silhouette.png', size: 'n/a', notes: 'No art needed: silhouettes are made in code by filling each card illustration with one colour.' });
+add({ id: 'dex_silhouette', group: 'dinodex', file: 'dinodex/silhouette.png', size: 'n/a', notes: 'No art needed: still-hiding dinosaurs show as a dark hologram made in code.' });
 
 // ── Space map (Shift+M) ──────────────────────────────────────────────────
 // A storybook star map of the Dino World planet, opened with Shift+M (a

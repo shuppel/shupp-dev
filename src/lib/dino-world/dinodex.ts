@@ -1,20 +1,23 @@
-// The Dinodex: a book of every dinosaur ever found. It keeps its pages across
-// trails and resets, and closes itself after a quiet half minute.
+// The Dinodex: the Holo Field Journal. One dinosaur at a time: a parchment
+// page with its letter and fact, and a holo screen that projects it. Arrows,
+// the dots or a letter key turn the pages. It keeps its pages across trails
+// and resets, and closes itself after a quiet half minute.
 
-import { dinoSVG, spriteOr } from './art';
+import { dinoSVG, speakerSVG } from './art';
 import { audio } from './audio';
 import { DINOS, dinoFor, type Dino } from './dinos';
 import { byId } from './dom';
 import { portrait } from './portrait';
-import { cellStyle, has, meta } from './sheets';
+import { has, sheetHTML } from './sheets';
+import { DELIVERED, SPRITE_BASE } from './sprites';
 import { loadList, save } from './storage';
 
-/** The card illustration; without one, the first idle frame of the dinosaur's sheet. */
-function cardArt(d: Dino, alt: string): string {
-  const sheet = `dino_${d.id}_sheet`;
-  if (has(`dino_${d.id}_card`) || !has(sheet)) return spriteOr(`dino_${d.id}_card`, dinoSVG(d), alt);
-  const idle = meta(sheet)?.anims.idle ?? [0];
-  return `<div role="img" aria-label="${alt}" style="width:100%;height:100%;${cellStyle(sheet, 0, idle[0])}"></div>`;
+/** The dinosaur on the holo screen: its sheet, cheering then idle, or the placeholder. */
+function holoArt(d: Dino, found: boolean): string {
+  const id = `dino_${d.id}_sheet`;
+  if (!has(id)) return dinoSVG(d);
+  const html = sheetHTML(id, found ? 'cheer' : 'idle', '', '', found ? d.name : '');
+  return found ? html.replace('data-anim="cheer"', 'data-anim="cheer" data-then="idle"') : html;
 }
 
 const DEX_KEY = 'dinoLetters:dex';
@@ -30,14 +33,22 @@ export interface DinodexHooks {
 
 export class Dinodex {
   private el = byId('dex');
-  private grid = byId('dexGrid');
-  private card = byId('dexCard');
+  private page = byId('dexPage');
+  private holo = byId('dexHolo');
+  private dots = byId('dexDots');
   private closeTimer = 0;
+  private current = 'A';
 
   constructor(private hooks: DinodexHooks) {
     byId('dexClose').addEventListener('click', () => this.close());
+    byId('dexPrev').addEventListener('click', () => this.turn(-1));
+    byId('dexNext').addEventListener('click', () => this.turn(1));
     this.el.addEventListener('pointerdown', (e) => {
       if (e.target === this.el) this.close();
+    });
+    this.dots.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('.dj-dot');
+      if (b) this.show(b.dataset.letter ?? 'A');
     });
   }
 
@@ -50,49 +61,64 @@ export class Dinodex {
     save(DEX_KEY, [...new Set([...this.found(), letter])]);
   }
 
+  /** Opens on the newest find, or on A when the book is empty. */
   open(): void {
     if (this.isOpen) return;
     audio.play('ui_dinodex_open');
     audio.duck(true);
-
-    const found = new Set(this.found());
-    this.grid.innerHTML = DINOS.map((d) => {
-      const ok = found.has(d.letter);
-      const label = ok ? d.name : `${d.letter}, still hiding`;
-      return `<button type="button" class="dex-slot ${ok ? 'found' : 'locked'}" data-letter="${d.letter}" aria-label="${label}"><div class="mini">${cardArt(d, '')}</div><b>${this.hooks.cased(d.letter)}</b></button>`;
-    }).join('');
-    this.grid.querySelectorAll<HTMLElement>('.dex-slot').forEach((b) =>
-      b.addEventListener('click', () => this.show(b.dataset.letter ?? 'A')),
-    );
-
-    this.card.hidden = true;
+    const found = this.found();
+    this.current = found.length ? found[found.length - 1] : 'A';
     this.el.hidden = false;
-    void audio.say(found.size ? 'vo_dinodex_open' : 'vo_dinodex_empty', 2);
+    this.render(false);
+    void audio.say(found.length ? 'vo_dinodex_open' : 'vo_dinodex_empty', 2);
     this.armAutoClose();
   }
 
-  /** Turn to a letter's page, or say it is still hiding. */
+  /** Turn to a letter's page and say it. */
   show(letter: string): void {
     this.armAutoClose();
+    this.current = letter;
     audio.play(`sfx_note_${letter.toLowerCase()}`);
-    this.grid.querySelectorAll<HTMLElement>('.dex-slot').forEach((s) => s.classList.toggle('lit', s.dataset.letter === letter));
-
+    audio.play('ui_page_turn');
+    const d = this.render(true);
     if (!this.found().includes(letter)) {
-      this.card.hidden = true;
+      portrait.hide();
       void audio.sayAll([`vo_letter_${letter.toLowerCase()}`, 'vo_dinodex_locked'], 2);
       return;
     }
-
-    const d = dinoFor(letter);
-    audio.play('ui_page_turn');
-    this.card.innerHTML = `<div class="big-letter">${letter}<span style="color:#6b6b7a;font-size:.7em"> ${letter.toLowerCase()}</span></div><div class="big-dino">${cardArt(d, d.name)}</div><div class="name">${d.name}</div><div class="sayit">${d.sayIt}</div><div class="fact">“${d.fact}”</div>`;
-    this.card.hidden = false;
-    this.card.onclick = () => {
-      this.card.hidden = true;
-      audio.play('ui_page_turn');
-    };
     void audio.sayAll([`vo_isfor_${letter.toLowerCase()}`, `vo_fact_${d.id}`], 2);
     portrait.show(d, true);
+  }
+
+  /** The next or previous page, wrapping round the alphabet. */
+  turn(step: number): void {
+    const i = DINOS.findIndex((d) => d.letter === this.current);
+    this.show(DINOS[(i + step + DINOS.length) % DINOS.length].letter);
+  }
+
+  private render(animate: boolean): Dino {
+    const l = this.current;
+    const d = dinoFor(l);
+    const found = new Set(this.found());
+    const ok = found.has(l);
+    const cased = this.hooks.cased(l);
+    const astro = DELIVERED.astro_sheet;
+    this.page.innerHTML = `<div class="dj-letter">${l}<span> ${l.toLowerCase()}</span></div>`
+      + (ok
+        ? `<div class="dj-name">${d.name}</div><div class="dj-sayit">${d.sayIt}</div><div class="dj-fact">“${d.fact}”</div>`
+        : `<div class="dj-name">Still hiding!</div><div class="dj-fact">Find ${cased} on the trail.</div>`)
+      + `<div class="dj-row"><button type="button" class="dj-hear" aria-label="Hear it again">${speakerSVG()}</button><div class="dj-stamp${ok ? (animate ? ' in' : '') : ' locked'}">${ok ? 'FOUND' : '?'}</div></div>`
+      + `<div class="dj-astro" aria-hidden="true"><div class="astro-sheet" style="background-image:url(${SPRITE_BASE}${astro})"></div></div>`;
+    (this.page.querySelector('.dj-hear') as HTMLElement).addEventListener('click', () => this.show(l));
+    this.holo.querySelector('.dj-dino')?.remove();
+    this.holo.querySelector('.dj-hint')?.remove();
+    this.holo.insertAdjacentHTML('beforeend', `<div class="dj-dino${ok ? '' : ' locked'}${animate ? ' in' : ''}">${holoArt(d, ok)}</div>${ok ? '' : '<div class="dj-hint">?</div>'}`);
+    this.dots.innerHTML = DINOS.map((x) => {
+      const f = found.has(x.letter);
+      const label = f ? x.name : `${x.letter}, still hiding`;
+      return `<button type="button" class="dj-dot${f ? ' found' : ''}${x.letter === l ? ' on' : ''}" data-letter="${x.letter}" aria-label="${label}">${this.hooks.cased(x.letter)}</button>`;
+    }).join('');
+    return d;
   }
 
   close(): void {

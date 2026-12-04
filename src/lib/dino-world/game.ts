@@ -7,7 +7,7 @@
 // answer: a musical note, a letter bubble and its name, and the hidden
 // dinosaur giggles. There is no way to fail, no timer and no score.
 
-import { bushSVG, dinoSVG, eggSVG, explorerSVG, farLayer, gateSVG, handSVG, nearLayer, propSVG, speakerSVG, spriteOr, stoneSVG } from './art';
+import { bushSVG, dinoSVG, eggSVG, farLayer, gateSVG, handSVG, nearLayer, propSVG, speakerSVG, spriteOr, stoneSVG } from './art';
 import { audio } from './audio';
 import { LETTERS, ZONES, dinoFor, zoneFor, type Dino, type Zone } from './dinos';
 import { Dinodex } from './dinodex';
@@ -198,6 +198,10 @@ class Game {
       s.style.setProperty('--c', hue(LETTERS[(i * 5) % LETTERS.length]));
       s.style.setProperty('--i', String(i));
     });
+    // HD Astro stands, waving, in the gap the title art leaves for the explorer.
+    const title = byId('title');
+    title.insertAdjacentHTML('afterbegin', `<div class="title-scene" aria-hidden="true"><div class="title-astro"><div class="astro-sheet" style="background-image:url(${SPRITE_BASE}${DELIVERED.astro_sheet})"></div></div></div>`);
+    this.fitTitleScene();
     const td = byId('titleDinos');
     td.innerHTML = ['T', 'B', 'S', 'P'].map((l, i) => `<div class="td" style="animation-delay:${i * 0.3}s">${this.titleDino(dinoFor(l))}</div>`).join('');
     const cap = document.querySelector('.press-cap') as HTMLElement;
@@ -207,6 +211,18 @@ class Game {
     };
     cycle();
     this.titleTimer = window.setInterval(cycle, 1200);
+  }
+
+  /** Match the title art's cover crop, so Astro lands on its spot at any window size. */
+  fitTitleScene(): void {
+    const scene = document.querySelector<HTMLElement>('.title-scene');
+    if (!scene) return;
+    const title = byId('title');
+    const k = Math.max(title.clientWidth / 1920, title.clientHeight / 1080);
+    scene.style.width = `${1920 * k}px`;
+    scene.style.height = `${1080 * k}px`;
+    // The painted dinosaurs are about 300 px tall in the 1080 px art.
+    scene.style.setProperty('--astro-k', String((1080 * k * 0.3) / 230.4));
   }
 
   cased(l: string): string {
@@ -358,9 +374,7 @@ class Game {
     this.explorer = document.createElement('div');
     this.explorer.className = 'explorer';
     const astro = DELIVERED.astro_sheet;
-    this.explorer.innerHTML = astro
-      ? `<div class="astro-sheet" role="img" aria-label="Astro" style="background-image:url(${SPRITE_BASE}${astro})"></div>`
-      : explorerSVG();
+    this.explorer.innerHTML = `<div class="astro-sheet" role="img" aria-label="Astro" style="background-image:url(${SPRITE_BASE}${astro})"></div>`;
     this.world.appendChild(this.explorer);
     this.explorerX = this.index > 0 ? this.stationX(this.index) - EXPLORER_GAP : FIRST_X - EXPLORER_GAP - 520;
     this.walkTo = this.explorerX;
@@ -447,6 +461,7 @@ class Game {
     const maxRow = this.settings.layout === 'abc' ? 9 : 11.5; // QWERTY top row plus stagger
     const kw = Math.min((window.innerWidth - 24) / (maxRow * 1.1), (kbH - 26) / (rows * 1.1 + 0.1), 110);
     document.documentElement.style.setProperty('--kw', `${Math.max(24, Math.floor(kw))}px`);
+    this.fitTitleScene();
     const stageH = this.stage.clientHeight;
     this.scale = Math.max(0.35, stageH / WORLD_H);
     this.world.style.transform = `translateX(${-this.cam * this.scale}px) scale(${this.scale})`;
@@ -560,6 +575,7 @@ class Game {
     const l = this.letterOf(e);
     if (this.dex.isOpen) {
       if (l !== null) this.dex.show(l);
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') this.dex.turn(e.key === 'ArrowLeft' ? -1 : 1);
       else if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') this.dex.close();
       return;
     }
