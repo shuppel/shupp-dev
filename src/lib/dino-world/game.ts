@@ -250,6 +250,7 @@ class Game {
         k.addEventListener('pointerdown', (e) => {
           e.preventDefault();
           this.unlock();
+          audio.play('ui_card_tap');
           this.press(l);
         });
         r.appendChild(k);
@@ -270,6 +271,7 @@ class Game {
     space.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       this.unlock();
+      audio.play('ui_card_tap');
       this.pressSpace();
     });
     sr.appendChild(space);
@@ -455,6 +457,7 @@ class Game {
     document.querySelector('.sun')?.classList.toggle('hide', !!art('sky'));
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', z.skyTop);
     if (changed && !instant) audio.music(`music_${z.id}`);
+    if (changed && !instant) audio.ambience(`amb_${z.id}`);
   }
 
   resize(): void {
@@ -615,6 +618,7 @@ class Game {
 
     return this.scene(async (step) => {
       audio.music(`music_${this.zoneAt(this.index).id}`);
+      audio.ambience(`amb_${this.zoneAt(this.index).id}`);
       if (this.progress.found.length === 0) {
         this.explorer.classList.add('point');
         void audio.say('vo_intro', 3);
@@ -669,7 +673,10 @@ class Game {
     const newZone = z.id !== this.zone.id;
     if (newZone || first) {
       if (newZone) this.setZone(z);
-      else audio.music(`music_${z.id}`);
+      else {
+        audio.music(`music_${z.id}`);
+        audio.ambience(`amb_${z.id}`);
+      }
       if (newZone) {
         this.showBanner(z.name);
         audio.play('sfx_zone_arrive');
@@ -1055,6 +1062,7 @@ class Game {
     this.walkTo = this.explorerX;
     this.setZone(ZONES[0]);
     audio.music('music_free_play');
+    audio.ambience(`amb_${ZONES[0].id}`);
     this.free.start(x);
   }
 
@@ -1063,6 +1071,7 @@ class Game {
     this.enter('party');
     this.setTarget(null);
     audio.music('');
+    audio.ambience('');
     audio.play('music_celebration');
     const party = byId('party');
     party.innerHTML = this.progress.order
@@ -1098,6 +1107,7 @@ class Game {
     this.settings = next;
     this.applyAudioSettings();
     audio.refreshMusic();
+    audio.refreshAmbience();
     if (restartAsked) {
       this.progress = { order: [], found: [] };
       save(PROGRESS_KEY, this.progress);

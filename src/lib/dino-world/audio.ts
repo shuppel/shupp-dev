@@ -31,6 +31,9 @@ class DinoAudio {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private musicGain: GainNode | null = null;
+  private ambGain: GainNode | null = null;
+  private ambTrack = '';
+  private ambLoop: AudioBufferSourceNode | null = null;
   private buffers = new Map<string, AudioBuffer>();
   private musicTimer: number | null = null;
   private musicTrack = '';
@@ -62,14 +65,19 @@ class DinoAudio {
     this.musicGain = this.ctx.createGain();
     this.musicGain.gain.value = 0.5;
     this.musicGain.connect(this.master);
+    this.ambGain = this.ctx.createGain();
+    this.ambGain.gain.value = 0.35;
+    this.ambGain.connect(this.master);
     this.pickVoice();
     if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => this.pickVoice();
     const music = [...RECORDED].filter((id) => id.startsWith('music_'));
-    for (const id of RECORDED) if (!music.includes(id)) void this.load(id);
-    // Music files are big: the current track first, then the rest one at a time.
+    const amb = [...RECORDED].filter((id) => id.startsWith('amb_'));
+    for (const id of RECORDED) if (!music.includes(id) && !amb.includes(id)) void this.load(id);
+    // Music and ambience files are big: the current ones first, then the rest one at a time.
     void (async () => {
       if (this.musicTrack) await this.load(this.musicTrack);
-      for (const id of music) await this.load(id);
+      if (this.ambTrack) await this.load(this.ambTrack);
+      for (const id of [...music, ...amb]) await this.load(id);
     })();
   }
 
@@ -95,6 +103,7 @@ class DinoAudio {
         this.buffers.set(id, await ctx.decodeAudioData(await res.arrayBuffer()));
         // A track that was asked for before it arrived starts now, in place of the synth.
         if (id === this.musicTrack && !this.recordedLoop) this.refreshMusic();
+        if (id === this.ambTrack && !this.ambLoop) this.refreshAmbience();
       } catch {
         /* missing file: the placeholder plays instead */
       }
@@ -131,6 +140,14 @@ class DinoAudio {
   }
 
   /** Play a sound effect or UI cue by id. */
+  private held = new Map<string, AudioBufferSourceNode>();
+
+  /** Stop a recorded one-shot early (the grown-up hold tone when let go). */
+  stop(id: string): void {
+    this.held.get(id)?.stop();
+    this.held.delete(id);
+  }
+
   play(id: string): void {
     if (!SOUND_BY_ID.has(id)) console.warn('[dino] unknown sound cue', id);
     if (!this.ctx) return;
@@ -138,7 +155,12 @@ class DinoAudio {
     const isMusic = id.startsWith('music_');
     if (isMusic ? !this.settings.music : !this.settings.sound) return;
     if (isMusic && RECORDED.has(id) && !this.buffers.has(id)) void this.load(id);
-    if (this.playBuffer(id, isMusic ? 0.6 : 1, false, isMusic ? (this.musicGain ?? undefined) : undefined)) return;
+    const src = this.playBuffer(id, isMusic ? 0.6 : 1, false, isMusic ? (this.musicGain ?? undefined) : undefined);
+    if (src) {
+      this.held.set(id, src);
+      src.addEventListener('ended', () => this.held.get(id) === src && this.held.delete(id));
+      return;
+    }
     const cue = SOUND_BY_ID.get(id);
     if (cue?.synth !== undefined) this.synth(cue.synth);
   }
@@ -261,6 +283,33 @@ class DinoAudio {
     if (!g) return old.stop();
     g.gain.setTargetAtTime(0, this.ctx.currentTime, 0.3);
     old.stop(this.ctx.currentTime + 1.5);
+  }
+
+  // ── Ambience: a quiet zone bed under the music, on the Sound effects switch ──
+  ambience(id: string): void {
+    if (id && !SOUND_BY_ID.has(id)) console.warn('[dino] unknown ambience cue', id);
+    if (this.ambTrack === id && (this.ambLoop || !this.settings.sound)) return;
+    this.ambTrack = id;
+    const old = this.ambLoop;
+    this.ambLoop = null;
+    if (old && this.ctx) {
+      // Crossfade at the gate: the old bed fades out over about 2 s.
+      this.loopGain.get(old)?.gain.setTargetAtTime(0, this.ctx.currentTime, 0.6);
+      old.stop(this.ctx.currentTime + 3);
+    }
+    if (!id || !this.ctx || !this.settings.sound) return;
+    if (!this.buffers.has(id)) return void this.load(id);
+    const rec = this.playBuffer(id, 0, true, this.ambGain ?? undefined);
+    if (!rec) return;
+    this.loopGain.get(rec)?.gain.setTargetAtTime(1, this.ctx.currentTime, 0.6);
+    this.ambLoop = rec;
+  }
+
+  refreshAmbience(): void {
+    const t = this.ambTrack;
+    this.ambTrack = '';
+    this.ambience(this.settings.sound ? t : '');
+    this.ambTrack = t;
   }
 
   /** The music cue asked for last, playing or not. */

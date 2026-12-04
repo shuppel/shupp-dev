@@ -33,6 +33,8 @@ export interface SoundCue {
 export const RECORDED: ReadonlySet<string> = new Set<string>([
   'music_meadow', 'music_fern_forest', 'music_river_delta', 'music_volcano_ridge', 'music_canyon_nest',
   'music_free_play', 'music_dinodex', 'music_celebration',
+  'amb_meadow', 'amb_fern_forest', 'amb_river_delta', 'amb_volcano_ridge', 'amb_canyon_nest',
+  'ui_start', 'ui_dinodex_open', 'ui_dinodex_close', 'ui_page_turn', 'ui_card_tap', 'ui_grownup_hold', 'ui_grownup_open', 'ui_toggle',
 ]);
 
 const cues: SoundCue[] = [];
@@ -56,7 +58,7 @@ const ambience: Record<string, string> = {
   canyon_nest: 'Canyon breeze with a slight echo, pterosaur calls high above, chicks peeping from nests.',
 };
 for (const z of ZONES) {
-  add({ id: `amb_${z.id}`, group: 'ambience', file: `ambience/${z.id}.ogg`, loop: true, when: `Under the music in ${z.name}`, notes: `${ambience[z.id]} 60 s seamless loop, mixed low.` });
+  add({ id: `amb_${z.id}`, group: 'ambience', file: `ambience/${z.id}.mp3`, loop: true, when: `Under the music in ${z.name}`, notes: `${ambience[z.id]} 30 to 60 s seamless loop, mixed low. Follows the Sound effects switch.` });
 }
 
 // ── Sound effects ────────────────────────────────────────────────────────
@@ -106,12 +108,12 @@ const ui: [string, string, string, string][] = [
   ['ui_dinodex_close', 'book:close', 'Dinodex book closes', 'Soft book close.'],
   ['ui_page_turn', 'page:', 'Turning between Dinodex cards', 'Paper page turn.'],
   ['ui_card_tap', 'tap:', 'Tapping a Dinodex card or an on-screen key', 'Soft wooden tap.'],
-  ['ui_grownup_hold', 'hold:', 'Holding the grown-up button (a rising tone while held)', 'Rising tone, 1.5 s.'],
+  ['ui_grownup_hold', 'hold:', 'Holding the grown-up button (a rising tone while held; stops if let go early)', 'Rising tone, 1.5 s.'],
   ['ui_grownup_open', 'open:', 'Grown-up settings panel opens', 'Neutral click.'],
   ['ui_toggle', 'toggle:', 'Changing a grown-up setting', 'Small switch click.'],
 ];
 for (const [id, synth, when, notes] of ui) {
-  add({ id, group: 'ui', file: `ui/${id.replace(/^ui_/, '')}.ogg`, synth, when, notes });
+  add({ id, group: 'ui', file: `ui/${id.replace(/^ui_/, '')}.mp3`, synth, when, notes });
 }
 
 // ── Voice ────────────────────────────────────────────────────────────────

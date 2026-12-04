@@ -50,7 +50,9 @@ export class Dinodex {
     });
     this.dots.addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest<HTMLElement>('.dj-dot');
-      if (b) this.show(b.dataset.letter ?? 'A');
+      if (!b) return;
+      audio.play('ui_card_tap');
+      this.show(b.dataset.letter ?? 'A');
     });
   }
 

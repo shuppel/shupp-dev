@@ -85,6 +85,7 @@ export class GrownUpPanel {
     let timer = 0;
     const cancel = (): void => {
       clearTimeout(timer);
+      if (btn.classList.contains('holding')) audio.stop('ui_grownup_hold');
       btn.classList.remove('holding');
     };
     btn.addEventListener('pointerdown', (e) => {
@@ -93,7 +94,8 @@ export class GrownUpPanel {
       btn.classList.add('holding');
       audio.play('ui_grownup_hold');
       timer = window.setTimeout(() => {
-        cancel();
+        clearTimeout(timer);
+        btn.classList.remove('holding');
         this.open();
       }, HOLD_MS);
     });

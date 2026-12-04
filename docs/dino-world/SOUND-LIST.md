@@ -4,7 +4,7 @@ Every music cue, ambience loop, sound effect and voice line the game plays.
 Generated from `src/lib/dino-world/sounds.ts` by `npm run dino:lists`; edit
 that file, not this one.
 
-**Total: 367 files. Delivered: 8.** Music: 9 · Ambience: 5 · Sound effects: 56 · Interface: 8 · Voice lines: 289.
+**Total: 367 files. Delivered: 21.** Music: 9 · Ambience: 5 · Sound effects: 56 · Interface: 8 · Voice lines: 289.
 
 ## Delivery
 
@@ -40,11 +40,11 @@ Quiet beds under the music, one per zone.
 
 | Id | File | When | Direction |
 | --- | --- | --- | --- |
-| `amb_meadow` | `ambience/meadow.ogg` (loop) | Under the music in Sunny Meadow | Light breeze, songbirds far off, buzzing insects, the odd distant friendly sauropod hoot. 60 s seamless loop, mixed low. |
-| `amb_fern_forest` | `ambience/fern_forest.ogg` (loop) | Under the music in Fern Forest | Leaves rustling, dripping water, chirps and clicks of small creatures, a soft woodpecker-like tap. 60 s seamless loop, mixed low. |
-| `amb_river_delta` | `ambience/river_delta.ogg` (loop) | Under the music in River Delta | Gentle river flow, little splashes, frogs, reeds swishing. 60 s seamless loop, mixed low. |
-| `amb_volcano_ridge` | `ambience/volcano_ridge.ogg` (loop) | Under the music in Volcano Ridge | Warm wind, far low rumble (soft, not scary), bubbling mud, the occasional geyser hiss. 60 s seamless loop, mixed low. |
-| `amb_canyon_nest` | `ambience/canyon_nest.ogg` (loop) | Under the music in Canyon Nest | Canyon breeze with a slight echo, pterosaur calls high above, chicks peeping from nests. 60 s seamless loop, mixed low. |
+| `amb_meadow` | `ambience/meadow.mp3` (loop) | Under the music in Sunny Meadow | **Delivered.** Light breeze, songbirds far off, buzzing insects, the odd distant friendly sauropod hoot. 30 to 60 s seamless loop, mixed low. Follows the Sound effects switch. |
+| `amb_fern_forest` | `ambience/fern_forest.mp3` (loop) | Under the music in Fern Forest | **Delivered.** Leaves rustling, dripping water, chirps and clicks of small creatures, a soft woodpecker-like tap. 30 to 60 s seamless loop, mixed low. Follows the Sound effects switch. |
+| `amb_river_delta` | `ambience/river_delta.mp3` (loop) | Under the music in River Delta | **Delivered.** Gentle river flow, little splashes, frogs, reeds swishing. 30 to 60 s seamless loop, mixed low. Follows the Sound effects switch. |
+| `amb_volcano_ridge` | `ambience/volcano_ridge.mp3` (loop) | Under the music in Volcano Ridge | **Delivered.** Warm wind, far low rumble (soft, not scary), bubbling mud, the occasional geyser hiss. 30 to 60 s seamless loop, mixed low. Follows the Sound effects switch. |
+| `amb_canyon_nest` | `ambience/canyon_nest.mp3` (loop) | Under the music in Canyon Nest | **Delivered.** Canyon breeze with a slight echo, pterosaur calls high above, chicks peeping from nests. 30 to 60 s seamless loop, mixed low. Follows the Sound effects switch. |
 
 ## Sound effects (56)
 
@@ -115,14 +115,14 @@ Mostly heard by grown-ups and in the Dinodex.
 
 | Id | File | When | Direction |
 | --- | --- | --- | --- |
-| `ui_start` | `ui/start.ogg` | First key press or tap on the title screen | Big happy "let's go" whoosh-chime. |
-| `ui_dinodex_open` | `ui/dinodex_open.ogg` | Dinodex book opens | Book thump and page flutter. |
-| `ui_dinodex_close` | `ui/dinodex_close.ogg` | Dinodex book closes | Soft book close. |
-| `ui_page_turn` | `ui/page_turn.ogg` | Turning between Dinodex cards | Paper page turn. |
-| `ui_card_tap` | `ui/card_tap.ogg` | Tapping a Dinodex card or an on-screen key | Soft wooden tap. |
-| `ui_grownup_hold` | `ui/grownup_hold.ogg` | Holding the grown-up button (a rising tone while held) | Rising tone, 1.5 s. |
-| `ui_grownup_open` | `ui/grownup_open.ogg` | Grown-up settings panel opens | Neutral click. |
-| `ui_toggle` | `ui/toggle.ogg` | Changing a grown-up setting | Small switch click. |
+| `ui_start` | `ui/start.mp3` | First key press or tap on the title screen | **Delivered.** Big happy "let's go" whoosh-chime. |
+| `ui_dinodex_open` | `ui/dinodex_open.mp3` | Dinodex book opens | **Delivered.** Book thump and page flutter. |
+| `ui_dinodex_close` | `ui/dinodex_close.mp3` | Dinodex book closes | **Delivered.** Soft book close. |
+| `ui_page_turn` | `ui/page_turn.mp3` | Turning between Dinodex cards | **Delivered.** Paper page turn. |
+| `ui_card_tap` | `ui/card_tap.mp3` | Tapping a Dinodex card or an on-screen key | **Delivered.** Soft wooden tap. |
+| `ui_grownup_hold` | `ui/grownup_hold.mp3` | Holding the grown-up button (a rising tone while held; stops if let go early) | **Delivered.** Rising tone, 1.5 s. |
+| `ui_grownup_open` | `ui/grownup_open.mp3` | Grown-up settings panel opens | **Delivered.** Neutral click. |
+| `ui_toggle` | `ui/toggle.mp3` | Changing a grown-up setting | **Delivered.** Small switch click. |
 
 ## Voice lines (289)
 
