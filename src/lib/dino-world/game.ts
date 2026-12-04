@@ -187,11 +187,6 @@ class Game {
       const logo = document.querySelector('.logo');
       if (logo) logo.innerHTML = `<img class="logo-art" src="${SPRITE_BASE}${DELIVERED.ui_logo}" alt="" draggable="false">`;
     }
-    if (has('ui_press_any_key')) {
-      const btn = byId('startBtn');
-      btn.classList.add('art');
-      btn.insertAdjacentHTML('beforeend', sheetHTML('ui_press_any_key', 'press', 'press-art', `background-image:${url('ui_press_any_key')}`));
-    }
     if (has('pterosaur_flyby')) byId('ptero').innerHTML = sheetHTML('pterosaur_flyby', 'flap');
     if (has('ui_rotate_hint')) {
       const rot = byId('rotate');
@@ -335,7 +330,8 @@ class Game {
       const bushTop = (h - bushH + 10) / h; // fraction from the top of the spot
       // Sprite heads are bigger than the placeholders', so less needs to show.
       const art = meta(`dino_${d.id}_sheet`);
-      const hide = Math.max(0, bushTop - (art ? 0.13 : 0.2) - (art?.top ?? HEAD_TOP[d.body])) * h;
+      // Small sheets have empty space on top, so a sprite may be lifted (negative) to peek.
+      const hide = art ? (bushTop - 0.13 - (art.top ?? 0)) * h : Math.max(0, bushTop - 0.2 - HEAD_TOP[d.body]) * h;
       spot.style.setProperty('--hide-y', `${hide}px`);
       spot.innerHTML =
         `<div class="dino" style="width:${w}px;height:${h}px">${dinoHTML(d, w, h)}</div>` +
@@ -623,8 +619,11 @@ class Game {
   }
 
   enter(state: State): void {
+    const fromTitle = this.state === 'title';
     this.state = state;
     this.root.dataset.state = state;
+    // The title is full screen; the keyboard tray appears once play starts.
+    if (fromTitle && state !== 'title') this.resize();
   }
 
   async waitVoice(max: number): Promise<void> {

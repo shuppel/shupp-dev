@@ -381,9 +381,6 @@ const description =
     .td { position: relative; }
     .title { background: radial-gradient(ellipse at 50% 40%, rgba(255,255,255,.35), rgba(255,255,255,0) 70%), url(/dino-world/sprites/scenes/title/background.webp) center / cover no-repeat; }
     .logo-art { display: block; width: min(78vw, 520px, 60vh); height: auto; margin: 0 auto; filter: drop-shadow(0 6px 0 rgba(0,0,0,.15)); }
-    .press-key.art .press-cap, .press-key.art .press-hand { display: none; }
-    .press-art { width: clamp(220px, 38vmin, 400px); aspect-ratio: 4 / 1; animation: pressArt 1.2s steps(1) infinite; }
-    @keyframes pressArt { 0% { background-position: 0 0; } 50% { background-position: 100% 0; } }
     .hud-btn.book { background: url(/dino-world/sprites/ui/book_button.webp) 0 0 / 300% 100% no-repeat; box-shadow: none; border-radius: 0; }
     .hud-btn.book svg { display: none; }
     .hud-btn.book:active { background-position: 50% 0; }
@@ -403,7 +400,13 @@ const description =
     .key:not(.space).target.hint1, .key:not(.space).target.hint2 { background-position: 75% 0; }
     .key:not(.space) { isolation: isolate; }
     .key:not(.space).target::before { content: ''; position: absolute; inset: 9%; border-radius: 14%; background: var(--target); mix-blend-mode: multiply; z-index: -1; }
-    .title .title-dinos { visibility: hidden; height: clamp(40px, 14vmin, 160px); }
+    /* The title art has Astro and friends in it: keep the logo and the key in the sky above them. */
+    .title { place-items: start center; }
+    .title .title-dinos { display: none; }
+    .dw[data-state="title"] .kb { display: none; }
+    .title-card { padding-top: 2vh; display: flex; flex-direction: column; align-items: center; gap: 1.5vh; }
+    .title .press-cap { width: clamp(70px, min(16vmin, 15vh), 140px); height: clamp(70px, min(16vmin, 15vh), 140px); font-size: clamp(42px, min(10vmin, 9vh), 90px); }
+    .title .logo-art { width: min(70vw, 520px, 36vh * 2.5); }
     .key:not(.space).yay { background-position: 100% 0; }
     .key.f0:not(.target):not(.yay):not(.down) { background-image: url(/dino-world/sprites/ui/finger_colors.webp); background-size: 800% 100%; background-position: 0.000% 0; } .key.f1:not(.target):not(.yay):not(.down) { background-image: url(/dino-world/sprites/ui/finger_colors.webp); background-size: 800% 100%; background-position: 14.286% 0; } .key.f2:not(.target):not(.yay):not(.down) { background-image: url(/dino-world/sprites/ui/finger_colors.webp); background-size: 800% 100%; background-position: 28.571% 0; } .key.f3:not(.target):not(.yay):not(.down) { background-image: url(/dino-world/sprites/ui/finger_colors.webp); background-size: 800% 100%; background-position: 42.857% 0; } .key.f4:not(.target):not(.yay):not(.down) { background-image: url(/dino-world/sprites/ui/finger_colors.webp); background-size: 800% 100%; background-position: 57.143% 0; } .key.f5:not(.target):not(.yay):not(.down) { background-image: url(/dino-world/sprites/ui/finger_colors.webp); background-size: 800% 100%; background-position: 71.429% 0; } .key.f6:not(.target):not(.yay):not(.down) { background-image: url(/dino-world/sprites/ui/finger_colors.webp); background-size: 800% 100%; background-position: 85.714% 0; } .key.f7:not(.target):not(.yay):not(.down) { background-image: url(/dino-world/sprites/ui/finger_colors.webp); background-size: 800% 100%; background-position: 100.000% 0; }
     .key.space.art { background: url(/dino-world/sprites/ui/keycap_wide.webp) 0 0 / 300% 100% no-repeat; box-shadow: none; border-radius: 0; }
