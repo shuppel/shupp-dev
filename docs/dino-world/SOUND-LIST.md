@@ -4,7 +4,7 @@ Every music cue, ambience loop, sound effect and voice line the game plays.
 Generated from `src/lib/dino-world/sounds.ts` by `npm run dino:lists`; edit
 that file, not this one.
 
-**Total: 349 files. Delivered: 132.** Music: 9 · Ambience: 5 · Sound effects: 58 · Interface: 9 · Voice lines: 268.
+**Total: 349 files. Delivered: 163.** Music: 9 · Ambience: 5 · Sound effects: 58 · Interface: 9 · Voice lines: 268.
 
 ## Delivery
 
@@ -370,35 +370,35 @@ Narrator: one warm, clear, slow voice. Dinosaur lines: a character voice per din
 | `vo_name_zuniceratops` | `voice/names/zuniceratops.mp3` | Zoo-nee-sair-ah-tops | Tapping Zuniceratops or its Dinodex card | **Delivered.** Narrator says the name slowly and clearly: ZOO-nee-SER-ah-tops. |
 | `vo_hello_zuniceratops` | `voice/dinos/zuniceratops_hello.mp3` | Hi! I'm Zoo-nee-sair-ah-tops! | Zuniceratops after it jumps out | Zuniceratops in its own character voice. Size: medium. |
 | `vo_fact_zuniceratops` | `voice/dinos/zuniceratops_fact.mp3` | I have two big horns! | Zuniceratops right after its hello | Zuniceratops in its own character voice. |
-| `vo_hiding_1` | `voice/dinos/hiding_1.mp3` | Hee hee! | The hidden dinosaur giggles behind the bush when other keys are pressed (any dinosaur) | A playful, generic dino voice, very short. Shared by all 26 dinosaurs. |
-| `vo_hiding_2` | `voice/dinos/hiding_2.mp3` | Hee hee, can't see me! | The hidden dinosaur giggles behind the bush when other keys are pressed (any dinosaur) | A playful, generic dino voice, very short. Shared by all 26 dinosaurs. |
-| `vo_hiding_3` | `voice/dinos/hiding_3.mp3` | Giggle giggle! | The hidden dinosaur giggles behind the bush when other keys are pressed (any dinosaur) | A playful, generic dino voice, very short. Shared by all 26 dinosaurs. |
-| `vo_hiding_4` | `voice/dinos/hiding_4.mp3` | Psst! Over here! | The hidden dinosaur giggles behind the bush when other keys are pressed (any dinosaur) | A playful, generic dino voice, very short. Shared by all 26 dinosaurs. |
-| `vo_hiding_5` | `voice/dinos/hiding_5.mp3` | Hehe, I'm hiding! | The hidden dinosaur giggles behind the bush when other keys are pressed (any dinosaur) | A playful, generic dino voice, very short. Shared by all 26 dinosaurs. |
-| `vo_praise_1` | `voice/narrator/praise_1.mp3` | Great job! | Right key, picked at random (never the same twice in a row) | Narrator. |
-| `vo_praise_2` | `voice/narrator/praise_2.mp3` | You found it! | Right key, picked at random (never the same twice in a row) | Narrator. |
-| `vo_praise_3` | `voice/narrator/praise_3.mp3` | Hooray! | Right key, picked at random (never the same twice in a row) | Narrator. |
-| `vo_praise_4` | `voice/narrator/praise_4.mp3` | Wow, well done! | Right key, picked at random (never the same twice in a row) | Narrator. |
-| `vo_praise_5` | `voice/narrator/praise_5.mp3` | Yay! | Right key, picked at random (never the same twice in a row) | Narrator. |
-| `vo_praise_6` | `voice/narrator/praise_6.mp3` | Super! | Right key, picked at random (never the same twice in a row) | Narrator. |
-| `vo_go_1` | `voice/narrator/go_1.mp3` | Let's go! | Astro starts walking to the next dinosaur | Narrator. |
-| `vo_go_2` | `voice/narrator/go_2.mp3` | Off we go! | Astro starts walking to the next dinosaur | Narrator. |
-| `vo_go_3` | `voice/narrator/go_3.mp3` | Who is next? | Astro starts walking to the next dinosaur | Narrator. |
-| `vo_go_4` | `voice/narrator/go_4.mp3` | Let's find another one! | Astro starts walking to the next dinosaur | Narrator. |
-| `vo_zone_meadow` | `voice/narrator/zone_meadow.mp3` | Welcome to the Sunny Meadow! | Arriving in Sunny Meadow | Narrator. |
-| `vo_zone_fern_forest` | `voice/narrator/zone_fern_forest.mp3` | Welcome to the Fern Forest! | Arriving in Fern Forest | Narrator. |
-| `vo_zone_river_delta` | `voice/narrator/zone_river_delta.mp3` | Welcome to the River Delta! | Arriving in River Delta | Narrator. |
-| `vo_zone_volcano_ridge` | `voice/narrator/zone_volcano_ridge.mp3` | Welcome to the Volcano Ridge! | Arriving in Volcano Ridge | Narrator. |
-| `vo_zone_canyon_nest` | `voice/narrator/zone_canyon_nest.mp3` | Welcome to the Canyon Nest! | Arriving in Canyon Nest | Narrator. |
-| `vo_milestone_5` | `voice/narrator/milestone_5.mp3` | Five dinosaurs! Amazing! | Fifth dinosaur found | Narrator. |
-| `vo_milestone_10` | `voice/narrator/milestone_10.mp3` | Ten dinosaurs! You are a dino explorer! | Tenth dinosaur found | Narrator. |
-| `vo_milestone_15` | `voice/narrator/milestone_15.mp3` | Fifteen dinosaurs! Wow! | Fifteenth dinosaur found | Narrator. |
-| `vo_milestone_20` | `voice/narrator/milestone_20.mp3` | Twenty dinosaurs! Almost there! | Twentieth dinosaur found | Narrator. |
-| `vo_all_found` | `voice/narrator/all_found.mp3` | You found all the dinosaurs! You know your whole keyboard! Hooray! | All 26 found | Narrator. |
-| `vo_free_play` | `voice/narrator/free_play.mp3` | Press any letter to call a dinosaur! | Start of Free Play, and every 20 s of idle in Free Play | Narrator. |
-| `vo_space` | `voice/narrator/space.mp3` | That is the big space bar! It helps me say it again. | First press of the space bar | Narrator. |
-| `vo_other_key` | `voice/narrator/other_key.mp3` | Boing! Try a letter key! | Third non-letter key in a row | Narrator. |
-| `vo_dinodex_open` | `voice/narrator/dinodex_open.mp3` | Here are your dinosaur friends! | Dinodex opens | Narrator. |
-| `vo_dinodex_empty` | `voice/narrator/dinodex_empty.mp3` | Your book is empty. Let's find some dinosaurs! | Dinodex opens with nothing found | Narrator. |
-| `vo_dinodex_locked` | `voice/narrator/dinodex_locked.mp3` | Still hiding! Let's find them on the trail. | Tapping a dinosaur in the Dinodex that is not found yet | Narrator. |
+| `vo_hiding_small` | `voice/dinos/hiding_small.mp3` | Hee hee hee! | A hidden small dinosaur giggles behind the bush when other keys are pressed | **Delivered.** A playful dino voice sized for small dinosaurs, very short. |
+| `vo_hiding_medium` | `voice/dinos/hiding_medium.mp3` | Hee hee, can't see me! | A hidden medium dinosaur giggles behind the bush when other keys are pressed | **Delivered.** A playful dino voice sized for medium dinosaurs, very short. |
+| `vo_hiding_large` | `voice/dinos/hiding_large.mp3` | Ho ho, I'm hiding! | A hidden large dinosaur giggles behind the bush when other keys are pressed | **Delivered.** A playful dino voice sized for large dinosaurs, very short. |
+| `vo_hiding_huge` | `voice/dinos/hiding_huge.mp3` | Hoo hoo, find me! | A hidden huge dinosaur giggles behind the bush when other keys are pressed | **Delivered.** A playful dino voice sized for huge dinosaurs, very short. |
+| `vo_hiding_kenzo` | `voice/dinos/hiding_kenzo.mp3` | Hee hee! | Sometimes plays instead of the size giggle (1 in 5, never twice in a row) | **Delivered.** The special Kenzo line, recorded by Erikk. The text here is only the browser-voice fallback. |
+| `vo_praise_1` | `voice/narrator/praise_1.mp3` | Great job! | Right key, picked at random (never the same twice in a row) | **Delivered.** Narrator. |
+| `vo_praise_2` | `voice/narrator/praise_2.mp3` | You found it! | Right key, picked at random (never the same twice in a row) | **Delivered.** Narrator. |
+| `vo_praise_3` | `voice/narrator/praise_3.mp3` | Hooray! | Right key, picked at random (never the same twice in a row) | **Delivered.** Narrator. |
+| `vo_praise_4` | `voice/narrator/praise_4.mp3` | Wow, well done! | Right key, picked at random (never the same twice in a row) | **Delivered.** Narrator. |
+| `vo_praise_5` | `voice/narrator/praise_5.mp3` | Yay! | Right key, picked at random (never the same twice in a row) | **Delivered.** Narrator. |
+| `vo_praise_6` | `voice/narrator/praise_6.mp3` | Super! | Right key, picked at random (never the same twice in a row) | **Delivered.** Narrator. |
+| `vo_go_1` | `voice/narrator/go_1.mp3` | Let's go! | Astro starts walking to the next dinosaur | **Delivered.** Narrator. |
+| `vo_go_2` | `voice/narrator/go_2.mp3` | Off we go! | Astro starts walking to the next dinosaur | **Delivered.** Narrator. |
+| `vo_go_3` | `voice/narrator/go_3.mp3` | Who is next? | Astro starts walking to the next dinosaur | **Delivered.** Narrator. |
+| `vo_go_4` | `voice/narrator/go_4.mp3` | Let's find another one! | Astro starts walking to the next dinosaur | **Delivered.** Narrator. |
+| `vo_zone_meadow` | `voice/narrator/zone_meadow.mp3` | Welcome to the Sunny Meadow! | Arriving in Sunny Meadow | **Delivered.** Narrator. |
+| `vo_zone_fern_forest` | `voice/narrator/zone_fern_forest.mp3` | Welcome to the Fern Forest! | Arriving in Fern Forest | **Delivered.** Narrator. |
+| `vo_zone_river_delta` | `voice/narrator/zone_river_delta.mp3` | Welcome to the River Delta! | Arriving in River Delta | **Delivered.** Narrator. |
+| `vo_zone_volcano_ridge` | `voice/narrator/zone_volcano_ridge.mp3` | Welcome to the Volcano Ridge! | Arriving in Volcano Ridge | **Delivered.** Narrator. |
+| `vo_zone_canyon_nest` | `voice/narrator/zone_canyon_nest.mp3` | Welcome to the Canyon Nest! | Arriving in Canyon Nest | **Delivered.** Narrator. |
+| `vo_milestone_5` | `voice/narrator/milestone_5.mp3` | Five dinosaurs! Amazing! | Fifth dinosaur found | **Delivered.** Narrator. |
+| `vo_milestone_10` | `voice/narrator/milestone_10.mp3` | Ten dinosaurs! You are a dino explorer! | Tenth dinosaur found | **Delivered.** Narrator. |
+| `vo_milestone_15` | `voice/narrator/milestone_15.mp3` | Fifteen dinosaurs! Wow! | Fifteenth dinosaur found | **Delivered.** Narrator. |
+| `vo_milestone_20` | `voice/narrator/milestone_20.mp3` | Twenty dinosaurs! Almost there! | Twentieth dinosaur found | **Delivered.** Narrator. |
+| `vo_all_found` | `voice/narrator/all_found.mp3` | You found all the dinosaurs! You know your whole keyboard! Hooray! | All 26 found | **Delivered.** Narrator. |
+| `vo_free_play` | `voice/narrator/free_play.mp3` | Press any letter to call a dinosaur! | Start of Free Play, and every 20 s of idle in Free Play | **Delivered.** Narrator. |
+| `vo_space` | `voice/narrator/space.mp3` | That is the big space bar! It helps me say it again. | First press of the space bar | **Delivered.** Narrator. |
+| `vo_other_key` | `voice/narrator/other_key.mp3` | Boing! Try a letter key! | Third non-letter key in a row | **Delivered.** Narrator. |
+| `vo_dinodex_open` | `voice/narrator/dinodex_open.mp3` | Here are your dinosaur friends! | Dinodex opens | **Delivered.** Narrator. |
+| `vo_dinodex_empty` | `voice/narrator/dinodex_empty.mp3` | Your book is empty. Let's find some dinosaurs! | Dinodex opens with nothing found | **Delivered.** Narrator. |
+| `vo_dinodex_locked` | `voice/narrator/dinodex_locked.mp3` | Still hiding! Let's find them on the trail. | Tapping a dinosaur in the Dinodex that is not found yet | **Delivered.** Narrator. |
 

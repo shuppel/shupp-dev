@@ -41,6 +41,12 @@ export const RECORDED: ReadonlySet<string> = new Set<string>([
   'amb_meadow', 'amb_fern_forest', 'amb_river_delta', 'amb_volcano_ridge', 'amb_canyon_nest',
   'ui_start', 'ui_dinodex_open', 'ui_dinodex_close', 'ui_page_turn', 'ui_card_tap', 'ui_grownup_hold', 'ui_grownup_open', 'ui_toggle', 'ui_dinodex_open_2',
   'vo_title', 'vo_intro', 'vo_welcome_back',
+  'vo_hiding_small', 'vo_hiding_medium', 'vo_hiding_large', 'vo_hiding_huge', 'vo_hiding_kenzo',
+  ...[1, 2, 3, 4, 5, 6].map((n) => `vo_praise_${n}`),
+  ...[1, 2, 3, 4].map((n) => `vo_go_${n}`),
+  ...ZONES.map((z) => `vo_zone_${z.id}`),
+  'vo_milestone_5', 'vo_milestone_10', 'vo_milestone_15', 'vo_milestone_20', 'vo_all_found',
+  'vo_space', 'vo_free_play', 'vo_other_key', 'vo_dinodex_open', 'vo_dinodex_empty', 'vo_dinodex_locked',
   'sfx_note_a', 'sfx_note_b', 'sfx_note_c', 'sfx_note_d', 'sfx_note_e', 'sfx_note_f', 'sfx_note_g', 'sfx_note_h', 'sfx_note_i', 'sfx_note_j', 'sfx_note_k', 'sfx_note_l', 'sfx_note_m', 'sfx_note_n', 'sfx_note_o', 'sfx_note_p', 'sfx_note_q', 'sfx_note_r', 'sfx_note_s', 'sfx_note_t', 'sfx_note_u', 'sfx_note_v', 'sfx_note_w', 'sfx_note_x', 'sfx_note_y', 'sfx_note_z', 'sfx_note_p_2',
   'sfx_roar_small', 'sfx_roar_medium', 'sfx_roar_large', 'sfx_roar_large_2', 'sfx_roar_huge', 'sfx_toot', 'sfx_bubble_burst',
   'sfx_giggle_wiggle', 'sfx_bush_rustle', 'sfx_bush_poof', 'sfx_reveal_tada', 'sfx_egg_fly', 'sfx_egg_land', 'sfx_egg_hatch', 'sfx_stone_light', 'sfx_footstep_explorer', 'sfx_footstep_small', 'sfx_footstep_medium', 'sfx_footstep_large', 'sfx_footstep_huge', 'sfx_zone_arrive', 'sfx_confetti', 'sfx_milestone', 'sfx_space_bar', 'sfx_other_key', 'sfx_fly_in', 'sfx_splash', 'sfx_geyser', 'sfx_chick_peep',
@@ -152,9 +158,10 @@ for (const d of DINOS) {
   say(`vo_hello_${d.id}`, `dinos/${d.id}_hello`, `Hi! I'm ${d.speak}!`, `${d.name} after it jumps out`, `${d.name} in its own character voice. Size: ${d.size}.`);
   say(`vo_fact_${d.id}`, `dinos/${d.id}_fact`, d.fact, `${d.name} right after its hello`, `${d.name} in its own character voice.`);
 }
-// Hiding giggles: a shared pool of 5 for every dinosaur, picked at random (never the same twice in a row).
-const hiding = ['Hee hee!', 'Hee hee, can\'t see me!', 'Giggle giggle!', 'Psst! Over here!', 'Hehe, I\'m hiding!'];
-hiding.forEach((t, i) => say(`vo_hiding_${i + 1}`, `dinos/hiding_${i + 1}`, t, 'The hidden dinosaur giggles behind the bush when other keys are pressed (any dinosaur)', 'A playful, generic dino voice, very short. Shared by all 26 dinosaurs.'));
+// Hiding giggles: one per size class, shared by every dinosaur of that size, plus a special Kenzo line.
+const hiding: Record<string, string> = { small: 'Hee hee hee!', medium: 'Hee hee, can\'t see me!', large: 'Ho ho, I\'m hiding!', huge: 'Hoo hoo, find me!' };
+for (const [size, t] of Object.entries(hiding)) say(`vo_hiding_${size}`, `dinos/hiding_${size}`, t, `A hidden ${size} dinosaur giggles behind the bush when other keys are pressed`, `A playful dino voice sized for ${size} dinosaurs, very short.`);
+say('vo_hiding_kenzo', 'dinos/hiding_kenzo', 'Hee hee!', 'Sometimes plays instead of the size giggle (1 in 5, never twice in a row)', 'The special Kenzo line, recorded by Erikk. The text here is only the browser-voice fallback.');
 const praise = ['Great job!', 'You found it!', 'Hooray!', 'Wow, well done!', 'Yay!', 'Super!'];
 praise.forEach((t, i) => say(`vo_praise_${i + 1}`, `narrator/praise_${i + 1}`, t, 'Right key, picked at random (never the same twice in a row)'));
 const go = ["Let's go!", 'Off we go!', 'Who is next?', "Let's find another one!"];

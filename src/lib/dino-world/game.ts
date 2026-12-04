@@ -62,7 +62,7 @@ class Game {
   settings: Settings = loadSettings();
   progress: Progress = { order: [], found: [] };
   state: State = 'title';
-  lastGiggle = 0;
+  lastGiggleKenzo = false;
 
   // DOM
   root = byId('dw');
@@ -856,11 +856,11 @@ class Game {
     replay(this.explorer, 'giggle');
     audio.play('sfx_giggle_wiggle');
     if (Math.random() < 0.3) {
-      // One of the 5 shared giggles, never the same one twice in a row.
-      let n = this.lastGiggle;
-      while (n === this.lastGiggle) n = 1 + Math.floor(Math.random() * 5);
-      this.lastGiggle = n;
-      void audio.say(`vo_hiding_${n}`, 0);
+      // The hidden dinosaur giggles in the voice for its size. Now and then (1 in 5, never twice
+      // in a row) it is the special Kenzo line instead.
+      const kenzo = !this.lastGiggleKenzo && Math.random() < 0.2;
+      this.lastGiggleKenzo = kenzo;
+      void audio.say(kenzo ? 'vo_hiding_kenzo' : `vo_hiding_${dinoFor(this.target()).size}`, 0);
     }
     setTimeout(() => {
       spot.classList.remove('giggle');
