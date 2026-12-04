@@ -35,6 +35,8 @@ const ISFOR_RECORDED = 'abcdefghiklmnopqrstuvwxyz';
 /** Dinosaurs whose fact or hello line is not recorded yet. Remove an id here when its file arrives. */
 const FACT_MISSING = ['lambeosaurus'];
 const HELLO_MISSING: string[] = [];
+/** Per-letter narrator lines that are recorded, by kind. Add a letter here when its file arrives. */
+const LETTER_RECORDED: Record<string, string> = { letter: 'uvw', phonics: 'uw', press: 'uvw', find: 'uvw', here: 'uvw' };
 /** Second takes, played at random with the first: `voice/dinos/{id}_{kind}_2.mp3`. */
 export const DINO_TAKES = ['vo_fact_xenoceratops', 'vo_fact_hadrosaurus', 'vo_hello_hadrosaurus', 'vo_hello_tyrannosaurus'];
 
@@ -43,6 +45,7 @@ export const RECORDED: ReadonlySet<string> = new Set<string>([
   ...DINOS.filter((d) => !FACT_MISSING.includes(d.id)).map((d) => `vo_fact_${d.id}`),
   ...DINOS.filter((d) => !HELLO_MISSING.includes(d.id)).map((d) => `vo_hello_${d.id}`),
   ...DINO_TAKES.map((id) => `${id}_2`),
+  ...Object.entries(LETTER_RECORDED).flatMap(([kind, ls]) => ls.split('').map((l) => `vo_${kind}_${l}`)),
   ...DINOS.map((d) => `vo_name_${d.id}`),
   'music_meadow', 'music_fern_forest', 'music_river_delta', 'music_volcano_ridge', 'music_canyon_nest',
   'music_free_play', 'music_dinodex', 'music_celebration',

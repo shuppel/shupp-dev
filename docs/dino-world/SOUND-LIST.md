@@ -4,7 +4,7 @@ Every music cue, ambience loop, sound effect and voice line the game plays.
 Generated from `src/lib/dino-world/sounds.ts` by `npm run dino:lists`; edit
 that file, not this one.
 
-**Total: 353 files. Delivered: 218.** Music: 9 · Ambience: 5 · Sound effects: 58 · Interface: 9 · Voice lines: 272.
+**Total: 353 files. Delivered: 232.** Music: 9 · Ambience: 5 · Sound effects: 58 · Interface: 9 · Voice lines: 272.
 
 ## Delivery
 
@@ -236,21 +236,21 @@ Narrator: one warm, clear, slow voice. Dinosaur lines: a character voice per din
 | `vo_press_t` | `voice/press/t.mp3` | Press Tee! | Prompt when the T dinosaur is hiding | Narrator: "Press T!" Cheerful invitation. |
 | `vo_find_t` | `voice/find/t.mp3` | Can you find Tee? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | Narrator, encouraging, slower. |
 | `vo_here_t` | `voice/here/t.mp3` | Tee is right here! The bouncing key! | Strong hint after several other keys | Narrator, warm and helpful, never disappointed. |
-| `vo_letter_u` | `voice/letters/u.mp3` | You | Any press of U, and on the Dinodex | Narrator says the letter name only: "U". Clear and bright. |
-| `vo_phonics_u` | `voice/phonics/u.mp3` | uh | "Sound it out" hint for U | Narrator says the letter sound (/uh/), cleanly, no vowel tail where possible. |
-| `vo_press_u` | `voice/press/u.mp3` | Press You! | Prompt when the U dinosaur is hiding | Narrator: "Press U!" Cheerful invitation. |
-| `vo_find_u` | `voice/find/u.mp3` | Can you find You? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | Narrator, encouraging, slower. |
-| `vo_here_u` | `voice/here/u.mp3` | You is right here! The bouncing key! | Strong hint after several other keys | Narrator, warm and helpful, never disappointed. |
-| `vo_letter_v` | `voice/letters/v.mp3` | Vee | Any press of V, and on the Dinodex | Narrator says the letter name only: "V". Clear and bright. |
+| `vo_letter_u` | `voice/letters/u.mp3` | You | Any press of U, and on the Dinodex | **Delivered.** Narrator says the letter name only: "U". Clear and bright. |
+| `vo_phonics_u` | `voice/phonics/u.mp3` | uh | "Sound it out" hint for U | **Delivered.** Narrator says the letter sound (/uh/), cleanly, no vowel tail where possible. |
+| `vo_press_u` | `voice/press/u.mp3` | Press You! | Prompt when the U dinosaur is hiding | **Delivered.** Narrator: "Press U!" Cheerful invitation. |
+| `vo_find_u` | `voice/find/u.mp3` | Can you find You? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | **Delivered.** Narrator, encouraging, slower. |
+| `vo_here_u` | `voice/here/u.mp3` | You is right here! The bouncing key! | Strong hint after several other keys | **Delivered.** Narrator, warm and helpful, never disappointed. |
+| `vo_letter_v` | `voice/letters/v.mp3` | Vee | Any press of V, and on the Dinodex | **Delivered.** Narrator says the letter name only: "V". Clear and bright. |
 | `vo_phonics_v` | `voice/phonics/v.mp3` | vvv | "Sound it out" hint for V | Narrator says the letter sound (/vvv/), cleanly, no vowel tail where possible. |
-| `vo_press_v` | `voice/press/v.mp3` | Press Vee! | Prompt when the V dinosaur is hiding | Narrator: "Press V!" Cheerful invitation. |
-| `vo_find_v` | `voice/find/v.mp3` | Can you find Vee? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | Narrator, encouraging, slower. |
-| `vo_here_v` | `voice/here/v.mp3` | Vee is right here! The bouncing key! | Strong hint after several other keys | Narrator, warm and helpful, never disappointed. |
-| `vo_letter_w` | `voice/letters/w.mp3` | Double you | Any press of W, and on the Dinodex | Narrator says the letter name only: "W". Clear and bright. |
-| `vo_phonics_w` | `voice/phonics/w.mp3` | wuh | "Sound it out" hint for W | Narrator says the letter sound (/wuh/), cleanly, no vowel tail where possible. |
-| `vo_press_w` | `voice/press/w.mp3` | Press Double you! | Prompt when the W dinosaur is hiding | Narrator: "Press W!" Cheerful invitation. |
-| `vo_find_w` | `voice/find/w.mp3` | Can you find Double you? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | Narrator, encouraging, slower. |
-| `vo_here_w` | `voice/here/w.mp3` | Double you is right here! The bouncing key! | Strong hint after several other keys | Narrator, warm and helpful, never disappointed. |
+| `vo_press_v` | `voice/press/v.mp3` | Press Vee! | Prompt when the V dinosaur is hiding | **Delivered.** Narrator: "Press V!" Cheerful invitation. |
+| `vo_find_v` | `voice/find/v.mp3` | Can you find Vee? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | **Delivered.** Narrator, encouraging, slower. |
+| `vo_here_v` | `voice/here/v.mp3` | Vee is right here! The bouncing key! | Strong hint after several other keys | **Delivered.** Narrator, warm and helpful, never disappointed. |
+| `vo_letter_w` | `voice/letters/w.mp3` | Double you | Any press of W, and on the Dinodex | **Delivered.** Narrator says the letter name only: "W". Clear and bright. |
+| `vo_phonics_w` | `voice/phonics/w.mp3` | wuh | "Sound it out" hint for W | **Delivered.** Narrator says the letter sound (/wuh/), cleanly, no vowel tail where possible. |
+| `vo_press_w` | `voice/press/w.mp3` | Press Double you! | Prompt when the W dinosaur is hiding | **Delivered.** Narrator: "Press W!" Cheerful invitation. |
+| `vo_find_w` | `voice/find/w.mp3` | Can you find Double you? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | **Delivered.** Narrator, encouraging, slower. |
+| `vo_here_w` | `voice/here/w.mp3` | Double you is right here! The bouncing key! | Strong hint after several other keys | **Delivered.** Narrator, warm and helpful, never disappointed. |
 | `vo_letter_x` | `voice/letters/x.mp3` | Ex | Any press of X, and on the Dinodex | Narrator says the letter name only: "X". Clear and bright. |
 | `vo_phonics_x` | `voice/phonics/x.mp3` | ks | "Sound it out" hint for X | Narrator says the letter sound (/ks/), cleanly, no vowel tail where possible. |
 | `vo_press_x` | `voice/press/x.mp3` | Press Ex! | Prompt when the X dinosaur is hiding | Narrator: "Press X!" Cheerful invitation. |
