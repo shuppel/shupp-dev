@@ -180,7 +180,7 @@ Five zones in trail order, each with a parallax set, plus the title screen.
 
 | Id | File | Size | Animations | Notes |
 | --- | --- | --- | --- | --- |
-| `title_background` | `scenes/title/background.png` | 1920 × 1080 | static | **Delivered.** Title screen: a sunny valley with a few dinosaurs peeking from bushes, Astro in front, space for the logo at the top. |
+| `title_background` | `scenes/title/background.png` | 1920 × 1080 | static | **Delivered.** No longer needed: the title is now built live from the Sunny Meadow layers, corners and butterfly, with HD Astro and two dinosaurs. |
 | `meadow_sky` | `scenes/meadow/sky.png` | 1920 × 1080 (1672 × 941 is fine) | static | **Delivered.** Sunny Meadow sky (letters ABCDE). Static, does not scroll. Placeholder colours #7cc8f2 → #d8f1ff. |
 | `meadow_far` | `scenes/meadow/far.png` | 2400 × 600, tiles horizontally | static | **Delivered.** Sunny Meadow far layer (scrolls at 0.15×): rolling green hills, puffy clouds |
 | `meadow_near` | `scenes/meadow/near.png` | 2000 × 600, tiles horizontally | static | **Delivered.** Sunny Meadow near layer (scrolls at 0.45×): round trees and bushes |

@@ -95,7 +95,7 @@ for (const d of DINOS) {
 }
 
 // ── World: five zones plus the title ─────────────────────────────────────
-add({ id: 'title_background', group: 'world', file: 'scenes/title/background.png', size: '1920 × 1080', notes: 'Title screen: a sunny valley with a few dinosaurs peeking from bushes, Astro in front, space for the logo at the top.' });
+add({ id: 'title_background', group: 'world', file: 'scenes/title/background.png', size: '1920 × 1080', notes: 'No longer needed: the title is now built live from the Sunny Meadow layers, corners and butterfly, with HD Astro and two dinosaurs.' });
 for (const z of ZONES) {
   const base = `scenes/${z.id}`;
   add({ id: `${z.id}_sky`, group: 'world', file: `${base}/sky.png`, size: '1920 × 1080 (1672 × 941 is fine)', notes: `${z.name} sky (letters ${z.letters}). Static, does not scroll. Placeholder colours ${z.skyTop} → ${z.skyBottom}.` });

@@ -447,7 +447,6 @@ const description =
     .flying-egg .egg-art { width: 100%; height: 100%; }
     .egg-dino img, .mini img, .big-dino img, .pd img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .td { position: relative; }
-    .title { background: radial-gradient(ellipse at 50% 40%, rgba(255,255,255,.35), rgba(255,255,255,0) 70%), url(/dino-world/sprites/scenes/title/background.webp) center / cover no-repeat; }
     .logo-art { display: block; width: min(78vw, 520px, 46vh * 1.31); height: auto; margin: 0 auto; filter: drop-shadow(0 6px 0 rgba(0,0,0,.15)); }
     .hud-btn.book { background: url(/dino-world/sprites/ui/book_button.webp) 0 0 / 300% 100% no-repeat; box-shadow: none; border-radius: 0; }
     .hud-btn.book svg { display: none; }
@@ -468,10 +467,18 @@ const description =
     .key:not(.space).target.hint1, .key:not(.space).target.hint2 { background-position: 75% 0; }
     .key:not(.space) { isolation: isolate; }
     .key:not(.space).target::before { content: ''; position: absolute; inset: 9%; border-radius: 14%; background: var(--target); mix-blend-mode: multiply; z-index: -1; }
-    .title-scene { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; }
-    .title-astro { position: absolute; left: 46.6%; bottom: 11%; width: 92px; height: 126px; margin-left: -46px; transform: scale(var(--astro-k, 1)); transform-origin: 50% 100%; }
+    .title-scene { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
+    .title-scene > div { position: absolute; }
+    .ts-sky { inset: 0; }
+    .ts-far, .ts-near, .ts-ground { left: 0; right: 0; bottom: 0; background-repeat: repeat-x; background-size: auto 100%; background-position: 0 100%; }
+    .ts-far { height: 62%; }
+    .ts-near { height: 46%; }
+    .ts-ground { height: 17%; }
+    .ts-fore { left: 0; right: 0; bottom: 0; height: min(26%, 17vw); }
+    .title-astro { left: 26%; bottom: 10%; width: 92px; height: 126px; margin-left: -46px; transform: scale(var(--astro-k, 1)); transform-origin: 50% 100%; }
+    .title-dino { bottom: 10%; transform: scale(var(--astro-k, 1)); transform-origin: 50% 100%; }
     .title-astro .astro-sheet { animation: astro-wave 0.9s steps(6, jump-none) infinite; }
-    /* The title art has Astro and friends in it: keep the logo and the key in the sky above them. */
+    /* Astro and friends stand on the meadow: keep the logo and the key in the sky above them. */
     .title { place-items: start center; }
     .title .title-dinos { display: none; }
     .dw[data-state="title"] .kb { display: none; }

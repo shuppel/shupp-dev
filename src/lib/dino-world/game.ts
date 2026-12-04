@@ -200,9 +200,25 @@ class Game {
       s.style.setProperty('--c', hue(LETTERS[(i * 5) % LETTERS.length]));
       s.style.setProperty('--i', String(i));
     });
-    // HD Astro stands, waving, in the gap the title art leaves for the explorer.
+    // The title is a live Sunny Meadow scene: its layers, corners and butterfly,
+    // with HD Astro waving on the path and two meadow dinosaurs.
     const title = byId('title');
-    title.insertAdjacentHTML('afterbegin', `<div class="title-scene" aria-hidden="true"><div class="title-astro"><div class="astro-sheet" style="background-image:url(${SPRITE_BASE}${DELIVERED.astro_sheet})"></div></div></div>`);
+    const m = (k: string) => (has(`meadow_${k}`) ? url(`meadow_${k}`) : 'none');
+    const pal = (l: string, at: number) => {
+      const d = dinoFor(l);
+      const h = DINO_H[d.size];
+      return `<div class="title-dino" style="left:${at}%;width:${h * 1.25}px;height:${h}px;margin-left:${-h * 0.625}px">${dinoHTML(d, h * 1.25, h)}</div>`;
+    };
+    title.insertAdjacentHTML('afterbegin', `<div class="title-scene" aria-hidden="true">
+      <div class="ts-sky" style="background:${m('sky')} center / cover no-repeat"></div>
+      <div class="ts-far" style="background-image:${m('far')}"></div>
+      <div class="ts-near" style="background-image:${m('near')}"></div>
+      <div class="ts-ground" style="background-image:${m('ground')}"></div>
+      ${pal('A', 66)}${pal('B', 84)}
+      <div class="title-astro"><div class="astro-sheet" style="background-image:url(${SPRITE_BASE}${DELIVERED.astro_sheet})"></div></div>
+      <div class="flyer">${has('meadow_flyer') ? sheetHTML('meadow_flyer', 'flap') : ''}</div>
+      <div class="ts-fore" style="background:${m('fore_left')} left bottom / auto 100% no-repeat, ${m('fore_right')} right bottom / auto 100% no-repeat"></div>
+    </div>`);
     this.fitTitleScene();
     const td = byId('titleDinos');
     td.innerHTML = ['T', 'B', 'S', 'P'].map((l, i) => `<div class="td" style="animation-delay:${i * 0.3}s">${this.titleDino(dinoFor(l))}</div>`).join('');
@@ -215,16 +231,21 @@ class Game {
     this.titleTimer = window.setInterval(cycle, 1200);
   }
 
-  /** Match the title art's cover crop, so Astro lands on its spot at any window size. */
+  /** Size Astro and the dinosaurs to the title height. */
   fitTitleScene(): void {
     const scene = document.querySelector<HTMLElement>('.title-scene');
     if (!scene) return;
     const title = byId('title');
-    const k = Math.max(title.clientWidth / 1920, title.clientHeight / 1080);
-    scene.style.width = `${1920 * k}px`;
-    scene.style.height = `${1080 * k}px`;
-    // The painted dinosaurs are about 300 px tall in the 1080 px art.
-    scene.style.setProperty('--astro-k', String((1080 * k * 0.3) / 230.4));
+    scene.style.setProperty('--astro-k', String(Math.min(title.clientHeight * 0.22, title.clientWidth * 0.2) / 126));
+  }
+
+  /** The title's hills and trees sway gently, so the scene feels alive without walking. */
+  swayTitle(t: number): void {
+    const s = t / 1000;
+    const far = document.querySelector<HTMLElement>('.ts-far');
+    const near = document.querySelector<HTMLElement>('.ts-near');
+    if (far) far.style.backgroundPositionX = `${-s * 4}px`;
+    if (near) near.style.backgroundPositionX = `${Math.sin(s / 6) * 30 - 200}px`;
   }
 
   cased(l: string): string {
@@ -492,6 +513,7 @@ class Game {
 
   // ── Frame loop ─────────────────────────────────────────────────────────
   frame(t: number): void {
+    if (this.state === 'title') this.swayTitle(t);
     const dt = Math.min(100, t - this.lastFrame);
     this.lastFrame = t;
     if (this.walkDur > 0) {
