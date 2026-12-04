@@ -296,7 +296,7 @@ class Game {
       p.style.left = `${x}px`;
       const seedN = Math.floor(rand() * 1000);
       const art = `${z.id}_props`;
-      if (has(art)) p.setAttribute('style', `left:${x}px;${cellStyle(art, seedN % 6)}`);
+      if (has(art)) p.setAttribute('style', `left:${x}px;${cellStyle(art, seedN % (meta(art)?.grid[0] ?? 6))}`);
       else p.innerHTML = propSVG(z, seedN);
       this.world.appendChild(p);
     }
@@ -372,7 +372,12 @@ class Game {
     g.style.left = `${from}px`;
     g.style.width = `${to - from}px`;
     const art = `${z.id}_ground`;
-    g.style.background = has(art) ? `${url(art)} 0 0 / auto 100% repeat-x, ${z.ground}` : z.ground;
+    const top = meta(art)?.top;
+    if (top !== undefined) {
+      // Rocks that rise above the walking line: the art starts higher than the band.
+      g.style.background = 'transparent';
+      g.innerHTML = `<div class="ground-art" style="top:${(-top / (1 - top)) * 100}%;background:${url(art)} 0 0 / auto 100% repeat-x"></div>`;
+    } else g.style.background = has(art) ? `${url(art)} 0 0 / auto 100% repeat-x, ${z.ground}` : z.ground;
     g.style.setProperty('--edge', has(art) ? 'transparent' : z.groundEdge);
     this.world.appendChild(g);
   }

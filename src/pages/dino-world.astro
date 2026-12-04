@@ -164,6 +164,7 @@ const description =
     /* ── World (scaled 600-unit-tall space) ── */
     .world { position: absolute; left: 0; bottom: 0; height: 600px; width: 100000px; transform-origin: 0 100%; will-change: transform; }
     .ground { position: absolute; bottom: 0; height: 150px; }
+    .ground-art { position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none; }
     .ground::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 14px; background: var(--edge); border-radius: 0; }
     .trail { position: absolute; bottom: 70px; height: 34px; border-radius: 17px; background: rgba(140, 100, 60, .28); }
     .prop { position: absolute; bottom: 108px; width: 80px; height: 80px; pointer-events: none; }

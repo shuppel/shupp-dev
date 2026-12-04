@@ -4,14 +4,14 @@ Every sprite, animation, background and interface piece the game needs.
 Generated from `src/lib/dino-world/sprites.ts` by `npm run dino:lists`;
 edit that file, not this one.
 
-**Total: 220 files, 1366 animation frames. Delivered: 188.** The explorer: 2 · The 26 dinosaurs: 104 · World and backgrounds: 34 · Props: 27 · Effects: 16 · Interface: 15 · Dinodex: 6 · Space map: 15 · Type: 1.
+**Total: 220 files, 1366 animation frames. Delivered: 192.** The explorer: 2 · The 26 dinosaurs: 104 · World and backgrounds: 34 · Props: 27 · Effects: 16 · Interface: 15 · Dinodex: 6 · Space map: 15 · Type: 1.
 
 ## Still needed
 
-30 files are not delivered yet (or were delivered but can't be used; see their notes):
+26 files are not delivered yet (or were delivered but can't be used; see their notes):
 
 - **The 26 dinosaurs:** `dino_ankylosaurus_card`
-- **World and backgrounds:** `canyon_nest_sky`, `canyon_nest_far`, `canyon_nest_near`, `canyon_nest_ground`, `canyon_nest_props`, `canyon_nest_banner`, `cloud_set`
+- **World and backgrounds:** `canyon_nest_props`, `canyon_nest_banner`, `cloud_set`
 - **Props:** `hide_bush`
 - **Effects:** `fx_confetti`
 - **Dinodex:** `dex_book`, `dex_card_frame`, `dex_card_big`, `dex_stamp`, `dex_complete_banner`
@@ -206,10 +206,10 @@ Five zones in trail order, each with a parallax set, plus the title screen.
 | `volcano_ridge_ground` | `scenes/volcano_ridge/ground.png` | 512 × 360, tiles horizontally | static | **Delivered.** Volcano Ridge ground strip under the trail with a dirt path through it. |
 | `volcano_ridge_props` | `scenes/volcano_ridge/props.png` | 160 × 160 per cell, 6 cells | static | **Delivered.** Volcano Ridge small trail props: boulder, steam vent (uses fx_steam), crystal rock, warm puddle, fossil footprint, cactus-like cycad. Static, or 4-frame sway where noted. |
 | `volcano_ridge_banner` | `scenes/volcano_ridge/banner.png` | 1200 × 240 | static | **Delivered.** Zone banner art for "Volcano Ridge" arrival (the name is drawn as text on top). |
-| `canyon_nest_sky` | `scenes/canyon_nest/sky.png` | 1920 × 1080 | static | Canyon Nest sky (letters UVWXYZ). Static, does not scroll. Placeholder colours #ee8a8a → #ffd9b3. |
-| `canyon_nest_far` | `scenes/canyon_nest/far.png` | 2400 × 600, tiles horizontally | static | Canyon Nest far layer (scrolls at 0.15×): red canyon walls and mesas at golden hour |
-| `canyon_nest_near` | `scenes/canyon_nest/near.png` | 2000 × 600, tiles horizontally | static | Canyon Nest near layer (scrolls at 0.45×): flat-topped rock pillars with nests on top |
-| `canyon_nest_ground` | `scenes/canyon_nest/ground.png` | 512 × 360, tiles horizontally | static | Canyon Nest ground strip under the trail with a dirt path through it. |
+| `canyon_nest_sky` | `scenes/canyon_nest/sky.png` | 1920 × 1080 | static | **Delivered.** Canyon Nest sky (letters UVWXYZ). Static, does not scroll. Placeholder colours #ee8a8a → #ffd9b3. |
+| `canyon_nest_far` | `scenes/canyon_nest/far.png` | 2400 × 600, tiles horizontally | static | **Delivered.** Canyon Nest far layer (scrolls at 0.15×): red canyon walls and mesas at golden hour |
+| `canyon_nest_near` | `scenes/canyon_nest/near.png` | 2000 × 600, tiles horizontally | static | **Delivered.** Canyon Nest near layer (scrolls at 0.45×): flat-topped rock pillars with nests on top |
+| `canyon_nest_ground` | `scenes/canyon_nest/ground.png` | 512 × 360, tiles horizontally | static | **Delivered.** Canyon Nest ground strip under the trail with a dirt path through it. |
 | `canyon_nest_props` | `scenes/canyon_nest/props.png` | 160 × 160 per cell, 6 cells | static | Canyon Nest small trail props: nest with eggs, crystals (4-frame shimmer), feather, cactus, skull-free fossil bones, tumbleweed. Static, or 4-frame sway where noted. |
 | `canyon_nest_banner` | `scenes/canyon_nest/banner.png` | 1200 × 240 | static | Zone banner art for "Canyon Nest" arrival (the name is drawn as text on top). |
 | `zone_gate` | `scenes/shared/zone_gate.png` | 384 × 512, 2 states | static | **Delivered.** Vine archway that marks the border between zones; closed and open states. Astro walks through it. |
