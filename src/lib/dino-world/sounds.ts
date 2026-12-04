@@ -35,6 +35,8 @@ export const RECORDED: ReadonlySet<string> = new Set<string>([
   'music_free_play', 'music_dinodex', 'music_celebration',
   'amb_meadow', 'amb_fern_forest', 'amb_river_delta', 'amb_volcano_ridge', 'amb_canyon_nest',
   'ui_start', 'ui_dinodex_open', 'ui_dinodex_close', 'ui_page_turn', 'ui_card_tap', 'ui_grownup_hold', 'ui_grownup_open', 'ui_toggle', 'ui_dinodex_open_2',
+  'vo_title', 'vo_intro', 'vo_welcome_back',
+  'sfx_roar_small', 'sfx_roar_medium', 'sfx_roar_large', 'sfx_roar_large_2', 'sfx_roar_huge', 'sfx_toot', 'sfx_bubble_burst',
   'sfx_giggle_wiggle', 'sfx_bush_rustle', 'sfx_bush_poof', 'sfx_reveal_tada', 'sfx_egg_fly', 'sfx_egg_land', 'sfx_egg_hatch', 'sfx_stone_light', 'sfx_footstep_explorer', 'sfx_footstep_small', 'sfx_footstep_medium', 'sfx_footstep_large', 'sfx_footstep_huge', 'sfx_zone_arrive', 'sfx_confetti', 'sfx_milestone', 'sfx_space_bar', 'sfx_other_key', 'sfx_fly_in', 'sfx_splash', 'sfx_geyser', 'sfx_chick_peep',
 ]);
 
@@ -77,6 +79,7 @@ const sfx: [string, string, string, string][] = [
   ['sfx_roar_small', 'roar:small', 'Small dinosaur cheers (F, J, O, V)', 'Chirpy squeak-roar, like a happy bird. Never scary.'],
   ['sfx_roar_medium', 'roar:medium', 'Medium dinosaur cheers (A, C, G, K, N, U, Z)', 'Playful growl-giggle.'],
   ['sfx_roar_large', 'roar:large', 'Large dinosaur cheers (E, H, I, L, M, P, Q, R, S, W, X, Y)', 'Big friendly honk or rumble, rounded and warm.'],
+  ['sfx_roar_large_2', 'roar:large', 'Large dinosaur cheers (second take, picked at random with sfx_roar_large)', 'Big friendly honk or rumble, a second variation.'],
   ['sfx_roar_huge', 'roar:huge', 'Huge dinosaur cheers (B, D, T)', 'Deep, booming, happy roar with a smile in it. The T. rex roar is the star: big but silly.'],
   ['sfx_toot', 'toot:', 'Parasaurolophus cheers (plays with its roar)', 'Tuba or trombone "toot toot" through its crest.'],
   ['sfx_egg_fly', 'whoosh:', 'An egg flies from the dinosaur up into the egg row', 'Rising slide whistle, 0.6 s.'],
@@ -105,7 +108,7 @@ for (const [id, synth, when, notes] of sfx) {
 // ── UI ───────────────────────────────────────────────────────────────────
 const ui: [string, string, string, string][] = [
   ['ui_start', 'start:', 'First key press or tap on the title screen', 'Big happy "let\'s go" whoosh-chime.'],
-  ['ui_dinodex_open', 'book:open', 'Dinodex book opens (alternates with ui_dinodex_open_2)', 'Book thump and page flutter.'],
+  ['ui_dinodex_open', 'book:open', 'Dinodex book opens (picked at random with ui_dinodex_open_2)', 'Book thump and page flutter.'],
   ['ui_dinodex_open_2', 'book:open', 'Dinodex book opens (second take, picked at random)', 'Book thump and page flutter, a second variation.'],
   ['ui_dinodex_close', 'book:close', 'Dinodex book closes', 'Soft book close.'],
   ['ui_page_turn', 'page:', 'Turning between Dinodex cards', 'Paper page turn.'],
@@ -122,7 +125,7 @@ for (const [id, synth, when, notes] of ui) {
 // Narrator: one warm, clear, slow voice (think a favourite preschool teacher).
 // Dinosaur lines: each dinosaur may have its own character voice.
 const say = (id: string, file: string, text: string, when: string, notes = 'Narrator.') =>
-  add({ id, group: 'voice', file: `voice/${file}.ogg`, text, when, notes });
+  add({ id, group: 'voice', file: `voice/${file}.mp3`, text, when, notes });
 
 say('vo_title', 'narrator/title', 'Dino Letters! Press any key to play!', 'Title screen, on load and every 20 s');
 say('vo_intro', 'narrator/intro', "Hi! I'm Astro. Let's find all the dinosaurs! Each one is hiding. Press its letter to say hello!", 'First start of the trail');

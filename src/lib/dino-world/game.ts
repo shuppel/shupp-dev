@@ -238,7 +238,13 @@ class Game {
       cap.textContent = this.cased(LETTERS[i++ % LETTERS.length]);
     };
     cycle();
-    this.titleTimer = window.setInterval(cycle, 1200);
+    // Say the title line on load and every 20 s, whenever the browser already allows sound.
+    let n = 0;
+    this.titleTimer = window.setInterval(() => {
+      cycle();
+      if (n++ % 17 === 1 && audio.running && this.state === 'title') void audio.say('vo_title', 2);
+    }, 1200);
+    audio.unlock();
   }
 
   /** Size Astro and the dinosaurs to the title height. */

@@ -25,6 +25,12 @@ export interface AudioSettings {
   voice: boolean;
 }
 
+/** Cues with more than one recorded take: each play picks one at random. */
+const TAKES: Record<string, string[]> = {
+  sfx_roar_large: ['sfx_roar_large', 'sfx_roar_large_2'],
+  ui_dinodex_open: ['ui_dinodex_open', 'ui_dinodex_open_2'],
+};
+
 type Priority = 0 | 1 | 2 | 3; // 0 chatter, 1 letter, 2 prompt, 3 must-say
 
 class DinoAudio {
@@ -150,6 +156,8 @@ class DinoAudio {
 
   play(id: string): void {
     if (!SOUND_BY_ID.has(id)) console.warn('[dino] unknown sound cue', id);
+    const takes = TAKES[id]?.filter((t) => this.buffers.has(t));
+    if (takes?.length) id = takes[Math.floor(Math.random() * takes.length)];
     if (!this.ctx) return;
     // A one-shot music cue (the celebration) follows the music switch, not the effects one.
     const isMusic = id.startsWith('music_');
@@ -242,6 +250,11 @@ class DinoAudio {
     // Stopping fires `ended`, which settles that line's promise.
     this.voiceLine?.stop();
     this.voiceLine = null;
+  }
+
+  /** True once the browser lets sound play (after a tap or key press, or a returning visit). */
+  get running(): boolean {
+    return this.ctx?.state === 'running';
   }
 
   get speaking(): boolean {
