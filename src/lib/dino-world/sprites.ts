@@ -11,12 +11,14 @@
 // (source art at 2× logical size, size classes for the dinosaurs), so the
 // same sheets can be used by the Bevy Dino World later.
 
+import { SHEETS } from './delivered';
 import { DINOS, LETTERS, ZONES } from './dinos';
 
 export const SPRITE_BASE = '/dino-world/sprites/';
 
-/** Delivered sprite files, by sprite id. */
+/** Delivered sprite files, by sprite id (the art pack lives in delivered.ts). */
 export const DELIVERED: Readonly<Record<string, string>> = {
+  ...Object.fromEntries(Object.entries(SHEETS).map(([id, m]) => [id, m.file])),
   astro_sheet: 'cast/astro/sheet.png',
 };
 
@@ -87,6 +89,7 @@ for (const d of DINOS) {
     ],
   });
   add({ id: `dino_${d.id}_card`, group: 'dinosaur', file: `cast/dinos/${d.id}/card.png`, size: '512 × 640', notes: `${d.name} illustration for its Dinodex card, front three-quarter view, a little more detail than the sheet.` });
+  add({ id: `dino_${d.id}_portrait`, group: 'dinosaur', file: `cast/dinos/${d.id}/portrait.png`, size: '512 × 512, 4 mouth shapes', notes: `${d.name} dialogue portrait for talking scenes. Mouth shapes: closed, open, wide, smile. Not shown in the game yet.` });
   add({ id: `dino_${d.id}_icon`, group: 'dinosaur', file: `cast/dinos/${d.id}/icon.png`, size: '96 × 96', notes: `${d.name} head icon, shown in its hatched egg in the egg row and in the Dinodex grid.` });
 }
 
@@ -106,7 +109,7 @@ add({ id: 'pterosaur_flyby', group: 'world', file: 'scenes/shared/pterosaur.png'
 add({ id: 'cloud_set', group: 'world', file: 'scenes/shared/clouds.png', size: '512 × 256 per cell, 4 cells', notes: 'Soft clouds that drift slowly across the sky in every zone.' });
 
 // ── Props ────────────────────────────────────────────────────────────────
-add({ id: 'hide_bush', group: 'prop', file: 'props/hide_bush.png', size: '880 × 520 per frame (scaled per dinosaur size)', notes: 'The bush each dinosaur hides behind, with a few flowers. Also drawn tinted per zone.', anims: [a('idle', 1, true, 'Still'), a('rustle', 4, false, 'Shakes when a different key is pressed'), a('poof', 6, false, 'Bursts into leaves when the dinosaur jumps out')] });
+add({ id: 'hide_bush', group: 'prop', file: 'props/hide_bush.png', size: '880 × 520 per frame (scaled per dinosaur size)', notes: 'The bush each dinosaur hides behind, with a few flowers. Also drawn tinted per zone. Must be solid: the first delivery was a hollow arch the dinosaur showed through, so the game still draws the placeholder.', anims: [a('idle', 1, true, 'Still'), a('rustle', 4, false, 'Shakes when a different key is pressed'), a('poof', 6, false, 'Bursts into leaves when the dinosaur jumps out')] });
 for (const L of LETTERS) {
   add({ id: `stone_${L.toLowerCase()}`, group: 'prop', file: `props/stones/${L.toLowerCase()}.png`, size: '180 × 200, 2 states', notes: `Carved trail stone with "${L}". Dim until ${L} is found, then lit with a warm glow. (Or draw one blank stone and print the letter at runtime.)` });
 }
@@ -124,7 +127,7 @@ const fx: [string, string, number, boolean, string][] = [
   ['fx_stone_glow', '256 × 256', 6, true, 'Glow on a lit letter stone'],
   ['fx_footstep_dust', '128 × 64', 6, false, 'Dust puff under walking feet'],
   ['fx_ground_thump', '512 × 128', 6, false, 'Ring on the ground under huge dinosaurs (with screen shake)'],
-  ['fx_confetti', '1920 × 1080', 16, false, 'Full-screen confetti for milestones and the finale'],
+  ['fx_confetti', '1920 × 1080', 16, false, 'Full-screen confetti for milestones and the finale. Not used: the delivered strip is 30720 px wide, and the game draws confetti in code'],
   ['fx_zzz', '96 × 96', 6, true, 'Sleepy Zs (title screen dinosaurs, and an idle dinosaur after 30 s)'],
   ['fx_splash', '192 × 192', 8, false, 'River Delta splash'],
   ['fx_steam', '128 × 256', 8, true, 'Geyser and volcano steam puffs'],

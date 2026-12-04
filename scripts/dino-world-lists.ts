@@ -53,7 +53,7 @@ writeFileSync('docs/dino-world/SOUND-LIST.md', s);
 // ── Sprites ──────────────────────────────────────────────────────────────
 const spriteGroups: [SpriteGroup, string, string][] = [
   ['character', 'The explorer', 'Astro the Archivist, the player character.'],
-  ['dinosaur', 'The 26 dinosaurs', 'Three files each: an animation sheet, a Dinodex card illustration and a head icon. Every dinosaur uses the same nine animations so the game code treats them alike.'],
+  ['dinosaur', 'The 26 dinosaurs', 'Four files each: an animation sheet, a Dinodex card illustration, a dialogue portrait and a head icon. Every dinosaur uses the same nine animations so the game code treats them alike.'],
   ['world', 'World and backgrounds', 'Five zones in trail order, each with a parallax set, plus the title screen.'],
   ['prop', 'Props', 'Things on the trail.'],
   ['fx', 'Effects', 'Sprite-sheet effects. Several are drawn in code for now (bubbles, confetti, stars).'],
@@ -71,6 +71,16 @@ edit that file, not this one.
 
 **Total: ${SPRITES.length} files, ${frames} animation frames. Delivered: ${Object.keys(DELIVERED).length}.** ${spriteGroups.map(([g, ti]) => `${ti}: ${SPRITES.filter((x) => x.group === g).length}`).join(' · ')}.
 
+## Still needed
+
+`;
+const missing = SPRITES.filter((x) => !(x.id in DELIVERED) && x.size !== 'n/a');
+t += `${missing.length} files are not delivered yet (or were delivered but can't be used; see their notes):\n\n`;
+for (const [g, title] of spriteGroups) {
+  const ids = missing.filter((x) => x.group === g).map((x) => `\`${x.id}\``);
+  if (ids.length) t += `- **${title}:** ${ids.join(', ')}\n`;
+}
+t += `
 ## Style
 
 - Friendly first: big eyes, round shapes, soft outlines, smiles, no bared
@@ -102,7 +112,7 @@ for (const [g, title, intro] of spriteGroups) {
     t += `### Animations on every dinosaur sheet\n\n| Row | Animation | Frames | Loop | What it shows |\n| --- | --- | --- | --- | --- |\n`;
     anims.forEach((a, i) => (t += `| ${i + 1} | ${a.name} | ${a.frames} | ${a.loop ? 'yes' : 'no'} | ${esc(a.notes.replace(/ \(.*\)$/, ''))} |\n`));
     t += `\n### Per dinosaur\n\n| Id | File | Size | Notes |\n| --- | --- | --- | --- |\n`;
-    for (const x of list) t += `| \`${x.id}\` | \`${x.file}\` | ${x.size} | ${esc(x.notes)}${x.anims ? ` Cheer: ${esc((x.anims.find((a) => a.name === 'cheer')?.notes ?? '').replace(/^.*\((.*)\)$/, '$1'))}.` : ''} |\n`;
+    for (const x of list) t += `| \`${x.id}\` | \`${x.file}\` | ${x.size} | ${x.id in DELIVERED ? '**Delivered.** ' : ''}${esc(x.notes)}${x.anims ? ` Cheer: ${esc((x.anims.find((a) => a.name === 'cheer')?.notes ?? '').replace(/^.*\((.*)\)$/, '$1'))}.` : ''} |\n`;
   } else {
     t += '| Id | File | Size | Animations | Notes |\n| --- | --- | --- | --- | --- |\n';
     for (const x of list) {

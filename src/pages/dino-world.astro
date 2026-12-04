@@ -27,6 +27,7 @@ const description =
     <main class="stage" id="stage" aria-label="Dino Letters game">
       <div class="sky" id="sky"></div>
       <div class="sun" aria-hidden="true"></div>
+      <div class="ptero" id="ptero" aria-hidden="true"></div>
       <div class="layer far" id="far"></div>
       <div class="layer near" id="near"></div>
       <div class="world" id="world"></div>
@@ -78,9 +79,9 @@ const description =
           <p class="grown-lede">Dino Letters teaches where the letters live on a real keyboard. Every key press is answered kindly; there is no way to fail, no timer and no score.</p>
           <fieldset>
             <legend>Game</legend>
-            <label><input type="radio" name="mode" value="trail" /> Trail: A to Z in order</label>
-            <label><input type="radio" name="mode" value="mixed" /> Mixed up: random order</label>
-            <label><input type="radio" name="mode" value="free" /> Free play: every letter calls its dinosaur</label>
+            <label><input type="radio" name="mode" value="trail" /><span class="mode-icon m0" aria-hidden="true"></span> Trail: A to Z in order</label>
+            <label><input type="radio" name="mode" value="mixed" /><span class="mode-icon m1" aria-hidden="true"></span> Mixed up: random order</label>
+            <label><input type="radio" name="mode" value="free" /><span class="mode-icon m2" aria-hidden="true"></span> Free play: every letter calls its dinosaur</label>
           </fieldset>
           <fieldset>
             <legend>Keyboard on screen</legend>
@@ -110,7 +111,7 @@ const description =
             <button type="button" id="fullBtn">Full screen now</button>
             <button type="submit" class="primary">Back to the game</button>
           </div>
-          <p class="grown-foot">Progress is saved on this device only. Placeholder art and voice; see the sound and sprite lists in the repo. <a href="/" target="_blank" rel="noopener">shupp.dev</a></p>
+          <p class="grown-foot">Progress is saved on this device only. Draft art and placeholder voice; see the sound and sprite lists in the repo. <a href="/" target="_blank" rel="noopener">shupp.dev</a></p>
         </form>
       </section>
 
@@ -362,6 +363,57 @@ const description =
       .speaker { width: 40px; height: 40px; padding: 8px; }
       .banner { font-size: 26px; }
     }
+
+    /* ── Delivered art (public/dino-world/sprites, see delivered.ts) ── */
+    .sheet { background-repeat: no-repeat; }
+    .sun.hide { display: none; }
+    .dino-sheet { position: absolute; }
+    .fx-sheet { position: absolute; pointer-events: none; z-index: 20; }
+    .ptero { position: absolute; top: 12%; left: 0; width: 120px; height: 80px; pointer-events: none; transform: translateX(-200px); animation: ptero 28s linear 5s infinite; }
+    .ptero .sheet { width: 100%; height: 100%; }
+    @keyframes ptero { 0% { transform: translate(-200px, 0); } 55% { transform: translate(calc(100vw + 200px), -40px); } 100% { transform: translate(calc(100vw + 200px), -40px); } }
+    .stone.art.lit { background-position: 100% 0 !important; }
+    .egg-shell, .egg-art { width: 100%; height: 100%; }
+    .egg-nest { position: absolute; inset: 0; display: none; }
+    .egg.found .egg-nest { display: block; }
+    .flying-egg .egg-art { width: 100%; height: 100%; }
+    .egg-dino img, .mini img, .big-dino img, .pd img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .td { position: relative; }
+    .title { background: radial-gradient(ellipse at 50% 40%, rgba(255,255,255,.35), rgba(255,255,255,0) 70%), url(/dino-world/sprites/scenes/title/background.webp) center / cover no-repeat; }
+    .logo-art { display: block; width: min(78vw, 520px, 60vh); height: auto; margin: 0 auto; filter: drop-shadow(0 6px 0 rgba(0,0,0,.15)); }
+    .press-key.art .press-cap, .press-key.art .press-hand { display: none; }
+    .press-art { width: clamp(220px, 38vmin, 400px); aspect-ratio: 4 / 1; animation: pressArt 1.2s steps(1) infinite; }
+    @keyframes pressArt { 0% { background-position: 0 0; } 50% { background-position: 100% 0; } }
+    .hud-btn.book { background: url(/dino-world/sprites/ui/book_button.webp) 0 0 / 300% 100% no-repeat; box-shadow: none; border-radius: 0; }
+    .hud-btn.book svg { display: none; }
+    .hud-btn.book:active { background-position: 50% 0; }
+    .hud-btn.book.sparkle { background-position: 100% 0; }
+    .grownup { background: url(/dino-world/sprites/ui/grownup_button.webp) 0 0 / 200% 100% no-repeat; box-shadow: none; }
+    .grownup:active, .grownup.holding { background-position: 100% 0; }
+    .grownup svg > path, .grownup svg > g { display: none; }
+    .speaker { background: url(/dino-world/sprites/ui/speaker.webp) 0 0 / 200% 100% no-repeat; }
+    .speaker svg { display: none; }
+    .speaker:active { background-position: 100% 0; }
+    .prompt { background: none; border: 22px solid transparent; border-image: url(/dino-world/sprites/ui/prompt_card.webp) 40 fill / 22px; border-radius: 0; box-shadow: none; padding: 0 0 0 8px; filter: drop-shadow(0 6px 0 rgba(0,0,0,.12)); }
+    .banner.art { background-size: cover; background-position: center; color: #fff; -webkit-text-stroke: 7px #4a3320; paint-order: stroke fill; padding: 26px 90px 20px; border-radius: 22px; }
+    .kb { border-top: 0; border: 18px solid transparent; border-image: url(/dino-world/sprites/ui/keyboard_frame.webp) 40 fill / 18px; background: var(--kb-edge); }
+    .key:not(.space) { background: url(/dino-world/sprites/ui/keycap.webp) 0 0 / 500% 100% no-repeat; box-shadow: none; border-radius: 0; }
+    .key:not(.space).down { background-position: 25% 0; box-shadow: none; }
+    .key:not(.space).target { background-position: 50% 0; }
+    .key:not(.space).target.hint1, .key:not(.space).target.hint2 { background-position: 75% 0; }
+    .key:not(.space) { isolation: isolate; }
+    .key:not(.space).target::before { content: ''; position: absolute; inset: 9%; border-radius: 14%; background: var(--target); mix-blend-mode: multiply; z-index: -1; }
+    .title .title-dinos { visibility: hidden; height: clamp(40px, 14vmin, 160px); }
+    .key:not(.space).yay { background-position: 100% 0; }
+    .key.f0:not(.target):not(.yay):not(.down) { background-image: url(/dino-world/sprites/ui/finger_colors.webp); background-size: 800% 100%; background-position: 0.000% 0; } .key.f1:not(.target):not(.yay):not(.down) { background-image: url(/dino-world/sprites/ui/finger_colors.webp); background-size: 800% 100%; background-position: 14.286% 0; } .key.f2:not(.target):not(.yay):not(.down) { background-image: url(/dino-world/sprites/ui/finger_colors.webp); background-size: 800% 100%; background-position: 28.571% 0; } .key.f3:not(.target):not(.yay):not(.down) { background-image: url(/dino-world/sprites/ui/finger_colors.webp); background-size: 800% 100%; background-position: 42.857% 0; } .key.f4:not(.target):not(.yay):not(.down) { background-image: url(/dino-world/sprites/ui/finger_colors.webp); background-size: 800% 100%; background-position: 57.143% 0; } .key.f5:not(.target):not(.yay):not(.down) { background-image: url(/dino-world/sprites/ui/finger_colors.webp); background-size: 800% 100%; background-position: 71.429% 0; } .key.f6:not(.target):not(.yay):not(.down) { background-image: url(/dino-world/sprites/ui/finger_colors.webp); background-size: 800% 100%; background-position: 85.714% 0; } .key.f7:not(.target):not(.yay):not(.down) { background-image: url(/dino-world/sprites/ui/finger_colors.webp); background-size: 800% 100%; background-position: 100.000% 0; }
+    .key.space.art { background: url(/dino-world/sprites/ui/keycap_wide.webp) 0 0 / 300% 100% no-repeat; box-shadow: none; border-radius: 0; }
+    .key.space.art svg { display: none; }
+    .key.space.art.down { background-position: 50% 0; }
+    .ring-fx { position: absolute; inset: -32%; pointer-events: none; }
+    .hand-sheet { width: 100%; aspect-ratio: 1; }
+    .mode-icon { width: 32px; height: 32px; flex: 0 0 auto; background: url(/dino-world/sprites/ui/mode_icons.webp) 0 0 / 300% 100% no-repeat; }
+    .mode-icon.m1 { background-position: 50% 0; } .mode-icon.m2 { background-position: 100% 0; }
+    .rotate-art { width: 120px; height: 120px; }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .15s !important; }
       .key.target { outline: 6px solid var(--target-edge); outline-offset: 2px; }

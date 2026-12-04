@@ -14,6 +14,7 @@ import { Dinodex } from './dinodex';
 import { byId, replay } from './dom';
 import { Effects, type Point } from './effects';
 import { FreePlay } from './free-play';
+import { burst, cellStyle, dinoHTML, has, meta, play, sheetHTML, url } from './sheets';
 import { DELIVERED, SPRITE_BASE } from './sprites';
 import { GrownUpPanel, loadSettings, lockScreen, type Settings } from './grown-up';
 import { loadObject, save } from './storage';
@@ -182,12 +183,27 @@ class Game {
   }
 
   buildTitle(): void {
+    if (has('ui_logo')) {
+      const logo = document.querySelector('.logo');
+      if (logo) logo.innerHTML = `<img class="logo-art" src="${SPRITE_BASE}${DELIVERED.ui_logo}" alt="" draggable="false">`;
+    }
+    if (has('ui_press_any_key')) {
+      const btn = byId('startBtn');
+      btn.classList.add('art');
+      btn.insertAdjacentHTML('beforeend', sheetHTML('ui_press_any_key', 'press', 'press-art', `background-image:${url('ui_press_any_key')}`));
+    }
+    if (has('pterosaur_flyby')) byId('ptero').innerHTML = sheetHTML('pterosaur_flyby', 'flap');
+    if (has('ui_rotate_hint')) {
+      const rot = byId('rotate');
+      rot.querySelector('svg')?.remove();
+      rot.insertAdjacentHTML('afterbegin', sheetHTML('ui_rotate_hint', 'turn', 'rotate-art'));
+    }
     document.querySelectorAll<HTMLElement>('.logo span').forEach((s, i) => {
       s.style.setProperty('--c', hue(LETTERS[(i * 5) % LETTERS.length]));
       s.style.setProperty('--i', String(i));
     });
     const td = byId('titleDinos');
-    td.innerHTML = ['T', 'B', 'S', 'P'].map((l, i) => `<div class="td" style="animation-delay:${i * 0.3}s">${dinoSVG(dinoFor(l))}</div>`).join('');
+    td.innerHTML = ['T', 'B', 'S', 'P'].map((l, i) => `<div class="td" style="animation-delay:${i * 0.3}s">${this.titleDino(dinoFor(l))}</div>`).join('');
     const cap = document.querySelector('.press-cap') as HTMLElement;
     let i = 0;
     const cycle = () => {
@@ -235,6 +251,7 @@ class Game {
     space.type = 'button';
     space.className = 'key space';
     space.setAttribute('aria-label', 'Space bar: hear it again');
+    if (has('ui_keycap_wide')) space.classList.add('art');
     space.innerHTML = speakerSVG();
     space.addEventListener('pointerdown', (e) => {
       e.preventDefault();
@@ -281,7 +298,10 @@ class Game {
       const p = document.createElement('div');
       p.className = rand() < 0.3 ? 'prop front' : 'prop';
       p.style.left = `${x}px`;
-      p.innerHTML = propSVG(z, Math.floor(rand() * 1000));
+      const seedN = Math.floor(rand() * 1000);
+      const art = `${z.id}_props`;
+      if (has(art)) p.setAttribute('style', `left:${x}px;${cellStyle(art, seedN % 6)}`);
+      else p.innerHTML = propSVG(z, seedN);
       this.world.appendChild(p);
     }
 
@@ -292,7 +312,13 @@ class Game {
       const z = this.zoneAt(i);
       const stone = document.createElement('div');
       stone.className = 'stone';
-      stone.innerHTML = stoneSVG(this.cased(l));
+      const stoneArt = `stone_${l.toLowerCase()}`;
+      if (has(stoneArt) && !this.settings.lower) {
+        stone.classList.add('art');
+        stone.setAttribute('style', cellStyle(stoneArt));
+      } else {
+        stone.innerHTML = stoneSVG(this.cased(l));
+      }
       stone.dataset.letter = l;
 
       const h = DINO_H[d.size];
@@ -307,10 +333,12 @@ class Game {
       // top of its head and its eyes peek over.
       const bushH = Math.max(120, h * 0.62), bushW = Math.max(190, bushH * 1.7);
       const bushTop = (h - bushH + 10) / h; // fraction from the top of the spot
-      const hide = Math.max(0, bushTop - 0.2 - HEAD_TOP[d.body]) * h;
+      // Sprite heads are bigger than the placeholders', so less needs to show.
+      const art = meta(`dino_${d.id}_sheet`);
+      const hide = Math.max(0, bushTop - (art ? 0.13 : 0.2) - (art?.top ?? HEAD_TOP[d.body])) * h;
       spot.style.setProperty('--hide-y', `${hide}px`);
       spot.innerHTML =
-        `<div class="dino" style="width:${w}px;height:${h}px">${spriteOr(`dino_${d.id}_sheet`, dinoSVG(d), d.name)}</div>` +
+        `<div class="dino" style="width:${w}px;height:${h}px">${dinoHTML(d, w, h)}</div>` +
         `<div class="bush" style="width:${bushW}px;height:${bushH}px;left:${(w - bushW) / 2}px">${bushSVG(z.near)}</div>`;
       if (this.progress.found.includes(l)) {
         spot.classList.add('done');
@@ -346,8 +374,9 @@ class Game {
     g.className = 'ground';
     g.style.left = `${from}px`;
     g.style.width = `${to - from}px`;
-    g.style.background = z.ground;
-    g.style.setProperty('--edge', z.groundEdge);
+    const art = `${z.id}_ground`;
+    g.style.background = has(art) ? `${url(art)} 0 0 / auto 100% repeat-x, ${z.ground}` : z.ground;
+    g.style.setProperty('--edge', has(art) ? 'transparent' : z.groundEdge);
     this.world.appendChild(g);
   }
 
@@ -355,7 +384,8 @@ class Game {
     const g = document.createElement('div');
     g.className = 'gate';
     g.style.left = `${x - 85}px`;
-    g.innerHTML = gateSVG();
+    if (has('zone_gate')) g.setAttribute('style', `left:${x - 85}px;${cellStyle('zone_gate', 1)}`);
+    else g.innerHTML = gateSVG();
     this.world.appendChild(g);
   }
 
@@ -366,7 +396,10 @@ class Game {
       e.className = 'egg';
       e.dataset.letter = l;
       const d = dinoFor(l);
-      e.innerHTML = `<div class="egg-shell">${eggSVG()}</div><div class="egg-dino">${spriteOr(`dino_${d.id}_icon`, dinoSVG(d), d.name)}</div><span class="egg-letter">${this.cased(l)}</span>`;
+      const eggArt = has('ui_egg_slot');
+      const shell = eggArt ? `<div class="egg-art" style="${cellStyle('ui_egg_slot', 1, 0)}"></div>` : eggSVG();
+      const nest = eggArt ? `<div class="egg-nest" style="${cellStyle('ui_egg_slot', 0, 0)}"></div>` : '';
+      e.innerHTML = `${nest}<div class="egg-shell">${shell}</div><div class="egg-dino">${spriteOr(`dino_${d.id}_icon`, dinoSVG(d), d.name)}</div><span class="egg-letter">${this.cased(l)}</span>`;
       if (this.progress.found.includes(l)) e.classList.add('found');
       this.eggs.appendChild(e);
     }
@@ -394,9 +427,11 @@ class Game {
       const old = [...host.children].slice(0, -1);
       setTimeout(() => old.forEach((o) => o.remove()), instant ? 0 : 1500);
     };
-    fade(this.sky, `linear-gradient(${z.skyTop}, ${z.skyBottom} 70%)`, 'background');
-    fade(this.far, farLayer(z), 'backgroundImage');
-    fade(this.near, nearLayer(z), 'backgroundImage');
+    const art = (k: string) => (has(`${z.id}_${k}`) ? url(`${z.id}_${k}`) : '');
+    fade(this.sky, art('sky') ? `${art('sky')} center / cover no-repeat, ${z.skyBottom}` : `linear-gradient(${z.skyTop}, ${z.skyBottom} 70%)`, 'background');
+    fade(this.far, art('far') || farLayer(z), 'backgroundImage');
+    fade(this.near, art('near') || nearLayer(z), 'backgroundImage');
+    document.querySelector('.sun')?.classList.toggle('hide', !!art('sky'));
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', z.skyTop);
     if (changed && !instant) audio.music(`music_${z.id}`);
   }
@@ -638,6 +673,9 @@ class Game {
 
   showBanner(text: string): void {
     this.banner.textContent = text;
+    const art = `${this.zone.id}_banner`;
+    this.banner.classList.toggle('art', has(art));
+    this.banner.style.backgroundImage = has(art) ? url(art) : '';
     this.banner.classList.add('show');
     setTimeout(() => this.banner.classList.remove('show'), 2400);
   }
@@ -646,17 +684,19 @@ class Game {
     this.keys.forEach((k) => {
       k.classList.remove('target', 'hint1', 'hint2');
       k.querySelector('.hand')?.remove();
+      k.querySelector('.ring-fx')?.remove();
     });
     if (l === null) return;
     const k = this.keys.get(l);
     if (!k) return;
     k.classList.add('target');
+    if (has('fx_hint_ring') && !k.querySelector('.ring-fx')) k.insertAdjacentHTML('beforeend', sheetHTML('fx_hint_ring', 'play', 'ring-fx'));
     if (level >= 1) k.classList.add('hint1');
     if (level >= 2) {
       k.classList.add('hint2');
       const hand = document.createElement('div');
       hand.className = 'hand';
-      hand.innerHTML = handSVG();
+      hand.innerHTML = has('fx_hint_hand') ? sheetHTML('fx_hint_hand', 'play', 'hand-sheet') : handSVG();
       k.appendChild(hand);
     }
   }
@@ -709,6 +749,8 @@ class Game {
     if (k) {
       k.classList.add('down');
       setTimeout(() => k.classList.remove('down'), 160);
+      const r = k.getBoundingClientRect();
+      burst(document.body, 'fx_key_sparkle', r.left + r.width / 2, r.top + r.height / 2, r.width * 1.4);
     }
     this.fx.bubble(this.cased(l), hue(l), k);
   }
@@ -750,6 +792,7 @@ class Game {
     const spot = this.spots.get(l);
     if (spot?.classList.contains('done') !== true) return;
     replay(spot, 'bounce');
+    play(spot, 'happy_bounce', 'idle');
     setTimeout(() => spot.classList.remove('bounce'), 1100);
   }
 
@@ -819,8 +862,11 @@ class Game {
     audio.play('sfx_bush_poof');
     spot.classList.remove('hiding', 'giggle');
     spot.classList.add('found');
+    play(spot, 'jump_out', 'talk');
     this.explorer.classList.add('cheer');
     const at = this.fx.pointOn(spot, 0.3);
+    this.fx.sheet('fx_leaf_burst', this.fx.pointOn(spot, 0.8), 260);
+    this.fx.sheet('fx_star_burst', at, 300);
     this.fx.confetti(at, 26);
     this.fx.stars(at, 6);
     return at;
@@ -831,12 +877,19 @@ class Game {
     const d = dinoFor(l);
     audio.play('sfx_reveal_tada');
     this.roar(d);
-    if (d.zone === 'river_delta' && this.settings.mode === 'trail') audio.play('sfx_splash');
+    if (d.zone === 'river_delta' && this.settings.mode === 'trail') {
+      audio.play('sfx_splash');
+      this.fx.sheet('fx_splash', this.fx.pointOn(this.spot(l), 0.95), 200);
+    }
+    if (d.size === 'huge') this.fx.sheet('fx_ground_thump', this.fx.pointOn(this.spot(l), 1), 420);
+    play(this.spot(l), 'cheer', 'talk');
     this.progress.found.push(l);
     save(PROGRESS_KEY, this.progress);
     this.dex.record(l);
     this.flyEgg(l, at);
-    this.world.querySelector(`.stone[data-letter="${l}"]`)?.classList.add('lit');
+    const stone = this.world.querySelector<HTMLElement>(`.stone[data-letter="${l}"]`);
+    stone?.classList.add('lit');
+    if (stone) this.fx.sheet('fx_stone_glow', this.fx.pointOn(stone), 140);
     audio.play('sfx_stone_light');
   }
 
@@ -853,7 +906,23 @@ class Game {
     this.explorer.classList.remove('cheer');
     spot.classList.remove('found');
     spot.classList.add('done');
+    play(spot, 'idle');
     (spot.querySelector('.bush') as HTMLElement).style.display = 'none';
+  }
+
+  /** A finale dinosaur: its head icon when delivered. */
+  partyDino(d: Dino): string {
+    return spriteOr(`dino_${d.id}_icon`, dinoSVG(d), d.name);
+  }
+
+  /** A title-screen dinosaur: its sheet in a box, or the placeholder. */
+  titleDino(d: Dino): string {
+    const id = `dino_${d.id}_sheet`;
+    const m = meta(id);
+    if (!m) return dinoSVG(d);
+    // The box is 5:4; the sheet fills its height, feet on the bottom.
+    const wPct = ((m.cell[0] / m.cell[1]) * 100) / 1.25;
+    return sheetHTML(id, 'idle', 'dino-sheet', `height:100%;width:${wPct}%;left:${(100 - wPct) / 2}%;bottom:${-(m.foot ?? 0) * 100}%`, d.name);
   }
 
   /** A bigger cheer every fifth find on longer trails. */
@@ -886,7 +955,8 @@ class Game {
     if (!slot) return;
     const home = this.fx.pointOn(slot);
     const egg = this.fx.place('flying-egg', at);
-    egg.innerHTML = eggSVG('#fff3c4', '#ffcf3f');
+    if (has('ui_egg_slot')) egg.innerHTML = `<div class="egg-art" style="${cellStyle('ui_egg_slot', 1, 0)}"></div>`;
+    else egg.innerHTML = eggSVG('#fff3c4', '#ffcf3f');
     audio.play('sfx_egg_fly');
     requestAnimationFrame(() => {
       egg.style.transform = `translate(${home.x - at.x}px, ${home.y - at.y}px) scale(.6)`;
@@ -915,6 +985,8 @@ class Game {
     }
     if (this.progress.found.includes(l) || this.state === 'free') {
       this.bounceDino(l);
+      const top = this.fx.pointOn(this.spot(l), 0.15);
+      this.fx.sheet('fx_hearts', top, 120);
       audio.play(`sfx_roar_${d.size}`);
       void audio.say(`vo_name_${d.id}`, 2);
     }
@@ -944,7 +1016,7 @@ class Game {
     audio.play('music_celebration');
     const party = byId('party');
     party.innerHTML = this.progress.order
-      .map((l, i) => `<div class="pd" style="--i:${i}">${dinoSVG(dinoFor(l))}<b>${this.cased(l)}</b></div>`)
+      .map((l, i) => `<div class="pd" style="--i:${i}">${this.partyDino(dinoFor(l))}<b>${this.cased(l)}</b></div>`)
       .join('');
     party.hidden = false;
     const { width, height } = this.fx.size;

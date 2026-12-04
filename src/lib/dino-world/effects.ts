@@ -3,6 +3,7 @@
 
 import { audio } from './audio';
 import { replay } from './dom';
+import { burst } from './sheets';
 
 export interface Point {
   x: number;
@@ -52,6 +53,8 @@ export class Effects {
     setTimeout(() => {
       b.classList.add('burst');
       audio.play('sfx_bubble_burst');
+      const r = b.getBoundingClientRect(), st = this.stage.getBoundingClientRect();
+      this.sheet('fx_bubble_pop', { x: r.left + r.width / 2 - st.left, y: r.top + r.height / 2 - st.top }, 130);
       setTimeout(() => b.remove(), 260);
     }, 1800);
   }
@@ -79,6 +82,11 @@ export class Effects {
       s.style.setProperty('--r', `${Math.random() * 90 - 45}deg`);
       setTimeout(() => s.remove(), 1050);
     }
+  }
+
+  /** A one-shot sprite-sheet effect, when the art is delivered. */
+  sheet(id: string, at: Point, size: number): void {
+    burst(this.layer, id, at.x, at.y, size);
   }
 
   shake(): void {
