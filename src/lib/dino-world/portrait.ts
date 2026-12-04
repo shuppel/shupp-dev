@@ -2,11 +2,26 @@
 // with its name ("Ankylosaurus!") and moves its mouth while the voice talks,
 // then smiles and slides away.
 //
-// Portrait strips have four mouth shapes: closed, open, wide, smile.
+// Portraits come two ways. Expression sheets (4 × 2) have eight faces:
+// smile, talking, laughing, surprised, unsure, smug, wink, excited.
+// Older strips (4 × 1) have four mouth shapes: closed, open, wide, smile.
+// Faces are asked for by name, and strips stand in with their nearest shape.
 
 import { audio } from './audio';
 import type { Dino } from './dinos';
-import { cellStyle, has } from './sheets';
+import { cellStyle, has, meta } from './sheets';
+
+export type Face = 'smile' | 'talk' | 'laugh' | 'surprised' | 'unsure' | 'smug' | 'wink' | 'excited';
+const EIGHT: Record<Face, number> = { smile: 0, talk: 1, laugh: 2, surprised: 3, unsure: 4, smug: 5, wink: 6, excited: 7 };
+const FOUR: Record<Face, number> = { smile: 0, talk: 1, laugh: 3, surprised: 2, unsure: 0, smug: 3, wink: 3, excited: 2 };
+
+/** How the pop-up opens and closes: found on the trail, tapped, or picked in the Dinodex. */
+export type Mood = 'found' | 'tap' | 'dex';
+const OPEN: Record<Mood, Face> = { found: 'surprised', tap: 'laugh', dex: 'excited' };
+const CLOSE: Record<Mood, Face> = { found: 'laugh', tap: 'wink', dex: 'smug' };
+/** Faces the mouth moves between while the voice talks. */
+const LIPS: Face[] = ['smile', 'talk', 'excited'];
+const OPEN_MS = 450;
 
 const TALK_MS = 130;
 /** The shortest time on screen, for when no voice line is playing. */
@@ -21,11 +36,13 @@ class PortraitPop {
   private hideTimer = 0;
   private token = 0;
 
+  private id = '';
+
   /**
    * Show a dinosaur's portrait and name. It hides itself after the voice.
-   * `side` puts it at the left, clear of the Dinodex page's own picture.
+   * `side` puts it in the Dinodex holo screen's corner.
    */
-  show(d: Dino, side = false): void {
+  show(d: Dino, side = false, mood: Mood = side ? 'dex' : 'found'): void {
     const id = `dino_${d.id}_portrait`;
     if (!has(id)) return;
     const root = document.querySelector<HTMLElement>('.dw');
@@ -36,9 +53,11 @@ class PortraitPop {
     const token = ++this.token;
     clearInterval(this.timer);
     clearTimeout(this.hideTimer);
+    this.id = id;
 
     face.setAttribute('style', cellStyle(id, 0, 0));
     face.setAttribute('aria-label', d.name);
+    this.setFace(OPEN[mood]);
     (this.name as HTMLElement).innerHTML = [...`${d.name}!`]
       .map((c, i) => `<span style="--i:${i}">${c}</span>`)
       .join('');
@@ -50,22 +69,33 @@ class PortraitPop {
     el.classList.add('in');
 
     const t0 = performance.now();
-    let last = 0;
+    let last: Face = 'smile';
     this.timer = window.setInterval(() => {
       if (token !== this.token) return;
-      const talking = audio.speaking || performance.now() - t0 < MIN_MS;
+      const now = performance.now() - t0;
+      if (now < OPEN_MS) return; // hold the opening face for a beat
+      const talking = audio.speaking || now < MIN_MS;
       if (talking) {
-        // Closed, open and wide, never the same twice in a row.
-        let f = Math.floor(Math.random() * 3);
-        if (f === last) f = (f + 1) % 3;
+        // Never the same mouth twice in a row.
+        let f = LIPS[Math.floor(Math.random() * LIPS.length)];
+        if (f === last) f = LIPS[(LIPS.indexOf(f) + 1) % LIPS.length];
         last = f;
-        face.style.backgroundPosition = `${(f / 3) * 100}% 0%`;
+        this.setFace(f);
         return;
       }
       clearInterval(this.timer);
-      face.style.backgroundPosition = '100% 0%';
+      this.setFace(CLOSE[mood]);
       this.hideTimer = window.setTimeout(() => this.hide(), SMILE_MS);
     }, TALK_MS);
+  }
+
+  private setFace(f: Face): void {
+    const m = meta(this.id);
+    if (!m || !this.face) return;
+    const [cols, rows] = m.grid;
+    const i = rows > 1 ? EIGHT[f] : FOUR[f];
+    const pct = (k: number, n: number): number => (n > 1 ? (k / (n - 1)) * 100 : 0);
+    this.face.style.backgroundPosition = `${pct(i % cols, cols)}% ${pct(Math.floor(i / cols), rows)}%`;
   }
 
   hide(): void {

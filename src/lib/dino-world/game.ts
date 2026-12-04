@@ -1033,7 +1033,7 @@ class Game {
       this.fx.sheet('fx_hearts', top, 120);
       audio.play(`sfx_roar_${d.size}`);
       void audio.say(`vo_name_${d.id}`, 2);
-      portrait.show(d);
+      portrait.show(d, false, 'tap');
     }
   }
 
