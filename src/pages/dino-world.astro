@@ -369,6 +369,24 @@ const description =
     .sun.hide { display: none; }
     .dino-sheet { position: absolute; }
     .fx-sheet { position: absolute; pointer-events: none; z-index: 20; }
+
+    /* Name pop-up: the found dinosaur's portrait and name */
+    .portrait-pop { --pp-x: -50%; position: absolute; left: 50%; top: 6%; z-index: 10; display: flex; flex-direction: column; align-items: center; transform: translateX(var(--pp-x)); pointer-events: auto; cursor: pointer; }
+    .portrait-pop[hidden] { display: none; }
+    .portrait-pop.side { --pp-x: 0%; left: 3%; top: 14%; }
+    .portrait-pop.side .pp-card { width: clamp(120px, 28vh, 260px); }
+    .portrait-pop.side .pp-name { font-size: clamp(24px, 5.5vh, 52px); }
+    .pp-card { width: clamp(150px, 34vh, 320px); aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 38%, #fff8e8 0 45%, #ffd98a 70%, #f0a94a 100%); border: 6px solid #fff8e8; box-shadow: 0 0 0 5px #8a6a44, 0 10px 0 5px rgba(0,0,0,.18), 0 0 40px 10px rgba(255,214,110,.7); }
+    .pp-face { width: 100%; height: 100%; }
+    .pp-name { margin-top: -0.35em; font-size: clamp(30px, 7vh, 68px); font-weight: 800; line-height: 1.1; white-space: nowrap; color: #ffcf3f; -webkit-text-stroke: 0.08em #5a3d1e; paint-order: stroke fill; text-shadow: 0 0.08em 0 #5a3d1e, 0 0.16em 0 rgba(0,0,0,.2); }
+    .pp-name span { display: inline-block; }
+    .portrait-pop.in .pp-card { animation: pp-in .55s cubic-bezier(.3,1.6,.5,1) both; }
+    .portrait-pop.in .pp-name span { animation: pp-letter .5s cubic-bezier(.3,1.8,.5,1) both; animation-delay: calc(.25s + var(--i) * 45ms); }
+    .portrait-pop.out { animation: pp-out .3s ease-in forwards; }
+    @keyframes pp-in { from { transform: scale(0) rotate(-12deg); } to { transform: none; } }
+    @keyframes pp-letter { from { transform: translateY(.6em) scale(0); } to { transform: none; } }
+    @keyframes pp-out { to { opacity: 0; transform: translateX(var(--pp-x)) translateY(-30%) scale(.6); } }
+    @media (prefers-reduced-motion: reduce) { .portrait-pop.in .pp-card, .portrait-pop.in .pp-name span, .portrait-pop.out { animation: none; } }
     .ptero { position: absolute; top: 12%; left: 0; width: 120px; height: 80px; pointer-events: none; transform: translateX(-200px); animation: ptero 28s linear 5s infinite; }
     .ptero .sheet { width: 100%; height: 100%; }
     @keyframes ptero { 0% { transform: translate(-200px, 0); } 55% { transform: translate(calc(100vw + 200px), -40px); } 100% { transform: translate(calc(100vw + 200px), -40px); } }

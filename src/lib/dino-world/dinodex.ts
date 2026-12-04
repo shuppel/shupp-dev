@@ -5,6 +5,7 @@ import { dinoSVG, spriteOr } from './art';
 import { audio } from './audio';
 import { DINOS, dinoFor, type Dino } from './dinos';
 import { byId } from './dom';
+import { portrait } from './portrait';
 import { cellStyle, has, meta } from './sheets';
 import { loadList, save } from './storage';
 
@@ -91,12 +92,14 @@ export class Dinodex {
       audio.play('ui_page_turn');
     };
     void audio.sayAll([`vo_isfor_${letter.toLowerCase()}`, `vo_fact_${d.id}`], 2);
+    portrait.show(d, true);
   }
 
   close(): void {
     if (!this.isOpen) return;
     clearTimeout(this.closeTimer);
     this.el.hidden = true;
+    portrait.hide();
     audio.play('ui_dinodex_close');
     audio.duck(false);
     audio.stopVoice();

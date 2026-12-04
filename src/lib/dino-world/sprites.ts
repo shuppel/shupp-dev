@@ -19,7 +19,8 @@ export const SPRITE_BASE = '/dino-world/sprites/';
 /** Delivered sprite files, by sprite id (the art pack lives in delivered.ts). */
 export const DELIVERED: Readonly<Record<string, string>> = {
   ...Object.fromEntries(Object.entries(SHEETS).map(([id, m]) => [id, m.file])),
-  astro_sheet: 'cast/astro/sheet.png',
+  astro_sheet: 'cast/astro/sheet.webp',
+  astro_portrait: 'cast/astro/portrait.webp',
 };
 
 export type SpriteGroup = 'character' | 'dinosaur' | 'world' | 'prop' | 'fx' | 'ui' | 'dinodex' | 'spacemap' | 'font';
@@ -55,7 +56,7 @@ const CELL: Record<string, string> = {
 
 // ── The explorer ─────────────────────────────────────────────────────────
 add({
-  id: 'astro_sheet', group: 'character', file: 'cast/astro/sheet.png', size: '192 × 256 per cell, pivot 96, 248',
+  id: 'astro_sheet', group: 'character', file: 'cast/astro/sheet.webp', size: '384 × 512 per cell, pivot 192, 496',
   notes: 'Astro the Archivist in field gear (safari hat, satchel, the Dinodex book). Facing right only; the trail scrolls left to right. Chunky, round, readable at small size.',
   anims: [
     a('idle', 4, true, 'Breathing, small hat wobble'),
@@ -69,7 +70,7 @@ add({
     a('dance', 8, true, 'Victory dance at the end'),
   ],
 });
-add({ id: 'astro_portrait', group: 'character', file: 'cast/astro/portrait.png', size: '256 × 256, 4 mouth shapes', notes: 'Astro head for the title screen and the intro line. Mouth shapes: closed, open, wide, smile.' });
+add({ id: 'astro_portrait', group: 'character', file: 'cast/astro/portrait.webp', size: '256 × 256, 4 mouth shapes', notes: 'Astro head for the title screen and the intro line. Mouth shapes: closed, open, wide, smile.' });
 
 // ── The 26 dinosaurs ─────────────────────────────────────────────────────
 for (const d of DINOS) {
@@ -89,7 +90,7 @@ for (const d of DINOS) {
     ],
   });
   add({ id: `dino_${d.id}_card`, group: 'dinosaur', file: `cast/dinos/${d.id}/card.png`, size: '512 × 640', notes: `${d.name} illustration for its Dinodex card, front three-quarter view, a little more detail than the sheet.` });
-  add({ id: `dino_${d.id}_portrait`, group: 'dinosaur', file: `cast/dinos/${d.id}/portrait.png`, size: '512 × 512, 4 mouth shapes', notes: `${d.name} dialogue portrait for talking scenes. Mouth shapes: closed, open, wide, smile. Not shown in the game yet.` });
+  add({ id: `dino_${d.id}_portrait`, group: 'dinosaur', file: `cast/dinos/${d.id}/portrait.png`, size: '512 × 512, 4 mouth shapes', notes: `${d.name} dialogue portrait for talking scenes. Mouth shapes: closed, open, wide, smile. Shown in the name pop-up when a dinosaur is found, tapped or picked in the Dinodex.` });
   add({ id: `dino_${d.id}_icon`, group: 'dinosaur', file: `cast/dinos/${d.id}/icon.png`, size: '96 × 96', notes: `${d.name} head icon, shown in its hatched egg in the egg row and in the Dinodex grid.` });
 }
 

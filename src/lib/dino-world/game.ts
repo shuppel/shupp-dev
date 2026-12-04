@@ -16,6 +16,7 @@ import { Effects, type Point } from './effects';
 import { FreePlay } from './free-play';
 import { burst, cellStyle, dinoHTML, has, meta, play, sheetHTML, url } from './sheets';
 import { DELIVERED, SPRITE_BASE } from './sprites';
+import { portrait } from './portrait';
 import { GrownUpPanel, loadSettings, lockScreen, type Settings } from './grown-up';
 import { loadObject, save } from './storage';
 
@@ -882,6 +883,7 @@ class Game {
     }
     if (d.size === 'huge') this.fx.sheet('fx_ground_thump', this.fx.pointOn(this.spot(l), 1), 420);
     play(this.spot(l), 'cheer', 'talk');
+    portrait.show(d);
     this.progress.found.push(l);
     save(PROGRESS_KEY, this.progress);
     this.dex.record(l);
@@ -988,6 +990,7 @@ class Game {
       this.fx.sheet('fx_hearts', top, 120);
       audio.play(`sfx_roar_${d.size}`);
       void audio.say(`vo_name_${d.id}`, 2);
+      portrait.show(d);
     }
   }
 
