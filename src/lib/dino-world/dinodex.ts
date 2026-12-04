@@ -3,9 +3,18 @@
 
 import { dinoSVG, spriteOr } from './art';
 import { audio } from './audio';
-import { DINOS, dinoFor } from './dinos';
+import { DINOS, dinoFor, type Dino } from './dinos';
 import { byId } from './dom';
+import { cellStyle, has, meta } from './sheets';
 import { loadList, save } from './storage';
+
+/** The card illustration; without one, the first idle frame of the dinosaur's sheet. */
+function cardArt(d: Dino, alt: string): string {
+  const sheet = `dino_${d.id}_sheet`;
+  if (has(`dino_${d.id}_card`) || !has(sheet)) return spriteOr(`dino_${d.id}_card`, dinoSVG(d), alt);
+  const idle = meta(sheet)?.anims.idle ?? [0];
+  return `<div role="img" aria-label="${alt}" style="width:100%;height:100%;${cellStyle(sheet, 0, idle[0])}"></div>`;
+}
 
 const DEX_KEY = 'dinoLetters:dex';
 const AUTO_CLOSE_MS = 30000;
@@ -49,7 +58,7 @@ export class Dinodex {
     this.grid.innerHTML = DINOS.map((d) => {
       const ok = found.has(d.letter);
       const label = ok ? d.name : `${d.letter}, still hiding`;
-      return `<button type="button" class="dex-slot ${ok ? 'found' : 'locked'}" data-letter="${d.letter}" aria-label="${label}"><div class="mini">${spriteOr(`dino_${d.id}_card`, dinoSVG(d), '')}</div><b>${this.hooks.cased(d.letter)}</b></button>`;
+      return `<button type="button" class="dex-slot ${ok ? 'found' : 'locked'}" data-letter="${d.letter}" aria-label="${label}"><div class="mini">${cardArt(d, '')}</div><b>${this.hooks.cased(d.letter)}</b></button>`;
     }).join('');
     this.grid.querySelectorAll<HTMLElement>('.dex-slot').forEach((b) =>
       b.addEventListener('click', () => this.show(b.dataset.letter ?? 'A')),
@@ -75,7 +84,7 @@ export class Dinodex {
 
     const d = dinoFor(letter);
     audio.play('ui_page_turn');
-    this.card.innerHTML = `<div class="big-letter">${letter}<span style="color:#6b6b7a;font-size:.7em"> ${letter.toLowerCase()}</span></div><div class="big-dino">${spriteOr(`dino_${d.id}_card`, dinoSVG(d), d.name)}</div><div class="name">${d.name}</div><div class="sayit">${d.sayIt}</div><div class="fact">“${d.fact}”</div>`;
+    this.card.innerHTML = `<div class="big-letter">${letter}<span style="color:#6b6b7a;font-size:.7em"> ${letter.toLowerCase()}</span></div><div class="big-dino">${cardArt(d, d.name)}</div><div class="name">${d.name}</div><div class="sayit">${d.sayIt}</div><div class="fact">“${d.fact}”</div>`;
     this.card.hidden = false;
     this.card.onclick = () => {
       this.card.hidden = true;
