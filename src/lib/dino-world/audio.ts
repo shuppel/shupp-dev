@@ -28,6 +28,7 @@ export interface AudioSettings {
 /** Cues with more than one recorded take: each play picks one at random. */
 const TAKES: Record<string, string[]> = {
   sfx_roar_large: ['sfx_roar_large', 'sfx_roar_large_2'],
+  sfx_note_p: ['sfx_note_p', 'sfx_note_p_2'],
   ui_dinodex_open: ['ui_dinodex_open', 'ui_dinodex_open_2'],
 };
 

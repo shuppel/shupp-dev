@@ -36,6 +36,7 @@ export const RECORDED: ReadonlySet<string> = new Set<string>([
   'amb_meadow', 'amb_fern_forest', 'amb_river_delta', 'amb_volcano_ridge', 'amb_canyon_nest',
   'ui_start', 'ui_dinodex_open', 'ui_dinodex_close', 'ui_page_turn', 'ui_card_tap', 'ui_grownup_hold', 'ui_grownup_open', 'ui_toggle', 'ui_dinodex_open_2',
   'vo_title', 'vo_intro', 'vo_welcome_back',
+  'sfx_note_a', 'sfx_note_b', 'sfx_note_c', 'sfx_note_d', 'sfx_note_e', 'sfx_note_f', 'sfx_note_g', 'sfx_note_h', 'sfx_note_i', 'sfx_note_j', 'sfx_note_k', 'sfx_note_l', 'sfx_note_m', 'sfx_note_n', 'sfx_note_o', 'sfx_note_p', 'sfx_note_q', 'sfx_note_r', 'sfx_note_s', 'sfx_note_t', 'sfx_note_u', 'sfx_note_v', 'sfx_note_w', 'sfx_note_x', 'sfx_note_y', 'sfx_note_z', 'sfx_note_p_2',
   'sfx_roar_small', 'sfx_roar_medium', 'sfx_roar_large', 'sfx_roar_large_2', 'sfx_roar_huge', 'sfx_toot', 'sfx_bubble_burst',
   'sfx_giggle_wiggle', 'sfx_bush_rustle', 'sfx_bush_poof', 'sfx_reveal_tada', 'sfx_egg_fly', 'sfx_egg_land', 'sfx_egg_hatch', 'sfx_stone_light', 'sfx_footstep_explorer', 'sfx_footstep_small', 'sfx_footstep_medium', 'sfx_footstep_large', 'sfx_footstep_huge', 'sfx_zone_arrive', 'sfx_confetti', 'sfx_milestone', 'sfx_space_bar', 'sfx_other_key', 'sfx_fly_in', 'sfx_splash', 'sfx_geyser', 'sfx_chick_peep',
 ]);
@@ -66,8 +67,9 @@ for (const z of ZONES) {
 
 // ── Sound effects ────────────────────────────────────────────────────────
 for (const L of LETTERS) {
-  add({ id: `sfx_note_${L.toLowerCase()}`, group: 'sfx', file: `sfx/notes/${L.toLowerCase()}.ogg`, synth: `note:${L}`, when: `Every press of ${L}, right or not (the musical heart of "every key is happy")`, notes: `A single marimba or xylophone note; letters map up a C major pentatonic scale over two octaves, so mashing keys always sounds like music. ${L} is note ${LETTERS.indexOf(L) + 1} of 26.` });
+  add({ id: `sfx_note_${L.toLowerCase()}`, group: 'sfx', file: `sfx/notes/${L.toLowerCase()}.mp3`, synth: `note:${L}`, when: `Every press of ${L}, right or not (the musical heart of "every key is happy")`, notes: `A single marimba or xylophone note; letters map up a C major pentatonic scale over two octaves, so mashing keys always sounds like music. ${L} is note ${LETTERS.indexOf(L) + 1} of 26.` });
 }
+add({ id: 'sfx_note_p_2', group: 'sfx', file: 'sfx/notes/p_2.mp3', synth: 'note:P', when: 'Every press of P (second take, picked at random with sfx_note_p)', notes: 'The P note, a second variation.' });
 const sfx: [string, string, string, string][] = [
   ['sfx_correct', 'correct:', 'Right key pressed for the dinosaur on screen', 'Rising three-note chime plus a sparkle tail. Under 1 s. The happiest sound in the game.'],
   ['sfx_letter_pop', 'pop:', 'A letter bubble pops out of the pressed key and floats up', 'Soft bubbly "bloop". Under 0.3 s. Plays a lot, so it must never get annoying.'],
