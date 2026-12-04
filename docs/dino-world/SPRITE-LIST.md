@@ -4,14 +4,14 @@ Every sprite, animation, background and interface piece the game needs.
 Generated from `src/lib/dino-world/sprites.ts` by `npm run dino:lists`;
 edit that file, not this one.
 
-**Total: 240 files, 1381 animation frames. Delivered: 209.** The explorer: 2 · The 26 dinosaurs: 104 · World and backgrounds: 44 · Props: 36 · Effects: 16 · Interface: 15 · Dinodex: 7 · Space map: 15 · Type: 1.
+**Total: 240 files, 1381 animation frames. Delivered: 211.** The explorer: 2 · The 26 dinosaurs: 104 · World and backgrounds: 44 · Props: 36 · Effects: 16 · Interface: 15 · Dinodex: 7 · Space map: 15 · Type: 1.
 
 ## Still needed
 
-31 files are not delivered yet (or were delivered but can't be used; see their notes):
+30 files are not delivered yet (or were delivered but can't be used; see their notes):
 
 - **The 26 dinosaurs:** `dino_ankylosaurus_card`
-- **World and backgrounds:** `river_delta_fore_left`, `river_delta_flyer`, `volcano_ridge_fore_left`, `volcano_ridge_flyer`, `canyon_nest_props`, `canyon_nest_fore_left`, `canyon_nest_flyer`, `cloud_set`
+- **World and backgrounds:** `river_delta_fore_left`, `river_delta_flyer`, `volcano_ridge_flyer`, `canyon_nest_props`, `canyon_nest_fore_left`, `canyon_nest_flyer`, `cloud_set`
 - **Effects:** `fx_confetti`
 - **Dinodex:** `dex_journal`, `dex_page`, `dex_holo_base`, `dex_buttons`, `dex_stamp`, `dex_complete_banner`
 - **Space map:** `map_space_bg`, `map_stars_far`, `map_nebula`, `map_stars_near`, `map_dino_planet`, `map_zone_pins`, `map_route`, `map_astro_marker`, `map_crescent`, `map_moon`, `map_comet`, `map_frame`, `map_open_close`, `ui_map_button`, `ui_map_close`
@@ -210,7 +210,7 @@ Five zones in trail order, each with a parallax set, plus the title screen.
 | `volcano_ridge_near` | `scenes/volcano_ridge/near.png` | 2000 × 600, tiles horizontally | static | **Delivered.** Volcano Ridge near layer (scrolls at 0.45×): warm rocks and boulders |
 | `volcano_ridge_ground` | `scenes/volcano_ridge/ground.png` | 512 × 360, tiles horizontally | static | **Delivered.** Volcano Ridge ground strip under the trail with a dirt path through it. |
 | `volcano_ridge_props` | `scenes/volcano_ridge/props.png` | a strip of 5–6 separate props on transparency (any size; I pack them) | static | **Delivered.** Volcano Ridge small trail props: boulder, steam vent (uses fx_steam), crystal rock, warm puddle, fossil footprint, cactus-like cycad. A butterfly or other flyer in the strip becomes the zone's flyer. |
-| `volcano_ridge_fore_left` | `scenes/volcano_ridge/fore.png` | one wide plate (about 2172 × 724) with a plant cluster in each bottom corner | static | Volcano Ridge foreground corners, drawn in front of everything. Keep each corner under a third of the width so Astro stays clear. I split it into fore_left and fore_right. |
+| `volcano_ridge_fore_left` | `scenes/volcano_ridge/fore.png` | one wide plate (about 2172 × 724) with a plant cluster in each bottom corner | static | **Delivered.** Volcano Ridge foreground corners, drawn in front of everything. Keep each corner under a third of the width so Astro stays clear. I split it into fore_left and fore_right. |
 | `volcano_ridge_flyer` | `scenes/volcano_ridge/flyer.png` | 160 × 160, 1 pose | static | Volcano Ridge small sky flyer (butterfly, dragonfly…) that drifts across the scene. I make the wing flap. |
 | `volcano_ridge_banner` | `scenes/volcano_ridge/banner.png` | 1200 × 240 | static | **Delivered.** Zone banner art for "Volcano Ridge" arrival (the name is drawn as text on top). |
 | `canyon_nest_sky` | `scenes/canyon_nest/sky.png` | 1920 × 1080 (1672 × 941 is fine) | static | **Delivered.** Canyon Nest sky (letters UVWXYZ). Static, does not scroll. Placeholder colours #ee8a8a → #ffd9b3. |
