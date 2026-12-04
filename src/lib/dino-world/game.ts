@@ -349,10 +349,10 @@ class Game {
       const art = meta(`dino_${d.id}_sheet`);
       // Small sheets have empty space on top, so a sprite may be lifted (negative) to peek.
       const hide = art ? (bushTop - 0.13 - (art.top ?? 0)) * h : Math.max(0, bushTop - 0.2 - HEAD_TOP[d.body]) * h;
-      spot.style.setProperty('--hide-y', `${hide}px`);
-      spot.innerHTML =
-        `<div class="dino" style="width:${w}px;height:${h}px">${dinoHTML(d, w, h)}</div>` +
-        `<div class="bush" style="width:${bushW}px;height:${bushH}px;left:${(w - bushW) / 2}px">${bushSVG(z.near)}</div>`;
+      // Painted bushes dip in the middle; small dinosaurs would show whole there, so sink them a little.
+      const dip = has(`${z.id}_bush`) && d.size === 'small' ? bushH * 0.2 : 0;
+      spot.style.setProperty('--hide-y', `${hide + dip}px`);
+      spot.innerHTML = `<div class="dino" style="width:${w}px;height:${h}px">${dinoHTML(d, w, h)}</div>` + this.bushHTML(z, w, bushW, bushH);
       if (this.progress.found.includes(l)) {
         spot.classList.add('done');
         stone.classList.add('lit');
@@ -675,6 +675,7 @@ class Game {
     this.idleWait = 8000;
     const spot = this.spot(l);
     spot.querySelector('.bush')?.classList.add('rustle');
+    play(spot.querySelector('.bush-art'), 'rustle', 'sway');
     setTimeout(() => spot.querySelector('.bush')?.classList.remove('rustle'), 600);
     audio.play('sfx_bush_rustle');
     this.showPrompt(l);
@@ -800,6 +801,7 @@ class Game {
     const spot = this.spots.get(this.target());
     if (!spot) return;
     replay(spot, 'giggle');
+    play(spot.querySelector('.bush-art'), 'rustle', 'sway');
     replay(this.explorer, 'giggle');
     audio.play('sfx_giggle_wiggle');
     if (Math.random() < 0.3) void audio.say(`vo_hiding_${dinoFor(this.target()).id}`, 0);
@@ -930,6 +932,26 @@ class Game {
     spot.classList.add('done');
     play(spot, 'idle');
     (spot.querySelector('.bush') as HTMLElement).style.display = 'none';
+  }
+
+  /**
+   * The zone's hiding bush, swaying, and its strip of front leaves, which stays
+   * at the dinosaur's feet after the bush poofs. The placeholder bush otherwise.
+   */
+  bushHTML(z: Zone, w: number, bushW: number, bushH: number): string {
+    const id = `${z.id}_bush`;
+    const m = meta(id);
+    if (!m) return `<div class="bush" style="width:${bushW}px;height:${bushH}px;left:${(w - bushW) / 2}px">${bushSVG(z.near)}</div>`;
+    // The sheet has room on top for flying leaves: the body fills the bottom of the cell.
+    const eh = bushH / (1 - (m.top ?? 0));
+    const ew = (eh * m.cell[0]) / m.cell[1];
+    let html = `<div class="bush art" style="width:${ew}px;height:${eh}px;left:${(w - ew) / 2}px">${sheetHTML(id, 'sway', 'bush-art')}</div>`;
+    const fm = meta(`${id}_front`);
+    if (fm) {
+      const fw = ew * 1.08, fh = (fw * fm.cell[1]) / fm.cell[0];
+      html += `<div class="bush-front" style="width:${fw}px;height:${fh}px;left:${(w - fw) / 2}px;${cellStyle(`${id}_front`)}"></div>`;
+    }
+    return html;
   }
 
   /** A finale dinosaur: its head icon when delivered. */

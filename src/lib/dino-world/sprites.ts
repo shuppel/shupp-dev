@@ -110,7 +110,10 @@ add({ id: 'pterosaur_flyby', group: 'world', file: 'scenes/shared/pterosaur.png'
 add({ id: 'cloud_set', group: 'world', file: 'scenes/shared/clouds.png', size: '512 × 256 per cell, 4 cells', notes: 'Soft clouds that drift slowly across the sky in every zone.' });
 
 // ── Props ────────────────────────────────────────────────────────────────
-add({ id: 'hide_bush', group: 'prop', file: 'props/hide_bush.png', size: '880 × 520 per frame (scaled per dinosaur size)', notes: 'The bush each dinosaur hides behind, with a few flowers. Also drawn tinted per zone. Must be solid: the first delivery was a hollow arch the dinosaur showed through, so the game still draws the placeholder.', anims: [a('idle', 1, true, 'Still'), a('rustle', 4, false, 'Shakes when a different key is pressed'), a('poof', 6, false, 'Bursts into leaves when the dinosaur jumps out')] });
+ZONES.forEach((z) => {
+  add({ id: `${z.id}_bush`, group: 'prop', file: `props/bushes/${z.id}_bush.png`, size: '3 × 2 frames, about 500 × 350 each', notes: `${z.name} hiding bush: solid, dipped in the middle where the head peeks. Top row sways (3 frames); bottom row rustles: squash, leaves fly, settle.`, anims: [a('sway', 3, true, 'Gentle sway'), a('rustle', 3, false, 'Squash, bounce with leaves, settle')] });
+  add({ id: `${z.id}_bush_front`, group: 'prop', file: `props/bushes/${z.id}_front.png`, size: 'about 1200 × 160-220', notes: `${z.name} strip of front leaves at the bush's base. It stays at the dinosaur's feet after the bush poofs.` });
+});
 for (const L of LETTERS) {
   add({ id: `stone_${L.toLowerCase()}`, group: 'prop', file: `props/stones/${L.toLowerCase()}.png`, size: '180 × 200, 2 states', notes: `Carved trail stone with "${L}". Dim until ${L} is found, then lit with a warm glow. (Or draw one blank stone and print the letter at runtime.)` });
 }

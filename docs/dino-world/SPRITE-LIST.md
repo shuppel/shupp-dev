@@ -4,15 +4,14 @@ Every sprite, animation, background and interface piece the game needs.
 Generated from `src/lib/dino-world/sprites.ts` by `npm run dino:lists`;
 edit that file, not this one.
 
-**Total: 221 files, 1362 animation frames. Delivered: 193.** The explorer: 2 · The 26 dinosaurs: 104 · World and backgrounds: 34 · Props: 27 · Effects: 16 · Interface: 15 · Dinodex: 7 · Space map: 15 · Type: 1.
+**Total: 230 files, 1381 animation frames. Delivered: 203.** The explorer: 2 · The 26 dinosaurs: 104 · World and backgrounds: 34 · Props: 36 · Effects: 16 · Interface: 15 · Dinodex: 7 · Space map: 15 · Type: 1.
 
 ## Still needed
 
-26 files are not delivered yet (or were delivered but can't be used; see their notes):
+25 files are not delivered yet (or were delivered but can't be used; see their notes):
 
 - **The 26 dinosaurs:** `dino_ankylosaurus_card`
 - **World and backgrounds:** `canyon_nest_props`, `cloud_set`
-- **Props:** `hide_bush`
 - **Effects:** `fx_confetti`
 - **Dinodex:** `dex_journal`, `dex_page`, `dex_holo_base`, `dex_buttons`, `dex_stamp`, `dex_complete_banner`
 - **Space map:** `map_space_bg`, `map_stars_far`, `map_nebula`, `map_stars_near`, `map_dino_planet`, `map_zone_pins`, `map_route`, `map_astro_marker`, `map_crescent`, `map_moon`, `map_comet`, `map_frame`, `map_open_close`, `ui_map_button`, `ui_map_close`
@@ -216,13 +215,22 @@ Five zones in trail order, each with a parallax set, plus the title screen.
 | `pterosaur_flyby` | `scenes/shared/pterosaur.png` | 192 × 128 per frame | flap (6, loop): Glides across left to right | **Delivered.** Ambient flier across the sky. |
 | `cloud_set` | `scenes/shared/clouds.png` | 512 × 256 per cell, 4 cells | static | Soft clouds that drift slowly across the sky in every zone. |
 
-## Props (27)
+## Props (36)
 
 Things on the trail.
 
 | Id | File | Size | Animations | Notes |
 | --- | --- | --- | --- | --- |
-| `hide_bush` | `props/hide_bush.png` | 880 × 520 per frame (scaled per dinosaur size) | idle (1, loop): Still<br>rustle (4): Shakes when a different key is pressed<br>poof (6): Bursts into leaves when the dinosaur jumps out | The bush each dinosaur hides behind, with a few flowers. Also drawn tinted per zone. Must be solid: the first delivery was a hollow arch the dinosaur showed through, so the game still draws the placeholder. |
+| `meadow_bush` | `props/bushes/meadow_bush.png` | 3 × 2 frames, about 500 × 350 each | sway (3, loop): Gentle sway<br>rustle (3): Squash, bounce with leaves, settle | **Delivered.** Sunny Meadow hiding bush: solid, dipped in the middle where the head peeks. Top row sways (3 frames); bottom row rustles: squash, leaves fly, settle. |
+| `meadow_bush_front` | `props/bushes/meadow_front.png` | about 1200 × 160-220 | static | **Delivered.** Sunny Meadow strip of front leaves at the bush's base. It stays at the dinosaur's feet after the bush poofs. |
+| `fern_forest_bush` | `props/bushes/fern_forest_bush.png` | 3 × 2 frames, about 500 × 350 each | sway (3, loop): Gentle sway<br>rustle (3): Squash, bounce with leaves, settle | **Delivered.** Fern Forest hiding bush: solid, dipped in the middle where the head peeks. Top row sways (3 frames); bottom row rustles: squash, leaves fly, settle. |
+| `fern_forest_bush_front` | `props/bushes/fern_forest_front.png` | about 1200 × 160-220 | static | **Delivered.** Fern Forest strip of front leaves at the bush's base. It stays at the dinosaur's feet after the bush poofs. |
+| `river_delta_bush` | `props/bushes/river_delta_bush.png` | 3 × 2 frames, about 500 × 350 each | sway (3, loop): Gentle sway<br>rustle (3): Squash, bounce with leaves, settle | **Delivered.** River Delta hiding bush: solid, dipped in the middle where the head peeks. Top row sways (3 frames); bottom row rustles: squash, leaves fly, settle. |
+| `river_delta_bush_front` | `props/bushes/river_delta_front.png` | about 1200 × 160-220 | static | **Delivered.** River Delta strip of front leaves at the bush's base. It stays at the dinosaur's feet after the bush poofs. |
+| `volcano_ridge_bush` | `props/bushes/volcano_ridge_bush.png` | 3 × 2 frames, about 500 × 350 each | sway (3, loop): Gentle sway<br>rustle (3): Squash, bounce with leaves, settle | **Delivered.** Volcano Ridge hiding bush: solid, dipped in the middle where the head peeks. Top row sways (3 frames); bottom row rustles: squash, leaves fly, settle. |
+| `volcano_ridge_bush_front` | `props/bushes/volcano_ridge_front.png` | about 1200 × 160-220 | static | **Delivered.** Volcano Ridge strip of front leaves at the bush's base. It stays at the dinosaur's feet after the bush poofs. |
+| `canyon_nest_bush` | `props/bushes/canyon_nest_bush.png` | 3 × 2 frames, about 500 × 350 each | sway (3, loop): Gentle sway<br>rustle (3): Squash, bounce with leaves, settle | **Delivered.** Canyon Nest hiding bush: solid, dipped in the middle where the head peeks. Top row sways (3 frames); bottom row rustles: squash, leaves fly, settle. |
+| `canyon_nest_bush_front` | `props/bushes/canyon_nest_front.png` | about 1200 × 160-220 | static | **Delivered.** Canyon Nest strip of front leaves at the bush's base. It stays at the dinosaur's feet after the bush poofs. |
 | `stone_a` | `props/stones/a.png` | 180 × 200, 2 states | static | **Delivered.** Carved trail stone with "A". Dim until A is found, then lit with a warm glow. (Or draw one blank stone and print the letter at runtime.) |
 | `stone_b` | `props/stones/b.png` | 180 × 200, 2 states | static | **Delivered.** Carved trail stone with "B". Dim until B is found, then lit with a warm glow. (Or draw one blank stone and print the letter at runtime.) |
 | `stone_c` | `props/stones/c.png` | 180 × 200, 2 states | static | **Delivered.** Carved trail stone with "C". Dim until C is found, then lit with a warm glow. (Or draw one blank stone and print the letter at runtime.) |

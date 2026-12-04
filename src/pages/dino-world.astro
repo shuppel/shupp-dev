@@ -187,6 +187,8 @@ const description =
     .dino { position: absolute; left: 0; bottom: 0; transform-origin: 50% 100%; }
     .dino .body { transform-origin: 50% 95%; }
     .bush { position: absolute; bottom: -10px; transform-origin: 50% 100%; cursor: pointer; }
+    .bush.art .bush-art { position: absolute; inset: 0; background-repeat: no-repeat; }
+    .bush-front { position: absolute; bottom: -16px; pointer-events: none; z-index: 2; }
     .spot.hiding .dino { transform: translateY(var(--hide-y)); transition: transform .5s ease; }
     .spot.hiding .dino .body { animation: peek 2.6s ease-in-out infinite; }
     .spot.giggle .dino .body { animation: giggle .5s ease-in-out; }
