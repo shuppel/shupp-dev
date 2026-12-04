@@ -418,11 +418,13 @@ fn room_dest(go: RoomGo) -> Option<&'static str> {
 }
 
 /// Destinations on the atlas, positions from the art pack's destinations.json.
-const DESTS: [(&str, Vec2); 4] = [
+/// Dino World sits in the empty upper right and opens the Dino Letters game.
+const DESTS: [(&str, Vec2); 5] = [
     ("work", Vec2::new(140.0, 137.0)),
     ("about", Vec2::new(326.0, 85.0)),
     ("writing", Vec2::new(473.0, 180.0)),
     ("contact", Vec2::new(270.0, 256.0)),
+    ("dino", Vec2::new(560.0, 105.0)),
 ];
 
 // ---------------------------------------------------------------------------
@@ -784,6 +786,12 @@ fn handle_request(mut game: ResMut<Game>, mut ui: ResMut<Ui>, registry: Res<Regi
                 }
                 ui.dialogue = Some(Dialogue { lines, idx: 0, shown: 0.0, after: Some(Request::Terminal("contact".into())) });
                 game.mode = Mode::Dialogue;
+            }
+            // Dino World is its own game: open it on the web.
+            "dino" => {
+                game.mark_visited("dino");
+                bridge::emit("open", &registry.dest("dino").href);
+                game.mode = Mode::Explore;
             }
             _ => game.mode = Mode::Explore,
         },
