@@ -4,11 +4,11 @@ Every music cue, ambience loop, sound effect and voice line the game plays.
 Generated from `src/lib/dino-world/sounds.ts` by `npm run dino:lists`; edit
 that file, not this one.
 
-**Total: 367 files.** Music: 9 · Ambience: 5 · Sound effects: 56 · Interface: 8 · Voice lines: 289.
+**Total: 367 files. Delivered: 8.** Music: 9 · Ambience: 5 · Sound effects: 56 · Interface: 8 · Voice lines: 289.
 
 ## Delivery
 
-- Format: OGG Vorbis (plus an M4A copy for older Safari if convenient), 44.1 kHz.
+- Format: MP3 (192 kbps is fine) or OGG Vorbis, 44.1 kHz.
   Mono for effects and voice, stereo for music and ambience.
 - Loudness: voice around −16 LUFS, effects peaking no higher than −6 dBFS,
   music around −20 LUFS. A toddler may have their ear next to the speaker:
@@ -25,14 +25,14 @@ Loops unless noted. All music sits in C major (or a pentatonic-friendly key) so 
 | Id | File | When | Direction |
 | --- | --- | --- | --- |
 | `music_title` | `music/title.ogg` (loop) | Title screen, until the first key press | Bright, bouncy, 100 to 110 BPM, marimba, ukulele and soft kick. 30 to 45 s seamless loop. Nothing sudden or loud; a toddler may be right next to the speaker. |
-| `music_meadow` | `music/meadow.ogg` (loop) | Walking and playing in Sunny Meadow (letters A, B, C, D, E) | Sunny, skipping theme on ukulele and glockenspiel, 104 BPM, C major. The main theme. 60 s loop. |
-| `music_fern_forest` | `music/fern_forest.ogg` (loop) | Walking and playing in Fern Forest (letters F, G, H, I, J) | Same theme, softer: kalimba, shakers, wood blocks, 96 BPM. 60 s loop. |
-| `music_river_delta` | `music/river_delta.ogg` (loop) | Walking and playing in River Delta (letters K, L, M, N, O) | Same theme, flowing: harp or plucked strings, water-drop percussion, 92 BPM. 60 s loop. |
-| `music_volcano_ridge` | `music/volcano_ridge.ogg` (loop) | Walking and playing in Volcano Ridge (letters P, Q, R, S, T) | Same theme, warm and adventurous: low marimba, tom drums (gentle), 100 BPM. Exciting, never scary. 60 s loop. |
-| `music_canyon_nest` | `music/canyon_nest.ogg` (loop) | Walking and playing in Canyon Nest (letters U, V, W, X, Y, Z) | Same theme, golden-hour: whistles, acoustic guitar, hand claps, 108 BPM, building toward the finale. 60 s loop. |
-| `music_free_play` | `music/free_play.ogg` (loop) | Free Play mode (every letter calls its dinosaur) | Gentle, open groove with lots of space, so the per-letter notes played on top always sit in key (C major pentatonic). 60 s loop. |
-| `music_dinodex` | `music/dinodex.ogg` (loop) | While the Dinodex book is open (ducks the zone music) | Quiet music box or celesta version of the main theme. 20 s loop. |
-| `music_celebration` | `music/celebration.ogg` | All 26 dinosaurs found | Big happy 12 to 15 s parade fanfare with dinosaur stomps on the beat; ends on a held chord that can fade into Free Play music. |
+| `music_meadow` | `music/meadow.mp3` (loop) | Walking and playing in Sunny Meadow (letters A, B, C, D, E) | **Delivered.** Sunny, skipping theme on ukulele and glockenspiel, 104 BPM, C major. The main theme. 60 s loop. |
+| `music_fern_forest` | `music/fern_forest.mp3` (loop) | Walking and playing in Fern Forest (letters F, G, H, I, J) | **Delivered.** Same theme, softer: kalimba, shakers, wood blocks, 96 BPM. 60 s loop. |
+| `music_river_delta` | `music/river_delta.mp3` (loop) | Walking and playing in River Delta (letters K, L, M, N, O) | **Delivered.** Same theme, flowing: harp or plucked strings, water-drop percussion, 92 BPM. 60 s loop. |
+| `music_volcano_ridge` | `music/volcano_ridge.mp3` (loop) | Walking and playing in Volcano Ridge (letters P, Q, R, S, T) | **Delivered.** Same theme, warm and adventurous: low marimba, tom drums (gentle), 100 BPM. Exciting, never scary. 60 s loop. |
+| `music_canyon_nest` | `music/canyon_nest.mp3` (loop) | Walking and playing in Canyon Nest (letters U, V, W, X, Y, Z) | **Delivered.** Same theme, golden-hour: whistles, acoustic guitar, hand claps, 108 BPM, building toward the finale. 60 s loop. |
+| `music_free_play` | `music/free_play.mp3` (loop) | Free Play mode (every letter calls its dinosaur) | **Delivered.** Gentle, open groove with lots of space, so the per-letter notes played on top always sit in key (C major pentatonic). 60 s loop. |
+| `music_dinodex` | `music/dinodex.mp3` (loop) | While the Dinodex book is open (replaces the zone music) | **Delivered.** Quiet music box or celesta version of the main theme. 20 s loop. |
+| `music_celebration` | `music/celebration.mp3` | All 26 dinosaurs found | **Delivered.** Big happy 12 to 15 s parade fanfare with dinosaur stomps on the beat; ends on a held chord that can fade into Free Play music. |
 
 ## Ambience (5)
 

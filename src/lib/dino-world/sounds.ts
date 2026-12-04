@@ -30,7 +30,10 @@ export interface SoundCue {
 }
 
 /** Cue ids that have a delivered recording in public/dino-world/audio/. */
-export const RECORDED: ReadonlySet<string> = new Set<string>([]);
+export const RECORDED: ReadonlySet<string> = new Set<string>([
+  'music_meadow', 'music_fern_forest', 'music_river_delta', 'music_volcano_ridge', 'music_canyon_nest',
+  'music_free_play', 'music_dinodex', 'music_celebration',
+]);
 
 const cues: SoundCue[] = [];
 const add = (c: SoundCue) => cues.push(c);
@@ -38,11 +41,11 @@ const add = (c: SoundCue) => cues.push(c);
 // ── Music ────────────────────────────────────────────────────────────────
 add({ id: 'music_title', group: 'music', file: 'music/title.ogg', loop: true, synth: 'music:title', when: 'Title screen, until the first key press', notes: 'Bright, bouncy, 100 to 110 BPM, marimba, ukulele and soft kick. 30 to 45 s seamless loop. Nothing sudden or loud; a toddler may be right next to the speaker.' });
 for (const z of ZONES) {
-  add({ id: `music_${z.id}`, group: 'music', file: `music/${z.id}.ogg`, loop: true, synth: `music:${z.id}`, when: `Walking and playing in ${z.name} (letters ${z.letters.split('').join(', ')})`, notes: zoneMusicNotes(z.id) });
+  add({ id: `music_${z.id}`, group: 'music', file: `music/${z.id}.mp3`, loop: true, synth: `music:${z.id}`, when: `Walking and playing in ${z.name} (letters ${z.letters.split('').join(', ')})`, notes: zoneMusicNotes(z.id) });
 }
-add({ id: 'music_free_play', group: 'music', file: 'music/free_play.ogg', loop: true, synth: 'music:free', when: 'Free Play mode (every letter calls its dinosaur)', notes: 'Gentle, open groove with lots of space, so the per-letter notes played on top always sit in key (C major pentatonic). 60 s loop.' });
-add({ id: 'music_dinodex', group: 'music', file: 'music/dinodex.ogg', loop: true, synth: 'music:dinodex', when: 'While the Dinodex book is open (ducks the zone music)', notes: 'Quiet music box or celesta version of the main theme. 20 s loop.' });
-add({ id: 'music_celebration', group: 'music', file: 'music/celebration.ogg', synth: 'music:celebration', when: 'All 26 dinosaurs found', notes: 'Big happy 12 to 15 s parade fanfare with dinosaur stomps on the beat; ends on a held chord that can fade into Free Play music.' });
+add({ id: 'music_free_play', group: 'music', file: 'music/free_play.mp3', loop: true, synth: 'music:free', when: 'Free Play mode (every letter calls its dinosaur)', notes: 'Gentle, open groove with lots of space, so the per-letter notes played on top always sit in key (C major pentatonic). 60 s loop.' });
+add({ id: 'music_dinodex', group: 'music', file: 'music/dinodex.mp3', loop: true, synth: 'music:dinodex', when: 'While the Dinodex book is open (replaces the zone music)', notes: 'Quiet music box or celesta version of the main theme. 20 s loop.' });
+add({ id: 'music_celebration', group: 'music', file: 'music/celebration.mp3', synth: 'music:celebration', when: 'All 26 dinosaurs found', notes: 'Big happy 12 to 15 s parade fanfare with dinosaur stomps on the beat; ends on a held chord that can fade into Free Play music.' });
 
 // ── Ambience ─────────────────────────────────────────────────────────────
 const ambience: Record<string, string> = {

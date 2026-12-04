@@ -2,7 +2,7 @@
 // so the docs can never drift from what the game actually plays and draws.
 //   npm run dino:lists
 import { writeFileSync } from 'node:fs';
-import { SOUNDS, type SoundGroup } from '../src/lib/dino-world/sounds';
+import { RECORDED, SOUNDS, type SoundGroup } from '../src/lib/dino-world/sounds';
 import { DELIVERED, SPRITES, type SpriteGroup } from '../src/lib/dino-world/sprites';
 
 const esc = (s: string) => s.replace(/\|/g, '\\|');
@@ -21,11 +21,11 @@ Every music cue, ambience loop, sound effect and voice line the game plays.
 Generated from \`src/lib/dino-world/sounds.ts\` by \`npm run dino:lists\`; edit
 that file, not this one.
 
-**Total: ${SOUNDS.length} files.** ${soundGroups.map(([g, t]) => `${t}: ${SOUNDS.filter((c) => c.group === g).length}`).join(' · ')}.
+**Total: ${SOUNDS.length} files. Delivered: ${RECORDED.size}.** ${soundGroups.map(([g, t]) => `${t}: ${SOUNDS.filter((c) => c.group === g).length}`).join(' · ')}.
 
 ## Delivery
 
-- Format: OGG Vorbis (plus an M4A copy for older Safari if convenient), 44.1 kHz.
+- Format: MP3 (192 kbps is fine) or OGG Vorbis, 44.1 kHz.
   Mono for effects and voice, stereo for music and ambience.
 - Loudness: voice around −16 LUFS, effects peaking no higher than −6 dBFS,
   music around −20 LUFS. A toddler may have their ear next to the speaker:
@@ -41,10 +41,10 @@ for (const [g, title, intro] of soundGroups) {
   s += `## ${title} (${list.length})\n\n${intro}\n\n`;
   if (g === 'voice') {
     s += '| Id | File | Words | When | Direction |\n| --- | --- | --- | --- | --- |\n';
-    for (const c of list) s += `| \`${c.id}\` | \`${c.file}\` | ${esc(c.text ?? '')} | ${esc(c.when)} | ${esc(c.notes)} |\n`;
+    for (const c of list) s += `| \`${c.id}\` | \`${c.file}\` | ${esc(c.text ?? '')} | ${esc(c.when)} | ${RECORDED.has(c.id) ? '**Delivered.** ' : ''}${esc(c.notes)} |\n`;
   } else {
     s += '| Id | File | When | Direction |\n| --- | --- | --- | --- |\n';
-    for (const c of list) s += `| \`${c.id}\` | \`${c.file}\`${c.loop === true ? ' (loop)' : ''} | ${esc(c.when)} | ${esc(c.notes)} |\n`;
+    for (const c of list) s += `| \`${c.id}\` | \`${c.file}\`${c.loop === true ? ' (loop)' : ''} | ${esc(c.when)} | ${RECORDED.has(c.id) ? '**Delivered.** ' : ''}${esc(c.notes)} |\n`;
   }
   s += '\n';
 }

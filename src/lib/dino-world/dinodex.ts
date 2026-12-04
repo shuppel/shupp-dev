@@ -38,6 +38,8 @@ export class Dinodex {
   private dots = byId('dexDots');
   private closeTimer = 0;
   private current = 'A';
+  /** The music to go back to when the book closes. */
+  private zoneMusic = '';
 
   constructor(private hooks: DinodexHooks) {
     byId('dexClose').addEventListener('click', () => this.close());
@@ -65,7 +67,8 @@ export class Dinodex {
   open(): void {
     if (this.isOpen) return;
     audio.play('ui_dinodex_open');
-    audio.duck(true);
+    this.zoneMusic = audio.currentMusic;
+    audio.music('music_dinodex');
     const found = this.found();
     this.current = found.length ? found[found.length - 1] : 'A';
     this.el.hidden = false;
@@ -127,7 +130,7 @@ export class Dinodex {
     this.el.hidden = true;
     portrait.hide();
     audio.play('ui_dinodex_close');
-    audio.duck(false);
+    audio.music(this.zoneMusic);
     audio.stopVoice();
     this.hooks.onClose();
   }

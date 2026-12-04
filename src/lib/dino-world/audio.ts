@@ -64,7 +64,13 @@ class DinoAudio {
     this.musicGain.connect(this.master);
     this.pickVoice();
     if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => this.pickVoice();
-    for (const id of RECORDED) void this.load(id);
+    const music = [...RECORDED].filter((id) => id.startsWith('music_'));
+    for (const id of RECORDED) if (!music.includes(id)) void this.load(id);
+    // Music files are big: the current track first, then the rest one at a time.
+    void (async () => {
+      if (this.musicTrack) await this.load(this.musicTrack);
+      for (const id of music) await this.load(id);
+    })();
   }
 
   private pickVoice(): void {
@@ -74,16 +80,39 @@ class DinoAudio {
     this.voiceName = liked.map((n) => voices.find((v) => v.name.includes(n))).find(Boolean) ?? voices[0] ?? null;
   }
 
-  private async load(id: string): Promise<void> {
+  private loading = new Map<string, Promise<void>>();
+
+  private load(id: string): Promise<void> {
     const cue = SOUND_BY_ID.get(id);
-    if (!cue || !this.ctx) return;
-    try {
-      const res = await fetch(BASE + cue.file);
-      if (!res.ok) return;
-      this.buffers.set(id, await this.ctx.decodeAudioData(await res.arrayBuffer()));
-    } catch {
-      /* missing file: the placeholder plays instead */
-    }
+    if (!cue || !this.ctx || this.buffers.has(id)) return Promise.resolve();
+    const running = this.loading.get(id);
+    if (running) return running;
+    const ctx = this.ctx;
+    const p = (async () => {
+      try {
+        const res = await fetch(BASE + cue.file);
+        if (!res.ok) return;
+        this.buffers.set(id, await ctx.decodeAudioData(await res.arrayBuffer()));
+        // A track that was asked for before it arrived starts now, in place of the synth.
+        if (id === this.musicTrack && !this.recordedLoop) this.refreshMusic();
+      } catch {
+        /* missing file: the placeholder plays instead */
+      }
+    })();
+    this.loading.set(id, p);
+    return p;
+  }
+
+  /** Where an MP3 loop really starts and ends: skips the encoder's silent padding so it loops without a gap. */
+  private loopPoints(buf: AudioBuffer): [number, number] {
+    const ch = buf.getChannelData(0);
+    const maxSkip = Math.min(ch.length, Math.round(buf.sampleRate * 0.06));
+    let i = 0;
+    while (i < maxSkip && Math.abs(ch[i]) < 1e-4) i++;
+    const start = i / buf.sampleRate;
+    const whole = Math.round(buf.duration - start);
+    const end = Math.abs(buf.duration - start - whole) < 0.1 ? start + whole : buf.duration;
+    return [start, end];
   }
 
   private playBuffer(id: string, gain = 1, loop = false, dest?: AudioNode): AudioBufferSourceNode | null {
@@ -92,18 +121,24 @@ class DinoAudio {
     const src = this.ctx.createBufferSource();
     src.buffer = buf;
     src.loop = loop;
+    if (loop) [src.loopStart, src.loopEnd] = this.loopPoints(buf);
     const g = this.ctx.createGain();
     g.gain.value = gain;
     src.connect(g).connect(dest ?? this.master);
-    src.start();
+    src.start(0, loop ? src.loopStart : 0);
+    if (loop) this.loopGain.set(src, g);
     return src;
   }
 
   /** Play a sound effect or UI cue by id. */
   play(id: string): void {
     if (!SOUND_BY_ID.has(id)) console.warn('[dino] unknown sound cue', id);
-    if (!this.settings.sound || !this.ctx) return;
-    if (this.playBuffer(id)) return;
+    if (!this.ctx) return;
+    // A one-shot music cue (the celebration) follows the music switch, not the effects one.
+    const isMusic = id.startsWith('music_');
+    if (isMusic ? !this.settings.music : !this.settings.sound) return;
+    if (isMusic && RECORDED.has(id) && !this.buffers.has(id)) void this.load(id);
+    if (this.playBuffer(id, isMusic ? 0.6 : 1, false, isMusic ? (this.musicGain ?? undefined) : undefined)) return;
     const cue = SOUND_BY_ID.get(id);
     if (cue?.synth !== undefined) this.synth(cue.synth);
   }
@@ -196,23 +231,41 @@ class DinoAudio {
     if (id && !SOUND_BY_ID.has(id)) console.warn('[dino] unknown music cue', id);
     if (this.musicTrack === id) return;
     this.musicTrack = id;
-    if (this.recordedLoop) {
-      this.recordedLoop.stop();
-      this.recordedLoop = null;
-    }
+    this.fadeOutLoop();
     if (this.musicTimer !== null) {
       clearInterval(this.musicTimer);
       this.musicTimer = null;
     }
     if (!id || !this.ctx || !this.settings.music) return;
-    const rec = this.playBuffer(id, 0.6, true, this.musicGain ?? undefined);
+    if (RECORDED.has(id) && !this.buffers.has(id)) void this.load(id);
+    const rec = this.playBuffer(id, 0, true, this.musicGain ?? undefined);
     if (rec) {
+      // Crossfade: the old track fades out while this one fades in.
+      const g = this.loopGain.get(rec);
+      g?.gain.setTargetAtTime(0.6, this.ctx.currentTime, 0.35);
       this.recordedLoop = rec;
       return;
     }
     this.musicStep = 0;
     this.nextNoteTime = this.ctx.currentTime + 0.1;
     this.musicTimer = window.setInterval(() => this.scheduleMusic(), 50);
+  }
+
+  private loopGain = new WeakMap<AudioBufferSourceNode, GainNode>();
+
+  private fadeOutLoop(): void {
+    const old = this.recordedLoop;
+    this.recordedLoop = null;
+    if (!old || !this.ctx) return;
+    const g = this.loopGain.get(old);
+    if (!g) return old.stop();
+    g.gain.setTargetAtTime(0, this.ctx.currentTime, 0.3);
+    old.stop(this.ctx.currentTime + 1.5);
+  }
+
+  /** The music cue asked for last, playing or not. */
+  get currentMusic(): string {
+    return this.musicTrack;
   }
 
   /** Lower the music (while a line plays or a book is open). */
