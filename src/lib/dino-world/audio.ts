@@ -40,6 +40,12 @@ class DinoAudio {
   private master: GainNode | null = null;
   private musicGain: GainNode | null = null;
   private ambGain: GainNode | null = null;
+  /** Sound effects and UI cues. */
+  private sfxBus: GainNode | null = null;
+  /** Narrator and dinosaur lines: never ducked. */
+  private voiceBus: GainNode | null = null;
+  /** Everything that is not a voice (music, ambience, effects): ducked while a line plays. */
+  private bed: GainNode | null = null;
   private ambTrack = '';
   private ambLoop: AudioBufferSourceNode | null = null;
   private buffers = new Map<string, AudioBuffer>();
@@ -69,13 +75,29 @@ class DinoAudio {
     this.ctx = new Ctx();
     this.master = this.ctx.createGain();
     this.master.gain.value = 0.8;
-    this.master.connect(this.ctx.destination);
+    // A gentle compressor on the whole mix keeps loud moments (roars, confetti over music) in check.
+    const comp = this.ctx.createDynamicsCompressor();
+    comp.threshold.value = -14;
+    comp.knee.value = 6;
+    comp.ratio.value = 3;
+    comp.attack.value = 0.005;
+    comp.release.value = 0.2;
+    this.master.connect(comp).connect(this.ctx.destination);
+    // The files are loudness-normalized (voice -16 LUFS, effects -19, notes -20, UI -22,
+    // music -16, ambience -21), so these bus levels set the mix: voice on top.
+    this.voiceBus = this.ctx.createGain();
+    this.voiceBus.connect(this.master);
+    this.bed = this.ctx.createGain();
+    this.bed.connect(this.master);
+    this.sfxBus = this.ctx.createGain();
+    this.sfxBus.gain.value = 0.8;
+    this.sfxBus.connect(this.bed);
     this.musicGain = this.ctx.createGain();
     this.musicGain.gain.value = 0.5;
-    this.musicGain.connect(this.master);
+    this.musicGain.connect(this.bed);
     this.ambGain = this.ctx.createGain();
     this.ambGain.gain.value = 0.35;
-    this.ambGain.connect(this.master);
+    this.ambGain.connect(this.bed);
     this.pickVoice();
     if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => this.pickVoice();
     const music = [...RECORDED].filter((id) => id.startsWith('music_'));
@@ -141,7 +163,7 @@ class DinoAudio {
     if (loop) [src.loopStart, src.loopEnd] = this.loopPoints(buf);
     const g = this.ctx.createGain();
     g.gain.value = gain;
-    src.connect(g).connect(dest ?? this.master);
+    src.connect(g).connect(dest ?? this.sfxBus ?? this.master);
     src.start(0, loop ? src.loopStart : 0);
     if (loop) this.loopGain.set(src, g);
     return src;
@@ -197,6 +219,7 @@ class DinoAudio {
     this.cutVoice();
     this.speakingPrio = prio;
     const line = ++this.lineId;
+    this.voiceDuck(true);
 
     return new Promise((resolve) => {
       let done = false;
@@ -204,12 +227,15 @@ class DinoAudio {
         if (done) return;
         done = true;
         // A cut line ends after its successor starts; leave the newer priority alone.
-        if (this.lineId === line) this.speakingPrio = -1;
+        if (this.lineId === line) {
+          this.speakingPrio = -1;
+          this.voiceDuck(false);
+        }
         resolve();
       };
 
       if (buf) {
-        const src = this.playBuffer(id);
+        const src = this.playBuffer(id, 1, false, this.voiceBus ?? undefined);
         if (!src) return finish();
         this.voiceLine = src;
         src.onended = () => {
@@ -242,9 +268,16 @@ class DinoAudio {
 
   stopVoice(): void {
     this.cutVoice();
+    this.voiceDuck(false);
     this.speakingPrio = -1;
     this.lineId++;
     this.seq++;
+  }
+
+  /** Drop music, ambience and effects about 9 dB while a line plays, so the narrator sits on top. */
+  private voiceDuck(on: boolean): void {
+    if (!this.bed || !this.ctx) return;
+    this.bed.gain.setTargetAtTime(on ? 0.35 : 1, this.ctx.currentTime, on ? 0.04 : 0.25);
   }
 
   /** Silence the current line, recorded or synthesized. */
@@ -385,7 +418,7 @@ class DinoAudio {
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(gain, t + 0.01);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g).connect(dest ?? this.master);
+    o.connect(g).connect(dest ?? this.sfxBus ?? this.master);
     o.start(t);
     o.stop(t + dur + 0.05);
   }
@@ -405,7 +438,7 @@ class DinoAudio {
     f.Q.value = q;
     const g = this.ctx.createGain();
     g.gain.value = gain;
-    src.connect(f).connect(g).connect(dest ?? this.master);
+    src.connect(f).connect(g).connect(dest ?? this.sfxBus ?? this.master);
     src.start(t);
   }
 
@@ -431,7 +464,7 @@ class DinoAudio {
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(0.16, t + 0.05);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(f).connect(g).connect(this.master);
+    o.connect(f).connect(g).connect(this.sfxBus ?? this.master);
     o.start(t);
     lfo.start(t);
     o.stop(t + dur + 0.05);
@@ -503,3 +536,5 @@ function pitchFor(id: string): number {
 }
 
 export const audio = new DinoAudio();
+// Dev-only handle for checking the mix from the browser console.
+if (import.meta.env.DEV && typeof window !== 'undefined') (window as unknown as { __dinoAudio?: DinoAudio }).__dinoAudio = audio;
