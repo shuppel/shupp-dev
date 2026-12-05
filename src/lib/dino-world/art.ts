@@ -161,25 +161,6 @@ export function dinoSVG(d: Dino): string {
   return `<svg class="dino-svg" viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse class="shadow" cx="110" cy="153" rx="80" ry="7" fill="#000" opacity=".12"/><g class="body">${s}</g></svg>`;
 }
 
-/** Astro the explorer, placeholder: a round kid in a safari hat holding the Dinodex. */
-export function explorerSVG(): string {
-  return `<svg class="explorer-svg" viewBox="0 0 80 110" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <ellipse cx="40" cy="106" rx="24" ry="4" fill="#000" opacity=".15"/>
-  <g class="leg leg-back"><rect x="30" y="72" width="10" height="30" rx="5" fill="#5b4a3a"/><ellipse cx="33" cy="102" rx="8" ry="4" fill="#3a2e24"/></g>
-  <g class="leg leg-front"><rect x="42" y="72" width="10" height="30" rx="5" fill="#6b5846"/><ellipse cx="45" cy="102" rx="8" ry="4" fill="#3a2e24"/></g>
-  <rect x="22" y="44" width="38" height="36" rx="14" fill="#4f9d7a"/>
-  <path d="M28,46 L50,78" stroke="#8a5a2b" stroke-width="4"/>
-  <rect x="44" y="58" width="18" height="14" rx="3" fill="#c0392b"/><rect x="46" y="60" width="14" height="10" rx="2" fill="#f6e3b4"/>
-  <circle cx="40" cy="30" r="18" fill="#f2c9a0"/>
-  <path d="M18,24 Q40,0 62,24 Z" fill="#d8b36a"/><rect x="14" y="22" width="52" height="6" rx="3" fill="#b8924a"/>
-  <circle cx="34" cy="32" r="3" fill="#2b2b3a"/><circle cx="47" cy="32" r="3" fill="#2b2b3a"/>
-  <circle cx="33" cy="31" r="1" fill="#fff"/><circle cx="46" cy="31" r="1" fill="#fff"/>
-  <ellipse cx="29" cy="38" rx="3.5" ry="2" fill="#ff8fa3" opacity=".6"/><ellipse cx="52" cy="38" rx="3.5" ry="2" fill="#ff8fa3" opacity=".6"/>
-  <path d="M36,39 Q40.5,43 45,39" stroke="#2b2b3a" stroke-width="2" fill="none" stroke-linecap="round"/>
-  <g class="arm"><rect x="54" y="48" width="8" height="22" rx="4" fill="#f2c9a0" transform="rotate(-20 58 50)"/></g>
-</svg>`;
-}
-
 export function bushSVG(hue = '#4caf50'): string {
   const dk = shade(hue, -0.1), lt = shade(hue, 0.08);
   return `<svg class="bush-svg" viewBox="0 0 220 130" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">

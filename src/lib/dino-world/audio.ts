@@ -6,7 +6,7 @@
 // until the first key press or tap, because browsers block sound before that.
 
 import { DINOS, LETTERS } from './dinos';
-import { RECORDED, SOUND_BY_ID } from './sounds';
+import { DINO_TAKES, RECORDED, SOUND_BY_ID } from './sounds';
 
 const BASE = '/dino-world/audio/';
 
@@ -25,12 +25,29 @@ export interface AudioSettings {
   voice: boolean;
 }
 
+/** Cues with more than one recorded take: each play picks one at random. */
+const TAKES: Record<string, string[]> = {
+  sfx_roar_large: ['sfx_roar_large', 'sfx_roar_large_2'],
+  sfx_note_p: ['sfx_note_p', 'sfx_note_p_2'],
+  ui_dinodex_open: ['ui_dinodex_open', 'ui_dinodex_open_2'],
+  ...Object.fromEntries(DINO_TAKES.map((id) => [id, [id, `${id}_2`]])),
+};
+
 type Priority = 0 | 1 | 2 | 3; // 0 chatter, 1 letter, 2 prompt, 3 must-say
 
 class DinoAudio {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private musicGain: GainNode | null = null;
+  private ambGain: GainNode | null = null;
+  /** Sound effects and UI cues. */
+  private sfxBus: GainNode | null = null;
+  /** Narrator and dinosaur lines: never ducked. */
+  private voiceBus: GainNode | null = null;
+  /** Everything that is not a voice (music, ambience, effects): ducked while a line plays. */
+  private bed: GainNode | null = null;
+  private ambTrack = '';
+  private ambLoop: AudioBufferSourceNode | null = null;
   private buffers = new Map<string, AudioBuffer>();
   private musicTimer: number | null = null;
   private musicTrack = '';
@@ -58,13 +75,40 @@ class DinoAudio {
     this.ctx = new Ctx();
     this.master = this.ctx.createGain();
     this.master.gain.value = 0.8;
-    this.master.connect(this.ctx.destination);
+    // A gentle compressor on the whole mix keeps loud moments (roars, confetti over music) in check.
+    const comp = this.ctx.createDynamicsCompressor();
+    comp.threshold.value = -14;
+    comp.knee.value = 6;
+    comp.ratio.value = 3;
+    comp.attack.value = 0.005;
+    comp.release.value = 0.2;
+    this.master.connect(comp).connect(this.ctx.destination);
+    // The files are loudness-normalized (voice -16 LUFS, effects -19, notes -20, UI -22,
+    // music -16, ambience -21), so these bus levels set the mix: voice on top.
+    this.voiceBus = this.ctx.createGain();
+    this.voiceBus.connect(this.master);
+    this.bed = this.ctx.createGain();
+    this.bed.connect(this.master);
+    this.sfxBus = this.ctx.createGain();
+    this.sfxBus.gain.value = 0.8;
+    this.sfxBus.connect(this.bed);
     this.musicGain = this.ctx.createGain();
     this.musicGain.gain.value = 0.5;
-    this.musicGain.connect(this.master);
+    this.musicGain.connect(this.bed);
+    this.ambGain = this.ctx.createGain();
+    this.ambGain.gain.value = 0.35;
+    this.ambGain.connect(this.bed);
     this.pickVoice();
     if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => this.pickVoice();
-    for (const id of RECORDED) void this.load(id);
+    const music = [...RECORDED].filter((id) => id.startsWith('music_'));
+    const amb = [...RECORDED].filter((id) => id.startsWith('amb_'));
+    for (const id of RECORDED) if (!music.includes(id) && !amb.includes(id)) void this.load(id);
+    // Music and ambience files are big: the current ones first, then the rest one at a time.
+    void (async () => {
+      if (this.musicTrack) await this.load(this.musicTrack);
+      if (this.ambTrack) await this.load(this.ambTrack);
+      for (const id of [...music, ...amb]) await this.load(id);
+    })();
   }
 
   private pickVoice(): void {
@@ -74,16 +118,40 @@ class DinoAudio {
     this.voiceName = liked.map((n) => voices.find((v) => v.name.includes(n))).find(Boolean) ?? voices[0] ?? null;
   }
 
-  private async load(id: string): Promise<void> {
+  private loading = new Map<string, Promise<void>>();
+
+  private load(id: string): Promise<void> {
     const cue = SOUND_BY_ID.get(id);
-    if (!cue || !this.ctx) return;
-    try {
-      const res = await fetch(BASE + cue.file);
-      if (!res.ok) return;
-      this.buffers.set(id, await this.ctx.decodeAudioData(await res.arrayBuffer()));
-    } catch {
-      /* missing file: the placeholder plays instead */
-    }
+    if (!cue || !this.ctx || this.buffers.has(id)) return Promise.resolve();
+    const running = this.loading.get(id);
+    if (running) return running;
+    const ctx = this.ctx;
+    const p = (async () => {
+      try {
+        const res = await fetch(BASE + cue.file);
+        if (!res.ok) return;
+        this.buffers.set(id, await ctx.decodeAudioData(await res.arrayBuffer()));
+        // A track that was asked for before it arrived starts now, in place of the synth.
+        if (id === this.musicTrack && !this.recordedLoop) this.refreshMusic();
+        if (id === this.ambTrack && !this.ambLoop) this.refreshAmbience();
+      } catch {
+        /* missing file: the placeholder plays instead */
+      }
+    })();
+    this.loading.set(id, p);
+    return p;
+  }
+
+  /** Where an MP3 loop really starts and ends: skips the encoder's silent padding so it loops without a gap. */
+  private loopPoints(buf: AudioBuffer): [number, number] {
+    const ch = buf.getChannelData(0);
+    const maxSkip = Math.min(ch.length, Math.round(buf.sampleRate * 0.06));
+    let i = 0;
+    while (i < maxSkip && Math.abs(ch[i]) < 1e-4) i++;
+    const start = i / buf.sampleRate;
+    const whole = Math.round(buf.duration - start);
+    const end = Math.abs(buf.duration - start - whole) < 0.1 ? start + whole : buf.duration;
+    return [start, end];
   }
 
   private playBuffer(id: string, gain = 1, loop = false, dest?: AudioNode): AudioBufferSourceNode | null {
@@ -92,18 +160,39 @@ class DinoAudio {
     const src = this.ctx.createBufferSource();
     src.buffer = buf;
     src.loop = loop;
+    if (loop) [src.loopStart, src.loopEnd] = this.loopPoints(buf);
     const g = this.ctx.createGain();
     g.gain.value = gain;
-    src.connect(g).connect(dest ?? this.master);
-    src.start();
+    src.connect(g).connect(dest ?? this.sfxBus ?? this.master);
+    src.start(0, loop ? src.loopStart : 0);
+    if (loop) this.loopGain.set(src, g);
     return src;
   }
 
   /** Play a sound effect or UI cue by id. */
+  private held = new Map<string, AudioBufferSourceNode>();
+
+  /** Stop a recorded one-shot early (the grown-up hold tone when let go). */
+  stop(id: string): void {
+    this.held.get(id)?.stop();
+    this.held.delete(id);
+  }
+
   play(id: string): void {
     if (!SOUND_BY_ID.has(id)) console.warn('[dino] unknown sound cue', id);
-    if (!this.settings.sound || !this.ctx) return;
-    if (this.playBuffer(id)) return;
+    const takes = TAKES[id]?.filter((t) => this.buffers.has(t));
+    if (takes?.length) id = takes[Math.floor(Math.random() * takes.length)];
+    if (!this.ctx) return;
+    // A one-shot music cue (the celebration) follows the music switch, not the effects one.
+    const isMusic = id.startsWith('music_');
+    if (isMusic ? !this.settings.music : !this.settings.sound) return;
+    if (isMusic && RECORDED.has(id) && !this.buffers.has(id)) void this.load(id);
+    const src = this.playBuffer(id, isMusic ? 0.6 : 1, false, isMusic ? (this.musicGain ?? undefined) : undefined);
+    if (src) {
+      this.held.set(id, src);
+      src.addEventListener('ended', () => this.held.get(id) === src && this.held.delete(id));
+      return;
+    }
     const cue = SOUND_BY_ID.get(id);
     if (cue?.synth !== undefined) this.synth(cue.synth);
   }
@@ -118,7 +207,8 @@ class DinoAudio {
     const cue = SOUND_BY_ID.get(id);
     if (!cue) console.warn('[dino] unknown voice cue', id);
     if (!cue || !this.settings.voice) return Promise.resolve();
-    const buf = this.buffers.get(id);
+    const takes = TAKES[id]?.filter((t) => this.buffers.has(t));
+    const buf = this.buffers.get(takes?.length ? takes[Math.floor(Math.random() * takes.length)] : id);
     const text = cue.text;
     const synthOk = 'speechSynthesis' in window && text !== undefined && text !== '';
     if (!buf && !synthOk) return Promise.resolve();
@@ -129,6 +219,7 @@ class DinoAudio {
     this.cutVoice();
     this.speakingPrio = prio;
     const line = ++this.lineId;
+    this.voiceDuck(true);
 
     return new Promise((resolve) => {
       let done = false;
@@ -136,12 +227,15 @@ class DinoAudio {
         if (done) return;
         done = true;
         // A cut line ends after its successor starts; leave the newer priority alone.
-        if (this.lineId === line) this.speakingPrio = -1;
+        if (this.lineId === line) {
+          this.speakingPrio = -1;
+          this.voiceDuck(false);
+        }
         resolve();
       };
 
       if (buf) {
-        const src = this.playBuffer(id);
+        const src = this.playBuffer(id, 1, false, this.voiceBus ?? undefined);
         if (!src) return finish();
         this.voiceLine = src;
         src.onended = () => {
@@ -174,9 +268,16 @@ class DinoAudio {
 
   stopVoice(): void {
     this.cutVoice();
+    this.voiceDuck(false);
     this.speakingPrio = -1;
     this.lineId++;
     this.seq++;
+  }
+
+  /** Drop music, ambience and effects about 9 dB while a line plays, so the narrator sits on top. */
+  private voiceDuck(on: boolean): void {
+    if (!this.bed || !this.ctx) return;
+    this.bed.gain.setTargetAtTime(on ? 0.35 : 1, this.ctx.currentTime, on ? 0.04 : 0.25);
   }
 
   /** Silence the current line, recorded or synthesized. */
@@ -185,6 +286,11 @@ class DinoAudio {
     // Stopping fires `ended`, which settles that line's promise.
     this.voiceLine?.stop();
     this.voiceLine = null;
+  }
+
+  /** True once the browser lets sound play (after a tap or key press, or a returning visit). */
+  get running(): boolean {
+    return this.ctx?.state === 'running';
   }
 
   get speaking(): boolean {
@@ -196,23 +302,68 @@ class DinoAudio {
     if (id && !SOUND_BY_ID.has(id)) console.warn('[dino] unknown music cue', id);
     if (this.musicTrack === id) return;
     this.musicTrack = id;
-    if (this.recordedLoop) {
-      this.recordedLoop.stop();
-      this.recordedLoop = null;
-    }
+    this.fadeOutLoop();
     if (this.musicTimer !== null) {
       clearInterval(this.musicTimer);
       this.musicTimer = null;
     }
     if (!id || !this.ctx || !this.settings.music) return;
-    const rec = this.playBuffer(id, 0.6, true, this.musicGain ?? undefined);
+    if (RECORDED.has(id) && !this.buffers.has(id)) void this.load(id);
+    const rec = this.playBuffer(id, 0, true, this.musicGain ?? undefined);
     if (rec) {
+      // Crossfade: the old track fades out while this one fades in.
+      const g = this.loopGain.get(rec);
+      g?.gain.setTargetAtTime(0.6, this.ctx.currentTime, 0.35);
       this.recordedLoop = rec;
       return;
     }
     this.musicStep = 0;
     this.nextNoteTime = this.ctx.currentTime + 0.1;
     this.musicTimer = window.setInterval(() => this.scheduleMusic(), 50);
+  }
+
+  private loopGain = new WeakMap<AudioBufferSourceNode, GainNode>();
+
+  private fadeOutLoop(): void {
+    const old = this.recordedLoop;
+    this.recordedLoop = null;
+    if (!old || !this.ctx) return;
+    const g = this.loopGain.get(old);
+    if (!g) return old.stop();
+    g.gain.setTargetAtTime(0, this.ctx.currentTime, 0.3);
+    old.stop(this.ctx.currentTime + 1.5);
+  }
+
+  // ── Ambience: a quiet zone bed under the music, on the Sound effects switch ──
+  ambience(id: string): void {
+    if (id && !SOUND_BY_ID.has(id)) console.warn('[dino] unknown ambience cue', id);
+    if (this.ambTrack === id && (this.ambLoop || !this.settings.sound)) return;
+    this.ambTrack = id;
+    const old = this.ambLoop;
+    this.ambLoop = null;
+    if (old && this.ctx) {
+      // Crossfade at the gate: the old bed fades out over about 2 s.
+      this.loopGain.get(old)?.gain.setTargetAtTime(0, this.ctx.currentTime, 0.6);
+      old.stop(this.ctx.currentTime + 3);
+    }
+    if (!id || !this.ctx || !this.settings.sound) return;
+    if (!this.buffers.has(id)) return void this.load(id);
+    const rec = this.playBuffer(id, 0, true, this.ambGain ?? undefined);
+    if (!rec) return;
+    this.loopGain.get(rec)?.gain.setTargetAtTime(1, this.ctx.currentTime, 0.6);
+    this.ambLoop = rec;
+  }
+
+  refreshAmbience(): void {
+    const t = this.ambTrack;
+    this.ambTrack = '';
+    this.ambience(this.settings.sound ? t : '');
+    this.ambTrack = t;
+  }
+
+  /** The music cue asked for last, playing or not. */
+  get currentMusic(): string {
+    return this.musicTrack;
   }
 
   /** Lower the music (while a line plays or a book is open). */
@@ -267,7 +418,7 @@ class DinoAudio {
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(gain, t + 0.01);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g).connect(dest ?? this.master);
+    o.connect(g).connect(dest ?? this.sfxBus ?? this.master);
     o.start(t);
     o.stop(t + dur + 0.05);
   }
@@ -287,7 +438,7 @@ class DinoAudio {
     f.Q.value = q;
     const g = this.ctx.createGain();
     g.gain.value = gain;
-    src.connect(f).connect(g).connect(dest ?? this.master);
+    src.connect(f).connect(g).connect(dest ?? this.sfxBus ?? this.master);
     src.start(t);
   }
 
@@ -313,7 +464,7 @@ class DinoAudio {
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(0.16, t + 0.05);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(f).connect(g).connect(this.master);
+    o.connect(f).connect(g).connect(this.sfxBus ?? this.master);
     o.start(t);
     lfo.start(t);
     o.stop(t + dur + 0.05);
@@ -385,3 +536,5 @@ function pitchFor(id: string): number {
 }
 
 export const audio = new DinoAudio();
+// Dev-only handle for checking the mix from the browser console.
+if (import.meta.env.DEV && typeof window !== 'undefined') (window as unknown as { __dinoAudio?: DinoAudio }).__dinoAudio = audio;

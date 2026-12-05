@@ -1,7 +1,7 @@
 // Free Play: in a clearing past the end of the trail, every letter calls its
 // dinosaur onto the stage. The three newest stay; older ones trot off left.
 
-import { dinoSVG, spriteOr } from './art';
+import { dinoHTML, play } from './sheets';
 import { audio } from './audio';
 import { dinoFor, type Dino } from './dinos';
 import type { Effects } from './effects';
@@ -61,7 +61,7 @@ export class FreePlay {
     el.style.transition = 'transform .7s cubic-bezier(.3,1.2,.5,1), opacity .6s';
     el.dataset.x = String(endX);
     el.style.transform = `translateX(${startX}px)`;
-    el.innerHTML = `<div class="dino" style="width:${w}px;height:${h}px">${spriteOr(`dino_${d.id}_sheet`, dinoSVG(d), d.name)}</div>`;
+    el.innerHTML = `<div class="dino" style="width:${w}px;height:${h}px">${dinoHTML(d, w, h, 'walk')}</div>`;
     el.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       audio.play(`sfx_roar_${d.size}`);
@@ -74,6 +74,7 @@ export class FreePlay {
     requestAnimationFrame(() => requestAnimationFrame(() => (el.style.transform = `translateX(${endX}px)`)));
     setTimeout(() => {
       el.classList.add('bounce');
+      play(el, 'cheer', 'idle');
       this.hooks.roar(d);
       const top = this.fx.pointOn(el, 0);
       this.fx.stars({ x: top.x, y: top.y + 20 }, 4);

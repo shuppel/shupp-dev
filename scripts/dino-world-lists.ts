@@ -2,8 +2,8 @@
 // so the docs can never drift from what the game actually plays and draws.
 //   npm run dino:lists
 import { writeFileSync } from 'node:fs';
-import { SOUNDS, type SoundGroup } from '../src/lib/dino-world/sounds';
-import { SPRITES, type SpriteGroup } from '../src/lib/dino-world/sprites';
+import { RECORDED, SOUNDS, type SoundGroup } from '../src/lib/dino-world/sounds';
+import { DELIVERED, SPRITES, type SpriteGroup } from '../src/lib/dino-world/sprites';
 
 const esc = (s: string) => s.replace(/\|/g, '\\|');
 
@@ -21,11 +21,11 @@ Every music cue, ambience loop, sound effect and voice line the game plays.
 Generated from \`src/lib/dino-world/sounds.ts\` by \`npm run dino:lists\`; edit
 that file, not this one.
 
-**Total: ${SOUNDS.length} files.** ${soundGroups.map(([g, t]) => `${t}: ${SOUNDS.filter((c) => c.group === g).length}`).join(' · ')}.
+**Total: ${SOUNDS.length} files. Delivered: ${RECORDED.size}.** ${soundGroups.map(([g, t]) => `${t}: ${SOUNDS.filter((c) => c.group === g).length}`).join(' · ')}.
 
 ## Delivery
 
-- Format: OGG Vorbis (plus an M4A copy for older Safari if convenient), 44.1 kHz.
+- Format: MP3 (192 kbps is fine) or OGG Vorbis, 44.1 kHz.
   Mono for effects and voice, stereo for music and ambience.
 - Loudness: voice around −16 LUFS, effects peaking no higher than −6 dBFS,
   music around −20 LUFS. A toddler may have their ear next to the speaker:
@@ -41,10 +41,10 @@ for (const [g, title, intro] of soundGroups) {
   s += `## ${title} (${list.length})\n\n${intro}\n\n`;
   if (g === 'voice') {
     s += '| Id | File | Words | When | Direction |\n| --- | --- | --- | --- | --- |\n';
-    for (const c of list) s += `| \`${c.id}\` | \`${c.file}\` | ${esc(c.text ?? '')} | ${esc(c.when)} | ${esc(c.notes)} |\n`;
+    for (const c of list) s += `| \`${c.id}\` | \`${c.file}\` | ${esc(c.text ?? '')} | ${esc(c.when)} | ${RECORDED.has(c.id) ? '**Delivered.** ' : ''}${esc(c.notes)} |\n`;
   } else {
     s += '| Id | File | When | Direction |\n| --- | --- | --- | --- |\n';
-    for (const c of list) s += `| \`${c.id}\` | \`${c.file}\`${c.loop === true ? ' (loop)' : ''} | ${esc(c.when)} | ${esc(c.notes)} |\n`;
+    for (const c of list) s += `| \`${c.id}\` | \`${c.file}\`${c.loop === true ? ' (loop)' : ''} | ${esc(c.when)} | ${RECORDED.has(c.id) ? '**Delivered.** ' : ''}${esc(c.notes)} |\n`;
   }
   s += '\n';
 }
@@ -53,12 +53,13 @@ writeFileSync('docs/dino-world/SOUND-LIST.md', s);
 // ── Sprites ──────────────────────────────────────────────────────────────
 const spriteGroups: [SpriteGroup, string, string][] = [
   ['character', 'The explorer', 'Astro the Archivist, the player character.'],
-  ['dinosaur', 'The 26 dinosaurs', 'Three files each: an animation sheet, a Dinodex card illustration and a head icon. Every dinosaur uses the same nine animations so the game code treats them alike.'],
+  ['dinosaur', 'The 26 dinosaurs', 'Four files each: an animation sheet, a Dinodex card illustration, a dialogue portrait and a head icon. Every dinosaur uses the same nine animations so the game code treats them alike.'],
   ['world', 'World and backgrounds', 'Five zones in trail order, each with a parallax set, plus the title screen.'],
   ['prop', 'Props', 'Things on the trail.'],
   ['fx', 'Effects', 'Sprite-sheet effects. Several are drawn in code for now (bubbles, confetti, stars).'],
   ['ui', 'Interface', 'All text is drawn at runtime in the letter font; art has no baked-in words.'],
   ['dinodex', 'Dinodex', 'The collection book.'],
+  ['spacemap', 'Space map', 'Opened with Shift+M or the map button. A storybook star map of the Dino World planet: the five zones as pins, Astro\'s place on the trail and the Crescent in orbit, over three star layers that drift at different speeds (parallax).'],
   ['font', 'Type', ''],
 ];
 const frames = SPRITES.reduce((n, sp) => n + (sp.anims?.reduce((m, a) => m + a.frames, 0) ?? 0), 0);
@@ -68,8 +69,18 @@ Every sprite, animation, background and interface piece the game needs.
 Generated from \`src/lib/dino-world/sprites.ts\` by \`npm run dino:lists\`;
 edit that file, not this one.
 
-**Total: ${SPRITES.length} files, ${frames} animation frames.** ${spriteGroups.map(([g, ti]) => `${ti}: ${SPRITES.filter((x) => x.group === g).length}`).join(' · ')}.
+**Total: ${SPRITES.length} files, ${frames} animation frames. Delivered: ${Object.keys(DELIVERED).length}.** ${spriteGroups.map(([g, ti]) => `${ti}: ${SPRITES.filter((x) => x.group === g).length}`).join(' · ')}.
 
+## Still needed
+
+`;
+const missing = SPRITES.filter((x) => !(x.id in DELIVERED) && x.size !== 'n/a');
+t += `${missing.length} files are not delivered yet (or were delivered but can't be used; see their notes):\n\n`;
+for (const [g, title] of spriteGroups) {
+  const ids = missing.filter((x) => x.group === g).map((x) => `\`${x.id}\``);
+  if (ids.length) t += `- **${title}:** ${ids.join(', ')}\n`;
+}
+t += `
 ## Style
 
 - Friendly first: big eyes, round shapes, soft outlines, smiles, no bared
@@ -101,13 +112,14 @@ for (const [g, title, intro] of spriteGroups) {
     t += `### Animations on every dinosaur sheet\n\n| Row | Animation | Frames | Loop | What it shows |\n| --- | --- | --- | --- | --- |\n`;
     anims.forEach((a, i) => (t += `| ${i + 1} | ${a.name} | ${a.frames} | ${a.loop ? 'yes' : 'no'} | ${esc(a.notes.replace(/ \(.*\)$/, ''))} |\n`));
     t += `\n### Per dinosaur\n\n| Id | File | Size | Notes |\n| --- | --- | --- | --- |\n`;
-    for (const x of list) t += `| \`${x.id}\` | \`${x.file}\` | ${x.size} | ${esc(x.notes)}${x.anims ? ` Cheer: ${esc((x.anims.find((a) => a.name === 'cheer')?.notes ?? '').replace(/^.*\((.*)\)$/, '$1'))}.` : ''} |\n`;
+    for (const x of list) t += `| \`${x.id}\` | \`${x.file}\` | ${x.size} | ${x.id in DELIVERED ? '**Delivered.** ' : ''}${esc(x.notes)}${x.anims ? ` Cheer: ${esc((x.anims.find((a) => a.name === 'cheer')?.notes ?? '').replace(/^.*\((.*)\)$/, '$1'))}.` : ''} |\n`;
   } else {
     t += '| Id | File | Size | Animations | Notes |\n| --- | --- | --- | --- | --- |\n';
     for (const x of list) {
       const n = x.anims?.length ?? 0;
       const an = x.anims?.map((a) => `${a.name} (${a.frames}${a.loop ? ', loop' : ''})${n > 1 || a.name !== 'play' ? `: ${a.notes}` : ''}`).join('<br>') ?? 'static';
-      t += `| \`${x.id}\` | \`${x.file}\` | ${x.size} | ${esc(an)} | ${esc(x.notes)} |\n`;
+      const done = DELIVERED[x.id] ? '**Delivered.** ' : '';
+      t += `| \`${x.id}\` | \`${x.file}\` | ${x.size} | ${esc(an)} | ${done}${esc(x.notes)} |\n`;
     }
   }
   t += '\n';

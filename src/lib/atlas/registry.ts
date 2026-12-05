@@ -189,7 +189,7 @@ export async function getAtlasRegistry(): Promise<AtlasRegistry> {
   );
   const years = firstStart ? Math.max(1, new Date().getUTCFullYear() - firstStart.getUTCFullYear()) : 1;
 
-  // Four destinations, matching the atlas art (work, about, writing, contact).
+  // Destinations on the atlas art (work, about, writing, contact), plus Dino World.
   // Between them they cover the whole site IA.
   const destinations: Destination[] = [
     {
@@ -268,6 +268,16 @@ export async function getAtlasRegistry(): Promise<AtlasRegistry> {
         { title: 'Bluesky', href: siteConfig.social.bluesky, external: true },
       ],
       chart: { x: 270 / 640, y: 256 / 360 },
+    },
+    {
+      id: 'dino',
+      name: 'Dino World',
+      label: 'Dino Letters',
+      preview: 'A jungle planet where toddlers find a dinosaur for every letter of the alphabet.',
+      href: '/dino-world',
+      intro: ['Dino Letters: press a letter, and the dinosaur hiding behind it pops out to say hello.'],
+      items: [{ title: 'Play Dino Letters', href: '/dino-world' }],
+      chart: { x: 560 / 640, y: 105 / 360 },
     },
   ];
 
