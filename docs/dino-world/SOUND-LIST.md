@@ -4,7 +4,7 @@ Every music cue, ambience loop, sound effect and voice line the game plays.
 Generated from `src/lib/dino-world/sounds.ts` by `npm run dino:lists`; edit
 that file, not this one.
 
-**Total: 353 files. Delivered: 244.** Music: 9 · Ambience: 5 · Sound effects: 58 · Interface: 9 · Voice lines: 272.
+**Total: 353 files. Delivered: 249.** Music: 9 · Ambience: 5 · Sound effects: 58 · Interface: 9 · Voice lines: 272.
 
 ## Delivery
 
@@ -251,10 +251,10 @@ Narrator: one warm, clear, slow voice. Dinosaur lines: a character voice per din
 | `vo_press_w` | `voice/press/w.mp3` | Press Double you! | Prompt when the W dinosaur is hiding | **Delivered.** Narrator: "Press W!" Cheerful invitation. |
 | `vo_find_w` | `voice/find/w.mp3` | Can you find Double you? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | **Delivered.** Narrator, encouraging, slower. |
 | `vo_here_w` | `voice/here/w.mp3` | Double you is right here! The bouncing key! | Strong hint after several other keys | **Delivered.** Narrator, warm and helpful, never disappointed. |
-| `vo_letter_x` | `voice/letters/x.mp3` | Ex | Any press of X, and on the Dinodex | Narrator says the letter name only: "X". Clear and bright. |
-| `vo_phonics_x` | `voice/phonics/x.mp3` | ks | "Sound it out" hint for X | Narrator says the letter sound (/ks/), cleanly, no vowel tail where possible. |
-| `vo_press_x` | `voice/press/x.mp3` | Press Ex! | Prompt when the X dinosaur is hiding | Narrator: "Press X!" Cheerful invitation. |
-| `vo_find_x` | `voice/find/x.mp3` | Can you find Ex? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | Narrator, encouraging, slower. |
+| `vo_letter_x` | `voice/letters/x.mp3` | Ex | Any press of X, and on the Dinodex | **Delivered.** Narrator says the letter name only: "X". Clear and bright. |
+| `vo_phonics_x` | `voice/phonics/x.mp3` | ks | "Sound it out" hint for X | **Delivered.** Narrator says the letter sound (/ks/), cleanly, no vowel tail where possible. |
+| `vo_press_x` | `voice/press/x.mp3` | Press Ex! | Prompt when the X dinosaur is hiding | **Delivered.** Narrator: "Press X!" Cheerful invitation. |
+| `vo_find_x` | `voice/find/x.mp3` | Can you find Ex? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | **Delivered.** Narrator, encouraging, slower. |
 | `vo_here_x` | `voice/here/x.mp3` | Ex is right here! The bouncing key! | Strong hint after several other keys | **Delivered.** Narrator, warm and helpful, never disappointed. |
 | `vo_letter_y` | `voice/letters/y.mp3` | Why | Any press of Y, and on the Dinodex | **Delivered.** Narrator says the letter name only: "Y". Clear and bright. |
 | `vo_phonics_y` | `voice/phonics/y.mp3` | yuh | "Sound it out" hint for Y | **Delivered.** Narrator says the letter sound (/yuh/), cleanly, no vowel tail where possible. |
@@ -313,7 +313,7 @@ Narrator: one warm, clear, slow voice. Dinosaur lines: a character voice per din
 | `vo_isfor_l` | `voice/is_for/l.mp3` | Ell is for Lam-bee-oh-saurus! | Right key pressed for Lambeosaurus | **Delivered.** Narrator: "L is for Lambeosaurus!" Big excitement. |
 | `vo_name_lambeosaurus` | `voice/names/lambeosaurus.mp3` | Lam-bee-oh-saurus | Tapping Lambeosaurus or its Dinodex card | **Delivered.** Narrator says the name slowly and clearly: LAM-bee-oh-SOR-us. |
 | `vo_hello_lambeosaurus` | `voice/dinos/lambeosaurus_hello.mp3` | Hi! I'm Lam-bee-oh-saurus! | Lambeosaurus after it jumps out | **Delivered.** Lambeosaurus in its own character voice. Size: large. |
-| `vo_fact_lambeosaurus` | `voice/dinos/lambeosaurus_fact.mp3` | I have a round crest on my head! | Lambeosaurus right after its hello | Lambeosaurus in its own character voice. |
+| `vo_fact_lambeosaurus` | `voice/dinos/lambeosaurus_fact.mp3` | I have a round crest on my head! | Lambeosaurus right after its hello | **Delivered.** Lambeosaurus in its own character voice. |
 | `vo_isfor_m` | `voice/is_for/m.mp3` | Em is for My-ah-sore-ah! | Right key pressed for Maiasaura | **Delivered.** Narrator: "M is for Maiasaura!" Big excitement. |
 | `vo_name_maiasaura` | `voice/names/maiasaura.mp3` | My-ah-sore-ah | Tapping Maiasaura or its Dinodex card | **Delivered.** Narrator says the name slowly and clearly: MY-ah-SOR-ah. |
 | `vo_hello_maiasaura` | `voice/dinos/maiasaura_hello.mp3` | Hi! I'm My-ah-sore-ah! | Maiasaura after it jumps out | **Delivered.** Maiasaura in its own character voice. Size: large. |
