@@ -31,7 +31,7 @@ export interface SoundCue {
 
 /** Cue ids that have a delivered recording in public/dino-world/audio/. */
 /** Letters whose "X is for ..." line is recorded. Add a letter here when its file arrives. */
-const ISFOR_RECORDED = 'abcdefghiklmnopqrstuvwxyz';
+const ISFOR_RECORDED = 'abcdefghijklmnopqrstuvwxyz';
 /** Dinosaurs whose fact or hello line is not recorded yet. Remove an id here when its file arrives. */
 const FACT_MISSING = ['lambeosaurus'];
 const HELLO_MISSING: string[] = [];

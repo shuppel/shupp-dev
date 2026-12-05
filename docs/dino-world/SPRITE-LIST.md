@@ -4,14 +4,14 @@ Every sprite, animation, background and interface piece the game needs.
 Generated from `src/lib/dino-world/sprites.ts` by `npm run dino:lists`;
 edit that file, not this one.
 
-**Total: 240 files, 1381 animation frames. Delivered: 211.** The explorer: 2 · The 26 dinosaurs: 104 · World and backgrounds: 44 · Props: 36 · Effects: 16 · Interface: 15 · Dinodex: 7 · Space map: 15 · Type: 1.
+**Total: 240 files, 1381 animation frames. Delivered: 214.** The explorer: 2 · The 26 dinosaurs: 104 · World and backgrounds: 44 · Props: 36 · Effects: 16 · Interface: 15 · Dinodex: 7 · Space map: 15 · Type: 1.
 
 ## Still needed
 
-30 files are not delivered yet (or were delivered but can't be used; see their notes):
+28 files are not delivered yet (or were delivered but can't be used; see their notes):
 
 - **The 26 dinosaurs:** `dino_ankylosaurus_card`
-- **World and backgrounds:** `river_delta_fore_left`, `river_delta_flyer`, `volcano_ridge_flyer`, `canyon_nest_props`, `canyon_nest_fore_left`, `canyon_nest_flyer`, `cloud_set`
+- **World and backgrounds:** `volcano_ridge_flyer`, `canyon_nest_props`, `canyon_nest_fore_left`, `canyon_nest_flyer`, `cloud_set`
 - **Effects:** `fx_confetti`
 - **Dinodex:** `dex_journal`, `dex_page`, `dex_holo_base`, `dex_buttons`, `dex_stamp`, `dex_complete_banner`
 - **Space map:** `map_space_bg`, `map_stars_far`, `map_nebula`, `map_stars_near`, `map_dino_planet`, `map_zone_pins`, `map_route`, `map_astro_marker`, `map_crescent`, `map_moon`, `map_comet`, `map_frame`, `map_open_close`, `ui_map_button`, `ui_map_close`
@@ -202,8 +202,8 @@ Five zones in trail order, each with a parallax set, plus the title screen.
 | `river_delta_near` | `scenes/river_delta/near.png` | 2000 × 600, tiles horizontally | static | **Delivered.** River Delta near layer (scrolls at 0.45×): riverbank with reeds and a band of blue water |
 | `river_delta_ground` | `scenes/river_delta/ground.png` | 512 × 360, tiles horizontally | static | **Delivered.** River Delta ground strip under the trail with a dirt path through it. |
 | `river_delta_props` | `scenes/river_delta/props.png` | a strip of 5–6 separate props on transparency (any size; I pack them) | static | **Delivered.** River Delta small trail props: lily-pad puddle, reeds (4-frame sway), stepping stones, frog (4-frame), turtle, driftwood. A butterfly or other flyer in the strip becomes the zone's flyer. |
-| `river_delta_fore_left` | `scenes/river_delta/fore.png` | one wide plate (about 2172 × 724) with a plant cluster in each bottom corner | static | River Delta foreground corners, drawn in front of everything. Keep each corner under a third of the width so Astro stays clear. I split it into fore_left and fore_right. |
-| `river_delta_flyer` | `scenes/river_delta/flyer.png` | 160 × 160, 1 pose | static | River Delta small sky flyer (butterfly, dragonfly…) that drifts across the scene. I make the wing flap. |
+| `river_delta_fore_left` | `scenes/river_delta/fore.png` | one wide plate (about 2172 × 724) with a plant cluster in each bottom corner | static | **Delivered.** River Delta foreground corners, drawn in front of everything. Keep each corner under a third of the width so Astro stays clear. I split it into fore_left and fore_right. |
+| `river_delta_flyer` | `scenes/river_delta/flyer.png` | 160 × 160, 1 pose | static | **Delivered.** River Delta small sky flyer (butterfly, dragonfly…) that drifts across the scene. I make the wing flap. |
 | `river_delta_banner` | `scenes/river_delta/banner.png` | 1200 × 240 | static | **Delivered.** Zone banner art for "River Delta" arrival (the name is drawn as text on top). |
 | `volcano_ridge_sky` | `scenes/volcano_ridge/sky.png` | 1920 × 1080 (1672 × 941 is fine) | static | **Delivered.** Volcano Ridge sky (letters PQRST). Static, does not scroll. Placeholder colours #f2a96e → #ffe6c4. |
 | `volcano_ridge_far` | `scenes/volcano_ridge/far.png` | 2400 × 600, tiles horizontally | static | **Delivered.** Volcano Ridge far layer (scrolls at 0.15×): a calm, smiling-shaped volcano with a soft steam puff (never erupting) |

@@ -4,7 +4,7 @@ Every music cue, ambience loop, sound effect and voice line the game plays.
 Generated from `src/lib/dino-world/sounds.ts` by `npm run dino:lists`; edit
 that file, not this one.
 
-**Total: 353 files. Delivered: 243.** Music: 9 · Ambience: 5 · Sound effects: 58 · Interface: 9 · Voice lines: 272.
+**Total: 353 files. Delivered: 244.** Music: 9 · Ambience: 5 · Sound effects: 58 · Interface: 9 · Voice lines: 272.
 
 ## Delivery
 
@@ -302,7 +302,7 @@ Narrator: one warm, clear, slow voice. Dinosaur lines: a character voice per din
 | `vo_name_iguanodon` | `voice/names/iguanodon.mp3` | Ig-wan-oh-don | Tapping Iguanodon or its Dinodex card | **Delivered.** Narrator says the name slowly and clearly: ig-WAN-oh-don. |
 | `vo_hello_iguanodon` | `voice/dinos/iguanodon_hello.mp3` | Hi! I'm Ig-wan-oh-don! | Iguanodon after it jumps out | **Delivered.** Iguanodon in its own character voice. Size: large. |
 | `vo_fact_iguanodon` | `voice/dinos/iguanodon_fact.mp3` | I have spiky thumbs! | Iguanodon right after its hello | **Delivered.** Iguanodon in its own character voice. |
-| `vo_isfor_j` | `voice/is_for/j.mp3` | Jay is for Joo-rah-ven-ay-tor! | Right key pressed for Juravenator | Narrator: "J is for Juravenator!" Big excitement. |
+| `vo_isfor_j` | `voice/is_for/j.mp3` | Jay is for Joo-rah-ven-ay-tor! | Right key pressed for Juravenator | **Delivered.** Narrator: "J is for Juravenator!" Big excitement. |
 | `vo_name_juravenator` | `voice/names/juravenator.mp3` | Joo-rah-ven-ay-tor | Tapping Juravenator or its Dinodex card | **Delivered.** Narrator says the name slowly and clearly: JOO-rah-veh-NAY-tor. |
 | `vo_hello_juravenator` | `voice/dinos/juravenator_hello.mp3` | Hi! I'm Joo-rah-ven-ay-tor! | Juravenator after it jumps out | **Delivered.** Juravenator in its own character voice. Size: small. |
 | `vo_fact_juravenator` | `voice/dinos/juravenator_fact.mp3` | I am small and quick! | Juravenator right after its hello | **Delivered.** Juravenator in its own character voice. |
