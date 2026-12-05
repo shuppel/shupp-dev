@@ -203,6 +203,8 @@ const description =
     .dino { cursor: pointer; }
 
     .explorer { position: absolute; bottom: 92px; width: 92px; height: 126px; transform-origin: 50% 100%; }
+    /* The art is drawn ~197 px tall; shrink it to ~122 px so the kid reads as about 1 m next to the dinosaurs (see REAL_M in game.ts). */
+    .explorer > .astro-sheet { scale: 0.62; transform-origin: 50% 100%; }
     .explorer.walking svg { animation: bob .32s ease-in-out infinite alternate; }
     .explorer.cheer svg { animation: cheer .5s ease-in-out 3; }
     /* Astro sprite sheet: 8 × 9 cells of 192 × 256, pivot (96, 248), drawn at 0.9×. */

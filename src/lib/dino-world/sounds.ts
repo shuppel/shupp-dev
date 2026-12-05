@@ -36,7 +36,7 @@ const ISFOR_RECORDED = 'abcdefghiklmnopqrstuvwxyz';
 const FACT_MISSING = ['lambeosaurus'];
 const HELLO_MISSING: string[] = [];
 /** Per-letter narrator lines that are recorded, by kind. Add a letter here when its file arrives. */
-const LETTER_RECORDED: Record<string, string> = { letter: 'uvw', phonics: 'uw', press: 'uvw', find: 'uvw', here: 'uvw' };
+const LETTER_RECORDED: Record<string, string> = { letter: 'uvwyz', phonics: 'uwyz', press: 'uvwyz', find: 'uvwyz', here: 'uvwxyz' };
 /** Second takes, played at random with the first: `voice/dinos/{id}_{kind}_2.mp3`. */
 export const DINO_TAKES = ['vo_fact_xenoceratops', 'vo_fact_hadrosaurus', 'vo_hello_hadrosaurus', 'vo_hello_tyrannosaurus'];
 
