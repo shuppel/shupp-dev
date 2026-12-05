@@ -36,7 +36,7 @@ const ISFOR_RECORDED = 'abcdefghijklmnopqrstuvwxyz';
 const FACT_MISSING: string[] = [];
 const HELLO_MISSING: string[] = [];
 /** Per-letter narrator lines that are recorded, by kind. Add a letter here when its file arrives. */
-const LETTER_RECORDED: Record<string, string> = { letter: 'mnouvwxyz', phonics: 'mnouwxyz', press: 'mnouvwxyz', find: 'mnouvwxyz', here: 'mnouvwxyz' };
+const LETTER_RECORDED: Record<string, string> = { letter: 'mnopquvwxyz', phonics: 'mnopquvwxyz', press: 'mnoquvwxyz', find: 'mnopquvwxyz', here: 'mnopquvwxyz' };
 /** Lines with a second take, played at random with the first (file name plus `_2`). */
 export const VOICE_TAKES = ['vo_fact_xenoceratops', 'vo_fact_hadrosaurus', 'vo_hello_hadrosaurus', 'vo_hello_tyrannosaurus', 'vo_phonics_o'];
 
