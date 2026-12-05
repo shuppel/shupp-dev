@@ -36,15 +36,15 @@ const ISFOR_RECORDED = 'abcdefghijklmnopqrstuvwxyz';
 const FACT_MISSING: string[] = [];
 const HELLO_MISSING: string[] = [];
 /** Per-letter narrator lines that are recorded, by kind. Add a letter here when its file arrives. */
-const LETTER_RECORDED: Record<string, string> = { letter: 'uvwxyz', phonics: 'uwxyz', press: 'uvwxyz', find: 'uvwxyz', here: 'uvwxyz' };
-/** Second takes, played at random with the first: `voice/dinos/{id}_{kind}_2.mp3`. */
-export const DINO_TAKES = ['vo_fact_xenoceratops', 'vo_fact_hadrosaurus', 'vo_hello_hadrosaurus', 'vo_hello_tyrannosaurus'];
+const LETTER_RECORDED: Record<string, string> = { letter: 'mnouvwxyz', phonics: 'mnouwxyz', press: 'mnouvwxyz', find: 'mnouvwxyz', here: 'mnouvwxyz' };
+/** Lines with a second take, played at random with the first (file name plus `_2`). */
+export const VOICE_TAKES = ['vo_fact_xenoceratops', 'vo_fact_hadrosaurus', 'vo_hello_hadrosaurus', 'vo_hello_tyrannosaurus', 'vo_phonics_o'];
 
 export const RECORDED: ReadonlySet<string> = new Set<string>([
   ...ISFOR_RECORDED.split('').map((l) => `vo_isfor_${l}`),
   ...DINOS.filter((d) => !FACT_MISSING.includes(d.id)).map((d) => `vo_fact_${d.id}`),
   ...DINOS.filter((d) => !HELLO_MISSING.includes(d.id)).map((d) => `vo_hello_${d.id}`),
-  ...DINO_TAKES.map((id) => `${id}_2`),
+  ...VOICE_TAKES.map((id) => `${id}_2`),
   ...Object.entries(LETTER_RECORDED).flatMap(([kind, ls]) => ls.split('').map((l) => `vo_${kind}_${l}`)),
   ...DINOS.map((d) => `vo_name_${d.id}`),
   'music_meadow', 'music_fern_forest', 'music_river_delta', 'music_volcano_ridge', 'music_canyon_nest',
@@ -169,10 +169,10 @@ for (const d of DINOS) {
   say(`vo_hello_${d.id}`, `dinos/${d.id}_hello`, `Hi! I'm ${d.speak}!`, `${d.name} after it jumps out`, `${d.name} in its own character voice. Size: ${d.size}.`);
   say(`vo_fact_${d.id}`, `dinos/${d.id}_fact`, d.fact, `${d.name} right after its hello`, `${d.name} in its own character voice.`);
 }
-for (const id of DINO_TAKES) {
+for (const id of VOICE_TAKES) {
   const cue = cues.find((c) => c.id === id)!;
-  const [, kind, dino] = id.split('_');
-  say(`${id}_2`, `dinos/${dino}_${kind}_2`, cue.text ?? '', `${cue.when} (second take, picked at random)`, 'A second take of the same line.');
+  const file = cue.file.replace(/^voice\//, '').replace(/\.mp3$/, '');
+  say(`${id}_2`, `${file}_2`, cue.text ?? '', `${cue.when} (second take, picked at random)`, 'A second take of the same line.');
 }
 // Hiding giggles: one per size class, shared by every dinosaur of that size, plus a special Kenzo line.
 const hiding: Record<string, string> = { small: 'Hee hee hee!', medium: 'Hee hee, can\'t see me!', large: 'Ho ho, I\'m hiding!', huge: 'Hoo hoo, find me!' };

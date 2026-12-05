@@ -4,7 +4,7 @@ Every music cue, ambience loop, sound effect and voice line the game plays.
 Generated from `src/lib/dino-world/sounds.ts` by `npm run dino:lists`; edit
 that file, not this one.
 
-**Total: 353 files. Delivered: 249.** Music: 9 · Ambience: 5 · Sound effects: 58 · Interface: 9 · Voice lines: 272.
+**Total: 354 files. Delivered: 265.** Music: 9 · Ambience: 5 · Sound effects: 58 · Interface: 9 · Voice lines: 273.
 
 ## Delivery
 
@@ -127,7 +127,7 @@ Mostly heard by grown-ups and in the Dinodex.
 | `ui_grownup_open` | `ui/grownup_open.mp3` | Grown-up settings panel opens | **Delivered.** Neutral click. |
 | `ui_toggle` | `ui/toggle.mp3` | Changing a grown-up setting | **Delivered.** Small switch click. |
 
-## Voice lines (272)
+## Voice lines (273)
 
 Narrator: one warm, clear, slow voice. Dinosaur lines: a character voice per dinosaur (bigger dinosaurs lower, small ones higher). Record each line as its own file, trimmed tight, with a natural, unhurried read for a three-year-old.
 
@@ -196,21 +196,21 @@ Narrator: one warm, clear, slow voice. Dinosaur lines: a character voice per din
 | `vo_press_l` | `voice/press/l.mp3` | Press Ell! | Prompt when the L dinosaur is hiding | Narrator: "Press L!" Cheerful invitation. |
 | `vo_find_l` | `voice/find/l.mp3` | Can you find Ell? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | Narrator, encouraging, slower. |
 | `vo_here_l` | `voice/here/l.mp3` | Ell is right here! The bouncing key! | Strong hint after several other keys | Narrator, warm and helpful, never disappointed. |
-| `vo_letter_m` | `voice/letters/m.mp3` | Em | Any press of M, and on the Dinodex | Narrator says the letter name only: "M". Clear and bright. |
-| `vo_phonics_m` | `voice/phonics/m.mp3` | mmm | "Sound it out" hint for M | Narrator says the letter sound (/mmm/), cleanly, no vowel tail where possible. |
-| `vo_press_m` | `voice/press/m.mp3` | Press Em! | Prompt when the M dinosaur is hiding | Narrator: "Press M!" Cheerful invitation. |
-| `vo_find_m` | `voice/find/m.mp3` | Can you find Em? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | Narrator, encouraging, slower. |
-| `vo_here_m` | `voice/here/m.mp3` | Em is right here! The bouncing key! | Strong hint after several other keys | Narrator, warm and helpful, never disappointed. |
-| `vo_letter_n` | `voice/letters/n.mp3` | En | Any press of N, and on the Dinodex | Narrator says the letter name only: "N". Clear and bright. |
-| `vo_phonics_n` | `voice/phonics/n.mp3` | nnn | "Sound it out" hint for N | Narrator says the letter sound (/nnn/), cleanly, no vowel tail where possible. |
-| `vo_press_n` | `voice/press/n.mp3` | Press En! | Prompt when the N dinosaur is hiding | Narrator: "Press N!" Cheerful invitation. |
-| `vo_find_n` | `voice/find/n.mp3` | Can you find En? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | Narrator, encouraging, slower. |
-| `vo_here_n` | `voice/here/n.mp3` | En is right here! The bouncing key! | Strong hint after several other keys | Narrator, warm and helpful, never disappointed. |
-| `vo_letter_o` | `voice/letters/o.mp3` | Oh | Any press of O, and on the Dinodex | Narrator says the letter name only: "O". Clear and bright. |
-| `vo_phonics_o` | `voice/phonics/o.mp3` | aw | "Sound it out" hint for O | Narrator says the letter sound (/aw/), cleanly, no vowel tail where possible. |
-| `vo_press_o` | `voice/press/o.mp3` | Press Oh! | Prompt when the O dinosaur is hiding | Narrator: "Press O!" Cheerful invitation. |
-| `vo_find_o` | `voice/find/o.mp3` | Can you find Oh? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | Narrator, encouraging, slower. |
-| `vo_here_o` | `voice/here/o.mp3` | Oh is right here! The bouncing key! | Strong hint after several other keys | Narrator, warm and helpful, never disappointed. |
+| `vo_letter_m` | `voice/letters/m.mp3` | Em | Any press of M, and on the Dinodex | **Delivered.** Narrator says the letter name only: "M". Clear and bright. |
+| `vo_phonics_m` | `voice/phonics/m.mp3` | mmm | "Sound it out" hint for M | **Delivered.** Narrator says the letter sound (/mmm/), cleanly, no vowel tail where possible. |
+| `vo_press_m` | `voice/press/m.mp3` | Press Em! | Prompt when the M dinosaur is hiding | **Delivered.** Narrator: "Press M!" Cheerful invitation. |
+| `vo_find_m` | `voice/find/m.mp3` | Can you find Em? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | **Delivered.** Narrator, encouraging, slower. |
+| `vo_here_m` | `voice/here/m.mp3` | Em is right here! The bouncing key! | Strong hint after several other keys | **Delivered.** Narrator, warm and helpful, never disappointed. |
+| `vo_letter_n` | `voice/letters/n.mp3` | En | Any press of N, and on the Dinodex | **Delivered.** Narrator says the letter name only: "N". Clear and bright. |
+| `vo_phonics_n` | `voice/phonics/n.mp3` | nnn | "Sound it out" hint for N | **Delivered.** Narrator says the letter sound (/nnn/), cleanly, no vowel tail where possible. |
+| `vo_press_n` | `voice/press/n.mp3` | Press En! | Prompt when the N dinosaur is hiding | **Delivered.** Narrator: "Press N!" Cheerful invitation. |
+| `vo_find_n` | `voice/find/n.mp3` | Can you find En? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | **Delivered.** Narrator, encouraging, slower. |
+| `vo_here_n` | `voice/here/n.mp3` | En is right here! The bouncing key! | Strong hint after several other keys | **Delivered.** Narrator, warm and helpful, never disappointed. |
+| `vo_letter_o` | `voice/letters/o.mp3` | Oh | Any press of O, and on the Dinodex | **Delivered.** Narrator says the letter name only: "O". Clear and bright. |
+| `vo_phonics_o` | `voice/phonics/o.mp3` | aw | "Sound it out" hint for O | **Delivered.** Narrator says the letter sound (/aw/), cleanly, no vowel tail where possible. |
+| `vo_press_o` | `voice/press/o.mp3` | Press Oh! | Prompt when the O dinosaur is hiding | **Delivered.** Narrator: "Press O!" Cheerful invitation. |
+| `vo_find_o` | `voice/find/o.mp3` | Can you find Oh? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | **Delivered.** Narrator, encouraging, slower. |
+| `vo_here_o` | `voice/here/o.mp3` | Oh is right here! The bouncing key! | Strong hint after several other keys | **Delivered.** Narrator, warm and helpful, never disappointed. |
 | `vo_letter_p` | `voice/letters/p.mp3` | Pee | Any press of P, and on the Dinodex | Narrator says the letter name only: "P". Clear and bright. |
 | `vo_phonics_p` | `voice/phonics/p.mp3` | puh | "Sound it out" hint for P | Narrator says the letter sound (/puh/), cleanly, no vowel tail where possible. |
 | `vo_press_p` | `voice/press/p.mp3` | Press Pee! | Prompt when the P dinosaur is hiding | Narrator: "Press P!" Cheerful invitation. |
@@ -374,6 +374,7 @@ Narrator: one warm, clear, slow voice. Dinosaur lines: a character voice per din
 | `vo_fact_hadrosaurus_2` | `voice/dinos/hadrosaurus_fact_2.mp3` | I munch lots and lots of leaves! | Hadrosaurus right after its hello (second take, picked at random) | **Delivered.** A second take of the same line. |
 | `vo_hello_hadrosaurus_2` | `voice/dinos/hadrosaurus_hello_2.mp3` | Hi! I'm Had-roh-saurus! | Hadrosaurus after it jumps out (second take, picked at random) | **Delivered.** A second take of the same line. |
 | `vo_hello_tyrannosaurus_2` | `voice/dinos/tyrannosaurus_hello_2.mp3` | Hi! I'm Tie-ran-oh-saurus! | Tyrannosaurus after it jumps out (second take, picked at random) | **Delivered.** A second take of the same line. |
+| `vo_phonics_o_2` | `voice/phonics/o_2.mp3` | aw | "Sound it out" hint for O (second take, picked at random) | **Delivered.** A second take of the same line. |
 | `vo_hiding_small` | `voice/dinos/hiding_small.mp3` | Hee hee hee! | A hidden small dinosaur giggles behind the bush when other keys are pressed | **Delivered.** A playful dino voice sized for small dinosaurs, very short. |
 | `vo_hiding_medium` | `voice/dinos/hiding_medium.mp3` | Hee hee, can't see me! | A hidden medium dinosaur giggles behind the bush when other keys are pressed | **Delivered.** A playful dino voice sized for medium dinosaurs, very short. |
 | `vo_hiding_large` | `voice/dinos/hiding_large.mp3` | Ho ho, I'm hiding! | A hidden large dinosaur giggles behind the bush when other keys are pressed | **Delivered.** A playful dino voice sized for large dinosaurs, very short. |
