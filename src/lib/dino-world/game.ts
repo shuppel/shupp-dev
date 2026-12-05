@@ -36,7 +36,31 @@ const FIRST_X = 900;
 const SPACING = 780;
 const EXPLORER_GAP = 360;
 const WALK_SPEED = 330; // units per second
-const DINO_H: Record<Dino['size'], number> = { small: 150, medium: 200, large: 245, huge: 300 };
+/**
+ * Rough real standing height of each dinosaur in metres, head to toe, in the pose the sheets
+ * draw (sauropods with necks up). The explorer counts as about 1 m tall.
+ */
+const REAL_M: Record<string, number> = {
+  juravenator: 0.5, velociraptor: 0.6, oviraptor: 0.9, zuniceratops: 1.3, kentrosaurus: 1.5, nodosaurus: 1.5,
+  ankylosaurus: 1.7, fukuiraptor: 1.8, gallimimus: 1.9, utahraptor: 2, xenoceratops: 2, ceratosaurus: 2.5,
+  maiasaura: 2.5, qianzhousaurus: 2.5, rajasaurus: 2.5, wuerhosaurus: 2.5, hadrosaurus: 3, yutyrannus: 3,
+  edmontosaurus: 3.5, iguanodon: 3.5, lambeosaurus: 3.5, parasaurolophus: 3.5, stegosaurus: 4, tyrannosaurus: 4,
+  diplodocus: 5, brachiosaurus: 12,
+};
+/** On-screen height of the explorer's art, which stands in for 1 m. */
+const EXPLORER_PX = 120;
+/**
+ * Height of a dinosaur's box in world pixels. Sizes keep their real order and are compressed
+ * (height^0.55) so the tiny raptors stay findable and Brachiosaurus still fits the screen.
+ * The sheets pad their cells differently, so the box is grown until the drawn dinosaur
+ * itself (not its cell) reaches that height.
+ */
+function dinoH(d: Dino): number {
+  const shown = EXPLORER_PX * Math.pow(REAL_M[d.id] ?? 2, 0.55);
+  const m = meta(`dino_${d.id}_sheet`);
+  const drawn = m ? 1 - (m.top ?? 0) - (m.foot ?? 0) : 1;
+  return Math.round(shown / drawn);
+}
 // Where the top of each placeholder body sits, as a fraction of its height.
 const HEAD_TOP: Record<Dino['body'], number> = { sauropod: 0.06, theropod: 0.2, raptor: 0.16, ceratopsian: 0.26, armored: 0.45, plated: 0.3, hadrosaur: 0.12 };
 
@@ -96,7 +120,7 @@ class Game {
     onClose: (settings, restart) => this.applySettings(settings, restart),
   });
   free = new FreePlay(this.world, this.fx, {
-    height: (d) => DINO_H[d.size],
+    height: (d) => dinoH(d),
     roar: (d) => this.roar(d),
     showPrompt: (l) => this.showPrompt(l),
     hidePrompt: () => this.prompt.classList.remove('show'),
@@ -217,7 +241,7 @@ class Game {
     const m = (k: string) => (has(`meadow_${k}`) ? url(`meadow_${k}`) : 'none');
     const pal = (l: string, at: number) => {
       const d = dinoFor(l);
-      const h = DINO_H[d.size];
+      const h = dinoH(d);
       return `<div class="title-dino" style="left:${at}%;width:${h * 1.25}px;height:${h}px;margin-left:${-h * 0.625}px">${dinoHTML(d, h * 1.25, h)}</div>`;
     };
     title.insertAdjacentHTML('afterbegin', `<div class="title-scene" aria-hidden="true">
@@ -375,7 +399,7 @@ class Game {
       }
       stone.dataset.letter = l;
 
-      const h = DINO_H[d.size];
+      const h = dinoH(d);
       const w = h * 1.25;
       const spot = document.createElement('div');
       spot.className = 'spot';

@@ -4,7 +4,7 @@ Every music cue, ambience loop, sound effect and voice line the game plays.
 Generated from `src/lib/dino-world/sounds.ts` by `npm run dino:lists`; edit
 that file, not this one.
 
-**Total: 353 files. Delivered: 232.** Music: 9 · Ambience: 5 · Sound effects: 58 · Interface: 9 · Voice lines: 272.
+**Total: 353 files. Delivered: 244.** Music: 9 · Ambience: 5 · Sound effects: 58 · Interface: 9 · Voice lines: 272.
 
 ## Delivery
 
@@ -255,17 +255,17 @@ Narrator: one warm, clear, slow voice. Dinosaur lines: a character voice per din
 | `vo_phonics_x` | `voice/phonics/x.mp3` | ks | "Sound it out" hint for X | Narrator says the letter sound (/ks/), cleanly, no vowel tail where possible. |
 | `vo_press_x` | `voice/press/x.mp3` | Press Ex! | Prompt when the X dinosaur is hiding | Narrator: "Press X!" Cheerful invitation. |
 | `vo_find_x` | `voice/find/x.mp3` | Can you find Ex? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | Narrator, encouraging, slower. |
-| `vo_here_x` | `voice/here/x.mp3` | Ex is right here! The bouncing key! | Strong hint after several other keys | Narrator, warm and helpful, never disappointed. |
-| `vo_letter_y` | `voice/letters/y.mp3` | Why | Any press of Y, and on the Dinodex | Narrator says the letter name only: "Y". Clear and bright. |
-| `vo_phonics_y` | `voice/phonics/y.mp3` | yuh | "Sound it out" hint for Y | Narrator says the letter sound (/yuh/), cleanly, no vowel tail where possible. |
-| `vo_press_y` | `voice/press/y.mp3` | Press Why! | Prompt when the Y dinosaur is hiding | Narrator: "Press Y!" Cheerful invitation. |
-| `vo_find_y` | `voice/find/y.mp3` | Can you find Why? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | Narrator, encouraging, slower. |
-| `vo_here_y` | `voice/here/y.mp3` | Why is right here! The bouncing key! | Strong hint after several other keys | Narrator, warm and helpful, never disappointed. |
-| `vo_letter_z` | `voice/letters/z.mp3` | Zee | Any press of Z, and on the Dinodex | Narrator says the letter name only: "Z". Clear and bright. |
-| `vo_phonics_z` | `voice/phonics/z.mp3` | zzz | "Sound it out" hint for Z | Narrator says the letter sound (/zzz/), cleanly, no vowel tail where possible. |
-| `vo_press_z` | `voice/press/z.mp3` | Press Zee! | Prompt when the Z dinosaur is hiding | Narrator: "Press Z!" Cheerful invitation. |
-| `vo_find_z` | `voice/find/z.mp3` | Can you find Zee? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | Narrator, encouraging, slower. |
-| `vo_here_z` | `voice/here/z.mp3` | Zee is right here! The bouncing key! | Strong hint after several other keys | Narrator, warm and helpful, never disappointed. |
+| `vo_here_x` | `voice/here/x.mp3` | Ex is right here! The bouncing key! | Strong hint after several other keys | **Delivered.** Narrator, warm and helpful, never disappointed. |
+| `vo_letter_y` | `voice/letters/y.mp3` | Why | Any press of Y, and on the Dinodex | **Delivered.** Narrator says the letter name only: "Y". Clear and bright. |
+| `vo_phonics_y` | `voice/phonics/y.mp3` | yuh | "Sound it out" hint for Y | **Delivered.** Narrator says the letter sound (/yuh/), cleanly, no vowel tail where possible. |
+| `vo_press_y` | `voice/press/y.mp3` | Press Why! | Prompt when the Y dinosaur is hiding | **Delivered.** Narrator: "Press Y!" Cheerful invitation. |
+| `vo_find_y` | `voice/find/y.mp3` | Can you find Why? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | **Delivered.** Narrator, encouraging, slower. |
+| `vo_here_y` | `voice/here/y.mp3` | Why is right here! The bouncing key! | Strong hint after several other keys | **Delivered.** Narrator, warm and helpful, never disappointed. |
+| `vo_letter_z` | `voice/letters/z.mp3` | Zee | Any press of Z, and on the Dinodex | **Delivered.** Narrator says the letter name only: "Z". Clear and bright. |
+| `vo_phonics_z` | `voice/phonics/z.mp3` | zzz | "Sound it out" hint for Z | **Delivered.** Narrator says the letter sound (/zzz/), cleanly, no vowel tail where possible. |
+| `vo_press_z` | `voice/press/z.mp3` | Press Zee! | Prompt when the Z dinosaur is hiding | **Delivered.** Narrator: "Press Z!" Cheerful invitation. |
+| `vo_find_z` | `voice/find/z.mp3` | Can you find Zee? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | **Delivered.** Narrator, encouraging, slower. |
+| `vo_here_z` | `voice/here/z.mp3` | Zee is right here! The bouncing key! | Strong hint after several other keys | **Delivered.** Narrator, warm and helpful, never disappointed. |
 | `vo_isfor_a` | `voice/is_for/a.mp3` | Ay is for Ankylosaurus! | Right key pressed for Ankylosaurus | **Delivered.** Narrator: "A is for Ankylosaurus!" Big excitement. |
 | `vo_name_ankylosaurus` | `voice/names/ankylosaurus.mp3` | Ankylosaurus | Tapping Ankylosaurus or its Dinodex card | **Delivered.** Narrator says the name slowly and clearly: an-KY-loh-SOR-us. |
 | `vo_hello_ankylosaurus` | `voice/dinos/ankylosaurus_hello.mp3` | Hi! I'm Ankylosaurus! | Ankylosaurus after it jumps out | **Delivered.** Ankylosaurus in its own character voice. Size: medium. |
@@ -302,7 +302,7 @@ Narrator: one warm, clear, slow voice. Dinosaur lines: a character voice per din
 | `vo_name_iguanodon` | `voice/names/iguanodon.mp3` | Ig-wan-oh-don | Tapping Iguanodon or its Dinodex card | **Delivered.** Narrator says the name slowly and clearly: ig-WAN-oh-don. |
 | `vo_hello_iguanodon` | `voice/dinos/iguanodon_hello.mp3` | Hi! I'm Ig-wan-oh-don! | Iguanodon after it jumps out | **Delivered.** Iguanodon in its own character voice. Size: large. |
 | `vo_fact_iguanodon` | `voice/dinos/iguanodon_fact.mp3` | I have spiky thumbs! | Iguanodon right after its hello | **Delivered.** Iguanodon in its own character voice. |
-| `vo_isfor_j` | `voice/is_for/j.mp3` | Jay is for Joo-rah-ven-ay-tor! | Right key pressed for Juravenator | Narrator: "J is for Juravenator!" Big excitement. |
+| `vo_isfor_j` | `voice/is_for/j.mp3` | Jay is for Joo-rah-ven-ay-tor! | Right key pressed for Juravenator | **Delivered.** Narrator: "J is for Juravenator!" Big excitement. |
 | `vo_name_juravenator` | `voice/names/juravenator.mp3` | Joo-rah-ven-ay-tor | Tapping Juravenator or its Dinodex card | **Delivered.** Narrator says the name slowly and clearly: JOO-rah-veh-NAY-tor. |
 | `vo_hello_juravenator` | `voice/dinos/juravenator_hello.mp3` | Hi! I'm Joo-rah-ven-ay-tor! | Juravenator after it jumps out | **Delivered.** Juravenator in its own character voice. Size: small. |
 | `vo_fact_juravenator` | `voice/dinos/juravenator_fact.mp3` | I am small and quick! | Juravenator right after its hello | **Delivered.** Juravenator in its own character voice. |
