@@ -770,6 +770,8 @@ class Game {
    * Swap the sky, backgrounds, corners, music and banner as Astro walks over a zone seam,
    * so the scenery always matches the ground underfoot (instead of waiting for the next stop).
    */
+  private pendingWelcome = '';
+
   crossSeam(): void {
     if (this.settings.mode !== 'trail' || this.state === 'title') return;
     const n = this.progress.order.length;
@@ -779,6 +781,8 @@ class Game {
     this.setZone(z);
     this.showBanner(z.name);
     audio.play('sfx_zone_arrive');
+    // The narrator's "Welcome to …" still plays at the next stop, before "Press …".
+    this.pendingWelcome = z.id;
   }
 
   arrive(first = false): void {
@@ -807,7 +811,9 @@ class Game {
     this.showPrompt(l);
     this.setTarget(l);
     this.markNextEgg();
-    const lines = newZone ? [`vo_zone_${z.id}`, `vo_press_${l.toLowerCase()}`] : [`vo_press_${l.toLowerCase()}`];
+    const welcome = newZone || this.pendingWelcome === z.id;
+    this.pendingWelcome = '';
+    const lines = welcome ? [`vo_zone_${z.id}`, `vo_press_${l.toLowerCase()}`] : [`vo_press_${l.toLowerCase()}`];
     void audio.sayAll(lines, 2);
     this.armIdle();
   }
