@@ -4,7 +4,7 @@ Every music cue, ambience loop, sound effect and voice line the game plays.
 Generated from `src/lib/dino-world/sounds.ts` by `npm run dino:lists`; edit
 that file, not this one.
 
-**Total: 354 files. Delivered: 290.** Music: 9 · Ambience: 5 · Sound effects: 58 · Interface: 9 · Voice lines: 273.
+**Total: 354 files. Delivered: 351.** Music: 9 · Ambience: 5 · Sound effects: 58 · Interface: 9 · Voice lines: 273.
 
 ## Delivery
 
@@ -136,66 +136,66 @@ Narrator: one warm, clear, slow voice. Dinosaur lines: a character voice per din
 | `vo_title` | `voice/narrator/title.mp3` | Dino Letters! Press any key to play! | Title screen, on load and every 20 s | **Delivered.** Narrator. |
 | `vo_intro` | `voice/narrator/intro.mp3` | Hi! I'm Astro. Let's find all the dinosaurs! Each one is hiding. Press its letter to say hello! | First start of the trail | **Delivered.** Narrator. |
 | `vo_welcome_back` | `voice/narrator/welcome_back.mp3` | Welcome back! Let's find more dinosaurs! | Starting with saved progress | **Delivered.** Narrator. |
-| `vo_letter_a` | `voice/letters/a.mp3` | Ay | Any press of A, and on the Dinodex | Narrator says the letter name only: "A". Clear and bright. |
-| `vo_phonics_a` | `voice/phonics/a.mp3` | ah | "Sound it out" hint for A | Narrator says the letter sound (/ah/), cleanly, no vowel tail where possible. |
-| `vo_press_a` | `voice/press/a.mp3` | Press Ay! | Prompt when the A dinosaur is hiding | Narrator: "Press A!" Cheerful invitation. |
-| `vo_find_a` | `voice/find/a.mp3` | Can you find Ay? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | Narrator, encouraging, slower. |
-| `vo_here_a` | `voice/here/a.mp3` | Ay is right here! The bouncing key! | Strong hint after several other keys | Narrator, warm and helpful, never disappointed. |
-| `vo_letter_b` | `voice/letters/b.mp3` | Bee | Any press of B, and on the Dinodex | Narrator says the letter name only: "B". Clear and bright. |
-| `vo_phonics_b` | `voice/phonics/b.mp3` | buh | "Sound it out" hint for B | Narrator says the letter sound (/buh/), cleanly, no vowel tail where possible. |
-| `vo_press_b` | `voice/press/b.mp3` | Press Bee! | Prompt when the B dinosaur is hiding | Narrator: "Press B!" Cheerful invitation. |
-| `vo_find_b` | `voice/find/b.mp3` | Can you find Bee? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | Narrator, encouraging, slower. |
-| `vo_here_b` | `voice/here/b.mp3` | Bee is right here! The bouncing key! | Strong hint after several other keys | Narrator, warm and helpful, never disappointed. |
-| `vo_letter_c` | `voice/letters/c.mp3` | See | Any press of C, and on the Dinodex | Narrator says the letter name only: "C". Clear and bright. |
-| `vo_phonics_c` | `voice/phonics/c.mp3` | kuh | "Sound it out" hint for C | Narrator says the letter sound (/kuh/), cleanly, no vowel tail where possible. |
-| `vo_press_c` | `voice/press/c.mp3` | Press See! | Prompt when the C dinosaur is hiding | Narrator: "Press C!" Cheerful invitation. |
-| `vo_find_c` | `voice/find/c.mp3` | Can you find See? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | Narrator, encouraging, slower. |
-| `vo_here_c` | `voice/here/c.mp3` | See is right here! The bouncing key! | Strong hint after several other keys | Narrator, warm and helpful, never disappointed. |
-| `vo_letter_d` | `voice/letters/d.mp3` | Dee | Any press of D, and on the Dinodex | Narrator says the letter name only: "D". Clear and bright. |
-| `vo_phonics_d` | `voice/phonics/d.mp3` | duh | "Sound it out" hint for D | Narrator says the letter sound (/duh/), cleanly, no vowel tail where possible. |
-| `vo_press_d` | `voice/press/d.mp3` | Press Dee! | Prompt when the D dinosaur is hiding | Narrator: "Press D!" Cheerful invitation. |
-| `vo_find_d` | `voice/find/d.mp3` | Can you find Dee? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | Narrator, encouraging, slower. |
-| `vo_here_d` | `voice/here/d.mp3` | Dee is right here! The bouncing key! | Strong hint after several other keys | Narrator, warm and helpful, never disappointed. |
-| `vo_letter_e` | `voice/letters/e.mp3` | Ee | Any press of E, and on the Dinodex | Narrator says the letter name only: "E". Clear and bright. |
-| `vo_phonics_e` | `voice/phonics/e.mp3` | eh | "Sound it out" hint for E | Narrator says the letter sound (/eh/), cleanly, no vowel tail where possible. |
-| `vo_press_e` | `voice/press/e.mp3` | Press Ee! | Prompt when the E dinosaur is hiding | Narrator: "Press E!" Cheerful invitation. |
-| `vo_find_e` | `voice/find/e.mp3` | Can you find Ee? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | Narrator, encouraging, slower. |
-| `vo_here_e` | `voice/here/e.mp3` | Ee is right here! The bouncing key! | Strong hint after several other keys | Narrator, warm and helpful, never disappointed. |
-| `vo_letter_f` | `voice/letters/f.mp3` | Eff | Any press of F, and on the Dinodex | Narrator says the letter name only: "F". Clear and bright. |
-| `vo_phonics_f` | `voice/phonics/f.mp3` | fff | "Sound it out" hint for F | Narrator says the letter sound (/fff/), cleanly, no vowel tail where possible. |
-| `vo_press_f` | `voice/press/f.mp3` | Press Eff! | Prompt when the F dinosaur is hiding | Narrator: "Press F!" Cheerful invitation. |
-| `vo_find_f` | `voice/find/f.mp3` | Can you find Eff? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | Narrator, encouraging, slower. |
-| `vo_here_f` | `voice/here/f.mp3` | Eff is right here! The bouncing key! | Strong hint after several other keys | Narrator, warm and helpful, never disappointed. |
-| `vo_letter_g` | `voice/letters/g.mp3` | Jee | Any press of G, and on the Dinodex | Narrator says the letter name only: "G". Clear and bright. |
-| `vo_phonics_g` | `voice/phonics/g.mp3` | guh | "Sound it out" hint for G | Narrator says the letter sound (/guh/), cleanly, no vowel tail where possible. |
-| `vo_press_g` | `voice/press/g.mp3` | Press Jee! | Prompt when the G dinosaur is hiding | Narrator: "Press G!" Cheerful invitation. |
-| `vo_find_g` | `voice/find/g.mp3` | Can you find Jee? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | Narrator, encouraging, slower. |
-| `vo_here_g` | `voice/here/g.mp3` | Jee is right here! The bouncing key! | Strong hint after several other keys | Narrator, warm and helpful, never disappointed. |
-| `vo_letter_h` | `voice/letters/h.mp3` | Aitch | Any press of H, and on the Dinodex | Narrator says the letter name only: "H". Clear and bright. |
-| `vo_phonics_h` | `voice/phonics/h.mp3` | huh | "Sound it out" hint for H | Narrator says the letter sound (/huh/), cleanly, no vowel tail where possible. |
-| `vo_press_h` | `voice/press/h.mp3` | Press Aitch! | Prompt when the H dinosaur is hiding | Narrator: "Press H!" Cheerful invitation. |
-| `vo_find_h` | `voice/find/h.mp3` | Can you find Aitch? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | Narrator, encouraging, slower. |
-| `vo_here_h` | `voice/here/h.mp3` | Aitch is right here! The bouncing key! | Strong hint after several other keys | Narrator, warm and helpful, never disappointed. |
-| `vo_letter_i` | `voice/letters/i.mp3` | Eye | Any press of I, and on the Dinodex | Narrator says the letter name only: "I". Clear and bright. |
-| `vo_phonics_i` | `voice/phonics/i.mp3` | ih | "Sound it out" hint for I | Narrator says the letter sound (/ih/), cleanly, no vowel tail where possible. |
-| `vo_press_i` | `voice/press/i.mp3` | Press Eye! | Prompt when the I dinosaur is hiding | Narrator: "Press I!" Cheerful invitation. |
-| `vo_find_i` | `voice/find/i.mp3` | Can you find Eye? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | Narrator, encouraging, slower. |
-| `vo_here_i` | `voice/here/i.mp3` | Eye is right here! The bouncing key! | Strong hint after several other keys | Narrator, warm and helpful, never disappointed. |
-| `vo_letter_j` | `voice/letters/j.mp3` | Jay | Any press of J, and on the Dinodex | Narrator says the letter name only: "J". Clear and bright. |
-| `vo_phonics_j` | `voice/phonics/j.mp3` | juh | "Sound it out" hint for J | Narrator says the letter sound (/juh/), cleanly, no vowel tail where possible. |
-| `vo_press_j` | `voice/press/j.mp3` | Press Jay! | Prompt when the J dinosaur is hiding | Narrator: "Press J!" Cheerful invitation. |
-| `vo_find_j` | `voice/find/j.mp3` | Can you find Jay? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | Narrator, encouraging, slower. |
-| `vo_here_j` | `voice/here/j.mp3` | Jay is right here! The bouncing key! | Strong hint after several other keys | Narrator, warm and helpful, never disappointed. |
-| `vo_letter_k` | `voice/letters/k.mp3` | Kay | Any press of K, and on the Dinodex | Narrator says the letter name only: "K". Clear and bright. |
-| `vo_phonics_k` | `voice/phonics/k.mp3` | kuh | "Sound it out" hint for K | Narrator says the letter sound (/kuh/), cleanly, no vowel tail where possible. |
-| `vo_press_k` | `voice/press/k.mp3` | Press Kay! | Prompt when the K dinosaur is hiding | Narrator: "Press K!" Cheerful invitation. |
-| `vo_find_k` | `voice/find/k.mp3` | Can you find Kay? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | Narrator, encouraging, slower. |
-| `vo_here_k` | `voice/here/k.mp3` | Kay is right here! The bouncing key! | Strong hint after several other keys | Narrator, warm and helpful, never disappointed. |
-| `vo_letter_l` | `voice/letters/l.mp3` | Ell | Any press of L, and on the Dinodex | Narrator says the letter name only: "L". Clear and bright. |
-| `vo_phonics_l` | `voice/phonics/l.mp3` | lll | "Sound it out" hint for L | Narrator says the letter sound (/lll/), cleanly, no vowel tail where possible. |
-| `vo_press_l` | `voice/press/l.mp3` | Press Ell! | Prompt when the L dinosaur is hiding | Narrator: "Press L!" Cheerful invitation. |
-| `vo_find_l` | `voice/find/l.mp3` | Can you find Ell? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | Narrator, encouraging, slower. |
-| `vo_here_l` | `voice/here/l.mp3` | Ell is right here! The bouncing key! | Strong hint after several other keys | Narrator, warm and helpful, never disappointed. |
+| `vo_letter_a` | `voice/letters/a.mp3` | Ay | Any press of A, and on the Dinodex | **Delivered.** Narrator says the letter name only: "A". Clear and bright. |
+| `vo_phonics_a` | `voice/phonics/a.mp3` | ah | "Sound it out" hint for A | **Delivered.** Narrator says the letter sound (/ah/), cleanly, no vowel tail where possible. |
+| `vo_press_a` | `voice/press/a.mp3` | Press Ay! | Prompt when the A dinosaur is hiding | **Delivered.** Narrator: "Press A!" Cheerful invitation. |
+| `vo_find_a` | `voice/find/a.mp3` | Can you find Ay? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | **Delivered.** Narrator, encouraging, slower. |
+| `vo_here_a` | `voice/here/a.mp3` | Ay is right here! The bouncing key! | Strong hint after several other keys | **Delivered.** Narrator, warm and helpful, never disappointed. |
+| `vo_letter_b` | `voice/letters/b.mp3` | Bee | Any press of B, and on the Dinodex | **Delivered.** Narrator says the letter name only: "B". Clear and bright. |
+| `vo_phonics_b` | `voice/phonics/b.mp3` | buh | "Sound it out" hint for B | **Delivered.** Narrator says the letter sound (/buh/), cleanly, no vowel tail where possible. |
+| `vo_press_b` | `voice/press/b.mp3` | Press Bee! | Prompt when the B dinosaur is hiding | **Delivered.** Narrator: "Press B!" Cheerful invitation. |
+| `vo_find_b` | `voice/find/b.mp3` | Can you find Bee? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | **Delivered.** Narrator, encouraging, slower. |
+| `vo_here_b` | `voice/here/b.mp3` | Bee is right here! The bouncing key! | Strong hint after several other keys | **Delivered.** Narrator, warm and helpful, never disappointed. |
+| `vo_letter_c` | `voice/letters/c.mp3` | See | Any press of C, and on the Dinodex | **Delivered.** Narrator says the letter name only: "C". Clear and bright. |
+| `vo_phonics_c` | `voice/phonics/c.mp3` | kuh | "Sound it out" hint for C | **Delivered.** Narrator says the letter sound (/kuh/), cleanly, no vowel tail where possible. |
+| `vo_press_c` | `voice/press/c.mp3` | Press See! | Prompt when the C dinosaur is hiding | **Delivered.** Narrator: "Press C!" Cheerful invitation. |
+| `vo_find_c` | `voice/find/c.mp3` | Can you find See? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | **Delivered.** Narrator, encouraging, slower. |
+| `vo_here_c` | `voice/here/c.mp3` | See is right here! The bouncing key! | Strong hint after several other keys | **Delivered.** Narrator, warm and helpful, never disappointed. |
+| `vo_letter_d` | `voice/letters/d.mp3` | Dee | Any press of D, and on the Dinodex | **Delivered.** Narrator says the letter name only: "D". Clear and bright. |
+| `vo_phonics_d` | `voice/phonics/d.mp3` | duh | "Sound it out" hint for D | **Delivered.** Narrator says the letter sound (/duh/), cleanly, no vowel tail where possible. |
+| `vo_press_d` | `voice/press/d.mp3` | Press Dee! | Prompt when the D dinosaur is hiding | **Delivered.** Narrator: "Press D!" Cheerful invitation. |
+| `vo_find_d` | `voice/find/d.mp3` | Can you find Dee? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | **Delivered.** Narrator, encouraging, slower. |
+| `vo_here_d` | `voice/here/d.mp3` | Dee is right here! The bouncing key! | Strong hint after several other keys | **Delivered.** Narrator, warm and helpful, never disappointed. |
+| `vo_letter_e` | `voice/letters/e.mp3` | Ee | Any press of E, and on the Dinodex | **Delivered.** Narrator says the letter name only: "E". Clear and bright. |
+| `vo_phonics_e` | `voice/phonics/e.mp3` | eh | "Sound it out" hint for E | **Delivered.** Narrator says the letter sound (/eh/), cleanly, no vowel tail where possible. |
+| `vo_press_e` | `voice/press/e.mp3` | Press Ee! | Prompt when the E dinosaur is hiding | **Delivered.** Narrator: "Press E!" Cheerful invitation. |
+| `vo_find_e` | `voice/find/e.mp3` | Can you find Ee? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | **Delivered.** Narrator, encouraging, slower. |
+| `vo_here_e` | `voice/here/e.mp3` | Ee is right here! The bouncing key! | Strong hint after several other keys | **Delivered.** Narrator, warm and helpful, never disappointed. |
+| `vo_letter_f` | `voice/letters/f.mp3` | Eff | Any press of F, and on the Dinodex | **Delivered.** Narrator says the letter name only: "F". Clear and bright. |
+| `vo_phonics_f` | `voice/phonics/f.mp3` | fff | "Sound it out" hint for F | **Delivered.** Narrator says the letter sound (/fff/), cleanly, no vowel tail where possible. |
+| `vo_press_f` | `voice/press/f.mp3` | Press Eff! | Prompt when the F dinosaur is hiding | **Delivered.** Narrator: "Press F!" Cheerful invitation. |
+| `vo_find_f` | `voice/find/f.mp3` | Can you find Eff? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | **Delivered.** Narrator, encouraging, slower. |
+| `vo_here_f` | `voice/here/f.mp3` | Eff is right here! The bouncing key! | Strong hint after several other keys | **Delivered.** Narrator, warm and helpful, never disappointed. |
+| `vo_letter_g` | `voice/letters/g.mp3` | Jee | Any press of G, and on the Dinodex | **Delivered.** Narrator says the letter name only: "G". Clear and bright. |
+| `vo_phonics_g` | `voice/phonics/g.mp3` | guh | "Sound it out" hint for G | **Delivered.** Narrator says the letter sound (/guh/), cleanly, no vowel tail where possible. |
+| `vo_press_g` | `voice/press/g.mp3` | Press Jee! | Prompt when the G dinosaur is hiding | **Delivered.** Narrator: "Press G!" Cheerful invitation. |
+| `vo_find_g` | `voice/find/g.mp3` | Can you find Jee? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | **Delivered.** Narrator, encouraging, slower. |
+| `vo_here_g` | `voice/here/g.mp3` | Jee is right here! The bouncing key! | Strong hint after several other keys | **Delivered.** Narrator, warm and helpful, never disappointed. |
+| `vo_letter_h` | `voice/letters/h.mp3` | Aitch | Any press of H, and on the Dinodex | **Delivered.** Narrator says the letter name only: "H". Clear and bright. |
+| `vo_phonics_h` | `voice/phonics/h.mp3` | huh | "Sound it out" hint for H | **Delivered.** Narrator says the letter sound (/huh/), cleanly, no vowel tail where possible. |
+| `vo_press_h` | `voice/press/h.mp3` | Press Aitch! | Prompt when the H dinosaur is hiding | **Delivered.** Narrator: "Press H!" Cheerful invitation. |
+| `vo_find_h` | `voice/find/h.mp3` | Can you find Aitch? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | **Delivered.** Narrator, encouraging, slower. |
+| `vo_here_h` | `voice/here/h.mp3` | Aitch is right here! The bouncing key! | Strong hint after several other keys | **Delivered.** Narrator, warm and helpful, never disappointed. |
+| `vo_letter_i` | `voice/letters/i.mp3` | Eye | Any press of I, and on the Dinodex | **Delivered.** Narrator says the letter name only: "I". Clear and bright. |
+| `vo_phonics_i` | `voice/phonics/i.mp3` | ih | "Sound it out" hint for I | **Delivered.** Narrator says the letter sound (/ih/), cleanly, no vowel tail where possible. |
+| `vo_press_i` | `voice/press/i.mp3` | Press Eye! | Prompt when the I dinosaur is hiding | **Delivered.** Narrator: "Press I!" Cheerful invitation. |
+| `vo_find_i` | `voice/find/i.mp3` | Can you find Eye? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | **Delivered.** Narrator, encouraging, slower. |
+| `vo_here_i` | `voice/here/i.mp3` | Eye is right here! The bouncing key! | Strong hint after several other keys | **Delivered.** Narrator, warm and helpful, never disappointed. |
+| `vo_letter_j` | `voice/letters/j.mp3` | Jay | Any press of J, and on the Dinodex | **Delivered.** Narrator says the letter name only: "J". Clear and bright. |
+| `vo_phonics_j` | `voice/phonics/j.mp3` | juh | "Sound it out" hint for J | **Delivered.** Narrator says the letter sound (/juh/), cleanly, no vowel tail where possible. |
+| `vo_press_j` | `voice/press/j.mp3` | Press Jay! | Prompt when the J dinosaur is hiding | **Delivered.** Narrator: "Press J!" Cheerful invitation. |
+| `vo_find_j` | `voice/find/j.mp3` | Can you find Jay? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | **Delivered.** Narrator, encouraging, slower. |
+| `vo_here_j` | `voice/here/j.mp3` | Jay is right here! The bouncing key! | Strong hint after several other keys | **Delivered.** Narrator, warm and helpful, never disappointed. |
+| `vo_letter_k` | `voice/letters/k.mp3` | Kay | Any press of K, and on the Dinodex | **Delivered.** Narrator says the letter name only: "K". Clear and bright. |
+| `vo_phonics_k` | `voice/phonics/k.mp3` | kuh | "Sound it out" hint for K | **Delivered.** Narrator says the letter sound (/kuh/), cleanly, no vowel tail where possible. |
+| `vo_press_k` | `voice/press/k.mp3` | Press Kay! | Prompt when the K dinosaur is hiding | **Delivered.** Narrator: "Press K!" Cheerful invitation. |
+| `vo_find_k` | `voice/find/k.mp3` | Can you find Kay? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | **Delivered.** Narrator, encouraging, slower. |
+| `vo_here_k` | `voice/here/k.mp3` | Kay is right here! The bouncing key! | Strong hint after several other keys | **Delivered.** Narrator, warm and helpful, never disappointed. |
+| `vo_letter_l` | `voice/letters/l.mp3` | Ell | Any press of L, and on the Dinodex | **Delivered.** Narrator says the letter name only: "L". Clear and bright. |
+| `vo_phonics_l` | `voice/phonics/l.mp3` | lll | "Sound it out" hint for L | **Delivered.** Narrator says the letter sound (/lll/), cleanly, no vowel tail where possible. |
+| `vo_press_l` | `voice/press/l.mp3` | Press Ell! | Prompt when the L dinosaur is hiding | **Delivered.** Narrator: "Press L!" Cheerful invitation. |
+| `vo_find_l` | `voice/find/l.mp3` | Can you find Ell? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | **Delivered.** Narrator, encouraging, slower. |
+| `vo_here_l` | `voice/here/l.mp3` | Ell is right here! The bouncing key! | Strong hint after several other keys | **Delivered.** Narrator, warm and helpful, never disappointed. |
 | `vo_letter_m` | `voice/letters/m.mp3` | Em | Any press of M, and on the Dinodex | **Delivered.** Narrator says the letter name only: "M". Clear and bright. |
 | `vo_phonics_m` | `voice/phonics/m.mp3` | mmm | "Sound it out" hint for M | **Delivered.** Narrator says the letter sound (/mmm/), cleanly, no vowel tail where possible. |
 | `vo_press_m` | `voice/press/m.mp3` | Press Em! | Prompt when the M dinosaur is hiding | **Delivered.** Narrator: "Press M!" Cheerful invitation. |
@@ -213,7 +213,7 @@ Narrator: one warm, clear, slow voice. Dinosaur lines: a character voice per din
 | `vo_here_o` | `voice/here/o.mp3` | Oh is right here! The bouncing key! | Strong hint after several other keys | **Delivered.** Narrator, warm and helpful, never disappointed. |
 | `vo_letter_p` | `voice/letters/p.mp3` | Pee | Any press of P, and on the Dinodex | **Delivered.** Narrator says the letter name only: "P". Clear and bright. |
 | `vo_phonics_p` | `voice/phonics/p.mp3` | puh | "Sound it out" hint for P | **Delivered.** Narrator says the letter sound (/puh/), cleanly, no vowel tail where possible. |
-| `vo_press_p` | `voice/press/p.mp3` | Press Pee! | Prompt when the P dinosaur is hiding | Narrator: "Press P!" Cheerful invitation. |
+| `vo_press_p` | `voice/press/p.mp3` | Press Pee! | Prompt when the P dinosaur is hiding | **Delivered.** Narrator: "Press P!" Cheerful invitation. |
 | `vo_find_p` | `voice/find/p.mp3` | Can you find Pee? Look for the glowing key! | Re-prompt after a few other keys or 8 s idle | **Delivered.** Narrator, encouraging, slower. |
 | `vo_here_p` | `voice/here/p.mp3` | Pee is right here! The bouncing key! | Strong hint after several other keys | **Delivered.** Narrator, warm and helpful, never disappointed. |
 | `vo_letter_q` | `voice/letters/q.mp3` | Cue | Any press of Q, and on the Dinodex | **Delivered.** Narrator says the letter name only: "Q". Clear and bright. |
