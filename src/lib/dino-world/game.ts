@@ -508,6 +508,7 @@ class Game {
 
   buildEggs(): void {
     this.eggs.innerHTML = '';
+    this.eggs.dataset.total = String(this.progress.order.length);
     for (const l of this.progress.order) {
       const e = document.createElement('div');
       e.className = 'egg';
@@ -516,7 +517,13 @@ class Game {
       const eggArt = has('ui_egg_slot');
       const shell = eggArt ? `<div class="egg-art" style="${cellStyle('ui_egg_slot', 1, 0)}"></div>` : eggSVG();
       const nest = eggArt ? `<div class="egg-nest" style="${cellStyle('ui_egg_slot', 0, 0)}"></div>` : '';
-      e.innerHTML = `${nest}<div class="egg-shell">${shell}</div><div class="egg-dino">${spriteOr(`dino_${d.id}_icon`, dinoSVG(d), d.name)}</div><span class="egg-letter">${this.cased(l)}</span>`;
+      // Found dinosaurs show their high-res portrait (the happy face) in a circle, ringed in their zone's colour.
+      const pid = `dino_${d.id}_portrait`;
+      const face = has(pid)
+        ? `<div class="egg-face" role="img" aria-label="${d.name}"><div style="${cellStyle(pid, 1, 0)}"></div></div>`
+        : `<div class="egg-dino">${spriteOr(`dino_${d.id}_icon`, dinoSVG(d), d.name)}</div>`;
+      e.style.setProperty('--ring', zoneFor(d.zone).groundEdge);
+      e.innerHTML = `${nest}<div class="egg-shell">${shell}</div>${face}<span class="egg-letter">${this.cased(l)}</span>`;
       if (this.progress.found.includes(l)) e.classList.add('found');
       this.eggs.appendChild(e);
     }
