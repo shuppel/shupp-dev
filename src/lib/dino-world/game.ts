@@ -35,6 +35,10 @@ const WORLD_H = 600;
 const FIRST_X = 900;
 const SPACING = 780;
 const EXPLORER_GAP = 360;
+/** Width over which one zone's ground fades into the next. */
+const GROUND_BLEND = 420;
+/** Height of the plant clusters that cover a zone seam. */
+const SEAM_H = 250;
 const WALK_SPEED = 330; // units per second
 /**
  * Rough real standing height of each dinosaur in metres, head to toe, in the pose the sheets
@@ -354,8 +358,8 @@ class Game {
       const zNow = this.zoneAt(i - 1), zNext = this.zoneAt(i);
       if (i === n || (i > 0 && zNow.id !== zNext.id)) {
         const segEnd = i === n ? end + 4000 : this.stationX(i) - SPACING / 2;
-        this.addGround(segStart, segEnd, i === 0 ? zNext : zNow);
-        if (i < n) this.addGate(segEnd);
+        this.addGround(segStart, segEnd, i === 0 ? zNext : zNow, segStart > -2000);
+        if (i < n) this.addGate(segEnd, zNow, zNext);
         segStart = segEnd;
       }
     }
@@ -446,28 +450,59 @@ class Game {
     this.walkTo = this.explorerX;
   }
 
-  addGround(from: number, to: number, z: Zone): void {
+  /**
+   * One zone's ground strip. Neighbouring strips overlap by GROUND_BLEND and the later one
+   * fades in across it, so grass turns into sand (or rock) instead of switching at a hard edge.
+   */
+  addGround(from: number, to: number, z: Zone, blendIn: boolean): void {
     const g = document.createElement('div');
     g.className = 'ground';
-    g.style.left = `${from}px`;
-    g.style.width = `${to - from}px`;
+    const left = blendIn ? from - GROUND_BLEND / 2 : from;
+    g.style.left = `${left}px`;
+    g.style.width = `${to + GROUND_BLEND / 2 - left}px`;
     const art = `${z.id}_ground`;
-    const top = meta(art)?.top;
-    if (top !== undefined) {
-      // Rocks that rise above the walking line: the art starts higher than the band.
+    const fadeIn = `linear-gradient(to right, transparent, #000 ${GROUND_BLEND}px)`;
+    if (has(art)) {
+      // Art that rises above the walking line (grass tips, rocks) starts higher than the band.
+      const top = meta(art)?.top ?? 0;
       g.style.background = 'transparent';
-      g.innerHTML = `<div class="ground-art" style="top:${(-top / (1 - top)) * 100}%;background:${url(art)} 0 0 / auto 100% repeat-x"></div>`;
-    } else g.style.background = has(art) ? `${url(art)} 0 0 / auto 100% repeat-x, ${z.ground}` : z.ground;
+      g.innerHTML = `<div class="ground-art" style="top:${(-top / (1 - top)) * 100}%;background:${url(art)} 0 0 / auto 100% repeat-x${blendIn ? `;-webkit-mask-image:${fadeIn};mask-image:${fadeIn}` : ''}"></div>`;
+    } else {
+      g.style.background = z.ground;
+      if (blendIn) g.style.maskImage = fadeIn;
+    }
     g.style.setProperty('--edge', has(art) ? 'transparent' : z.groundEdge);
     this.world.appendChild(g);
   }
 
-  addGate(x: number): void {
+  /**
+   * Where one land hands over to the next: the leaving land's right-hand foreground plants
+   * and the arriving land's left-hand ones meet over the ground blend and hide the seam.
+   */
+  addGate(x: number, from: Zone, to: Zone): void {
     const g = document.createElement('div');
-    g.className = 'gate';
-    g.style.left = `${x - 85}px`;
-    if (has('zone_gate')) g.setAttribute('style', `left:${x - 85}px;${cellStyle('zone_gate', 1)}`);
-    else g.innerHTML = gateSVG();
+    const plant = (id: string, side: 'left' | 'right') => {
+      const m = meta(id);
+      if (!m) return '';
+      const w = (SEAM_H * m.cell[0]) / m.cell[1];
+      // Each cluster leans in toward the seam and overlaps it a little.
+      const pos = side === 'right' ? `right:${-w * 0.25}px` : `left:${-w * 0.25}px`;
+      return `<div class="seam-plant" style="${pos};width:${w}px;background:${url(id)} ${side} bottom / auto 100% no-repeat"></div>`;
+    };
+    const html = plant(`${from.id}_fore_right`, 'right') + plant(`${to.id}_fore_left`, 'left');
+    if (html) {
+      g.className = 'seam';
+      g.style.left = `${x}px`;
+      g.innerHTML = html;
+    } else if (has('zone_gate')) {
+      // No foreground art for either land: fall back to the gate arch.
+      g.className = 'gate';
+      g.setAttribute('style', `left:${x - 85}px;${cellStyle('zone_gate', 1)}`);
+    } else {
+      g.className = 'gate';
+      g.style.left = `${x - 85}px`;
+      g.innerHTML = gateSVG();
+    }
     this.world.appendChild(g);
   }
 
@@ -566,6 +601,7 @@ class Game {
         audio.play('sfx_footstep_explorer');
       }
       if (p >= 1) this.walkDur = 0;
+      this.crossSeam();
     }
     const viewW = this.stage.clientWidth / this.scale;
     // Keep Astro in the left third and the next dinosaur in view.
@@ -730,6 +766,25 @@ class Game {
     return this.progress.order[this.index];
   }
 
+  /**
+   * Swap the sky, backgrounds, corners, music and banner as Astro walks over a zone seam,
+   * so the scenery always matches the ground underfoot (instead of waiting for the next stop).
+   */
+  private pendingWelcome = '';
+
+  crossSeam(): void {
+    if (this.settings.mode !== 'trail' || this.state === 'title') return;
+    const n = this.progress.order.length;
+    const i = Math.max(0, Math.min(n - 1, Math.round((this.explorerX + 120 - FIRST_X) / SPACING)));
+    const z = this.zoneAt(i);
+    if (z.id === this.zone.id) return;
+    this.setZone(z);
+    this.showBanner(z.name);
+    audio.play('sfx_zone_arrive');
+    // The narrator's "Welcome to …" still plays at the next stop, before "Press …".
+    this.pendingWelcome = z.id;
+  }
+
   arrive(first = false): void {
     const l = this.target();
     const z = this.zoneAt(this.index);
@@ -756,7 +811,9 @@ class Game {
     this.showPrompt(l);
     this.setTarget(l);
     this.markNextEgg();
-    const lines = newZone ? [`vo_zone_${z.id}`, `vo_press_${l.toLowerCase()}`] : [`vo_press_${l.toLowerCase()}`];
+    const welcome = newZone || this.pendingWelcome === z.id;
+    this.pendingWelcome = '';
+    const lines = welcome ? [`vo_zone_${z.id}`, `vo_press_${l.toLowerCase()}`] : [`vo_press_${l.toLowerCase()}`];
     void audio.sayAll(lines, 2);
     this.armIdle();
   }
