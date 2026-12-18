@@ -8,7 +8,8 @@
 // When a file is delivered, drop it at `public/dino-world/audio/<file>` and
 // add its id to RECORDED below; the game then plays the file instead.
 
-import { DINOS, LETTERS, PHONICS, LETTER_NAMES, ZONES, dinoFor } from './dinos';
+import { DINOS, LETTERS, NANDU, PHONICS, LETTER_NAMES, ZONES, dinoFor } from './dinos';
+import { ES_DINOS, ES_LETTERS, ES_LETTER_NAMES, ES_LINES, ES_ZONES, esLetterLine } from './spanish';
 
 export type SoundGroup = 'music' | 'ambience' | 'sfx' | 'ui' | 'voice';
 
@@ -40,7 +41,17 @@ const LETTER_RECORDED: Record<string, string> = { letter: 'abcdefghijklmnopqrstu
 /** Lines with a second take, played at random with the first (file name plus `_2`). */
 export const VOICE_TAKES = ['vo_fact_xenoceratops', 'vo_fact_hadrosaurus', 'vo_hello_hadrosaurus', 'vo_hello_tyrannosaurus', 'vo_phonics_o'];
 
+/** Spanish lines that are recorded, by cue id without the `es:` prefix. The narrator is done;
+ *  the dinosaurs' hello and fact lines and the hiding giggles wait for their character voices. */
+const ES_RECORDED: string[] = [
+  ...Object.keys(ES_LINES).filter((id) => !id.startsWith('vo_hiding_')),
+  ...ZONES.map((z) => `vo_zone_${z.id}`),
+  ...['letter', 'press', 'find', 'here', 'isfor'].flatMap((kind) => ES_LETTERS.map((L) => `vo_${kind}_${L.toLowerCase()}`)),
+  ...[...DINOS, NANDU].map((d) => `vo_name_${d.id}`),
+];
+
 export const RECORDED: ReadonlySet<string> = new Set<string>([
+  ...ES_RECORDED.map((id) => `es:${id}`),
   ...ISFOR_RECORDED.split('').map((l) => `vo_isfor_${l}`),
   ...DINOS.filter((d) => !FACT_MISSING.includes(d.id)).map((d) => `vo_fact_${d.id}`),
   ...DINOS.filter((d) => !HELLO_MISSING.includes(d.id)).map((d) => `vo_hello_${d.id}`),
@@ -194,6 +205,40 @@ say('vo_other_key', 'narrator/other_key', 'Boing! Try a letter key!', 'Third non
 say('vo_dinodex_open', 'narrator/dinodex_open', 'Here are your dinosaur friends!', 'Dinodex opens');
 say('vo_dinodex_empty', 'narrator/dinodex_empty', 'Your book is empty. Let\'s find some dinosaurs!', 'Dinodex opens with nothing found');
 say('vo_dinodex_locked', 'narrator/dinodex_locked', 'Still hiding! Let\'s find them on the trail.', 'Tapping a dinosaur in the Dinodex that is not found yet');
+
+// ── Spanish voice ────────────────────────────────────────────────────────
+// Every Spanish line is the twin of an English cue, with the same id after
+// `es:` and the same file under voice/es/. A cue with no twin (the Kenzo
+// giggle) plays its English recording in Spanish mode too. Ñ files are named
+// "enye" to keep file names plain ASCII.
+const ES_NOTES = 'Narrator, Latin American Spanish: the same voice as the English lines.';
+const sayEs = (id: string, file: string, text: string, when: string, notes = ES_NOTES): void =>
+  add({ id: `es:${id}`, group: 'voice', file: `voice/es/${file}.mp3`, text, when: `Spanish mode: ${when}`, notes });
+const twin = (id: string): SoundCue => {
+  const cue = cues.find((c) => c.id === id);
+  if (!cue) throw new Error(`Spanish line ${id} has no English cue`);
+  return cue;
+};
+
+for (const [id, text] of Object.entries(ES_LINES)) {
+  const en = twin(id);
+  sayEs(id, en.file.replace(/^voice\//, '').replace(/\.mp3$/, ''), text, en.when, en.notes.startsWith('Narrator') ? ES_NOTES : `${en.notes} Latin American Spanish.`);
+}
+for (const z of ZONES) sayEs(`vo_zone_${z.id}`, `narrator/zone_${z.id}`, ES_ZONES[z.id].arrive, `Arriving in ${z.name}`);
+for (const L of ES_LETTERS) {
+  const l = L.toLowerCase();
+  const file = L === 'Ñ' ? 'enye' : l;
+  const d = L === 'Ñ' ? NANDU : dinoFor(L);
+  const es = ES_DINOS[d.id];
+  sayEs(`vo_letter_${l}`, `letters/${file}`, ES_LETTER_NAMES[L], `Any press of ${L}, and on the Dinodex`, `Narrator says the Spanish letter name only: "${ES_LETTER_NAMES[L]}".`);
+  sayEs(`vo_press_${l}`, `press/${file}`, esLetterLine.press(L), `Prompt when the ${L} dinosaur is hiding`);
+  sayEs(`vo_find_${l}`, `find/${file}`, esLetterLine.find(L), 'Re-prompt after a few other keys or 8 s idle', `${ES_NOTES} Encouraging, slower.`);
+  sayEs(`vo_here_${l}`, `here/${file}`, esLetterLine.here(L), 'Strong hint after several other keys', `${ES_NOTES} Warm, never disappointed.`);
+  sayEs(`vo_isfor_${l}`, `is_for/${file}`, esLetterLine.isFor(L, es.speak), `Right key pressed for ${es.name}`, `${ES_NOTES} Big excitement.`);
+  sayEs(`vo_name_${d.id}`, `names/${d.id}`, es.speak, `Tapping ${es.name} or its Dinodex card`, `${ES_NOTES} Slowly and clearly: ${es.sayIt}.`);
+  sayEs(`vo_hello_${d.id}`, `dinos/${d.id}_hello`, `¡Hola! ¡Soy ${es.speak}!`, `${es.name} after it jumps out`, `${es.name} in the same character voice as its English lines. Size: ${d.size}.`);
+  sayEs(`vo_fact_${d.id}`, `dinos/${d.id}_fact`, es.fact, `${es.name} right after its hello`, `${es.name} in the same character voice as its English lines.`);
+}
 
 function zoneMusicNotes(id: string): string {
   switch (id) {

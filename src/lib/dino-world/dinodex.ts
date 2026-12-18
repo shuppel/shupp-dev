@@ -5,7 +5,8 @@
 
 import { dinoSVG, speakerSVG } from './art';
 import { audio } from './audio';
-import { DINOS, dinoFor, type Dino } from './dinos';
+import { dinoFor, type Dino } from './dinos';
+import { dinos, ui, words } from './language';
 import { byId } from './dom';
 import { portrait } from './portrait';
 import { has, sheetHTML } from './sheets';
@@ -16,7 +17,7 @@ import { loadList, save } from './storage';
 function holoArt(d: Dino, found: boolean): string {
   const id = `dino_${d.id}_sheet`;
   if (!has(id)) return dinoSVG(d);
-  const html = sheetHTML(id, found ? 'cheer' : 'idle', '', '', found ? d.name : '');
+  const html = sheetHTML(id, found ? 'cheer' : 'idle', '', '', found ? words(d).name : '');
   return found ? html.replace('data-anim="cheer"', 'data-anim="cheer" data-then="idle"') : html;
 }
 
@@ -97,30 +98,33 @@ export class Dinodex {
 
   /** The next or previous page, wrapping round the alphabet. */
   turn(step: number): void {
-    const i = DINOS.findIndex((d) => d.letter === this.current);
-    this.show(DINOS[(i + step + DINOS.length) % DINOS.length].letter);
+    const all = dinos();
+    const i = all.findIndex((d) => d.letter === this.current);
+    this.show(all[(i + step + all.length) % all.length].letter);
   }
 
   private render(animate: boolean): Dino {
     const l = this.current;
     const d = dinoFor(l);
+    const w = words(d);
     const found = new Set(this.found());
     const ok = found.has(l);
     const cased = this.hooks.cased(l);
     const astro = DELIVERED.astro_sheet;
-    this.page.innerHTML = `<div class="dj-letter">${l}<span> ${l.toLowerCase()}</span></div>`
+    // Ñ's tilde rises above the capitals, so its page gives it room.
+    this.page.innerHTML = `<div class="dj-letter${l === 'Ñ' ? ' tall' : ''}">${l}<span> ${l.toLowerCase()}</span></div>`
       + (ok
-        ? `<div class="dj-name">${d.name}</div><div class="dj-sayit">${d.sayIt}</div><div class="dj-fact">“${d.fact}”</div>`
-        : `<div class="dj-name">Still hiding!</div><div class="dj-fact">Find ${cased} on the trail.</div>`)
-      + `<div class="dj-row"><button type="button" class="dj-hear" aria-label="Hear it again">${speakerSVG()}</button><div class="dj-stamp${ok ? (animate ? ' in' : '') : ' locked'}">${ok ? 'FOUND' : '?'}</div></div>`
+        ? `<div class="dj-name">${w.name}</div><div class="dj-sayit">${w.sayIt}</div><div class="dj-fact">“${w.fact}”</div>`
+        : `<div class="dj-name">${ui.stillHiding()}</div><div class="dj-fact">${ui.findOnTrail(cased)}</div>`)
+      + `<div class="dj-row"><button type="button" class="dj-hear" aria-label="Hear it again">${speakerSVG()}</button><div class="dj-stamp${ok ? (animate ? ' in' : '') : ' locked'}">${ok ? ui.found() : '?'}</div></div>`
       + `<div class="dj-astro" aria-hidden="true"><div class="astro-sheet" style="background-image:url(${SPRITE_BASE}${astro})"></div></div>`;
     (this.page.querySelector('.dj-hear') as HTMLElement).addEventListener('click', () => this.show(l));
     this.holo.querySelector('.dj-dino')?.remove();
     this.holo.querySelector('.dj-hint')?.remove();
     this.holo.insertAdjacentHTML('beforeend', `<div class="dj-dino${ok ? '' : ' locked'}${animate ? ' in' : ''}">${holoArt(d, ok)}</div>${ok ? '' : '<div class="dj-hint">?</div>'}`);
-    this.dots.innerHTML = DINOS.map((x) => {
+    this.dots.innerHTML = dinos().map((x) => {
       const f = found.has(x.letter);
-      const label = f ? x.name : `${x.letter}, still hiding`;
+      const label = f ? words(x).name : `${x.letter}, still hiding`;
       return `<button type="button" class="dj-dot${f ? ' found' : ''}${x.letter === l ? ' on' : ''}" data-letter="${x.letter}" aria-label="${label}">${this.hooks.cased(x.letter)}</button>`;
     }).join('');
     return d;

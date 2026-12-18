@@ -6,6 +6,7 @@
 // until the first key press or tap, because browsers block sound before that.
 
 import { DINOS, LETTERS } from './dinos';
+import { lang } from './language';
 import { VOICE_TAKES, RECORDED, SOUND_BY_ID } from './sounds';
 
 const BASE = '/dino-world/audio/';
@@ -13,7 +14,8 @@ const BASE = '/dino-world/audio/';
 // C major pentatonic over two octaves, so any key mash sounds like music.
 const PENTA = [0, 2, 4, 7, 9];
 function noteFreq(letter: string): number {
-  const i = Math.max(0, LETTERS.indexOf(letter.toUpperCase()));
+  // Ñ rings N's note: the scale has 26 steps and Ñ sits beside N.
+  const i = Math.max(0, LETTERS.indexOf(letter.toUpperCase().replace('Ñ', 'N')));
   const step = i % 10;
   const semis = PENTA[step % 5] + 12 * Math.floor(step / 5);
   return 261.63 * Math.pow(2, semis / 12);
@@ -102,7 +104,7 @@ class DinoAudio {
     if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => this.pickVoice();
     const music = [...RECORDED].filter((id) => id.startsWith('music_'));
     const amb = [...RECORDED].filter((id) => id.startsWith('amb_'));
-    for (const id of RECORDED) if (!music.includes(id) && !amb.includes(id)) void this.load(id);
+    this.loadVoices();
     // Music and ambience files are big: the current ones first, then the rest one at a time.
     void (async () => {
       if (this.musicTrack) await this.load(this.musicTrack);
@@ -111,11 +113,32 @@ class DinoAudio {
     })();
   }
 
+  /** Effects, and the recorded lines of the language in play. Music and ambience load separately. */
+  private loadVoices(): void {
+    // Skip the lines the other language plays: Spanish twins in English, and in
+    // Spanish every English line that has a twin (recorded or spoken by the browser).
+    const unheard = (id: string): boolean => (lang() === 'es' ? SOUND_BY_ID.has(`es:${id.replace(/_2$/, '')}`) : id.startsWith('es:'));
+    for (const id of RECORDED) if (!id.startsWith('music_') && !id.startsWith('amb_') && !unheard(id)) void this.load(id);
+  }
+
+  /** Call after the language changes: its recordings load and the speech placeholder changes voice. */
+  languageChanged(): void {
+    this.pickVoice();
+    if (this.ctx) this.loadVoices();
+  }
+
   private pickVoice(): void {
     if (!('speechSynthesis' in window)) return;
-    const voices = speechSynthesis.getVoices().filter((v) => v.lang.startsWith('en'));
+    const voices = speechSynthesis.getVoices();
+    if (lang() === 'es') {
+      // Latin American first (Mexico, the US, the region code 419), then any Spanish.
+      const es = voices.filter((v) => v.lang.startsWith('es'));
+      this.voiceName = ['es-MX', 'es-US', 'es-419'].map((l) => es.find((v) => v.lang === l)).find(Boolean) ?? es[0] ?? null;
+      return;
+    }
+    const en = voices.filter((v) => v.lang.startsWith('en'));
     const liked = ['Samantha', 'Google US English', 'Karen', 'Moira', 'Tessa', 'Microsoft Aria', 'Microsoft Jenny', 'Microsoft Zira'];
-    this.voiceName = liked.map((n) => voices.find((v) => v.name.includes(n))).find(Boolean) ?? voices[0] ?? null;
+    this.voiceName = liked.map((n) => en.find((v) => v.name.includes(n))).find(Boolean) ?? en[0] ?? null;
   }
 
   private loading = new Map<string, Promise<void>>();
@@ -204,6 +227,8 @@ class DinoAudio {
 
   /** `seq` is the sequence this line belongs to; a lone line starts a new one. */
   private speak(id: string, prio: Priority, seq?: number): Promise<void> {
+    // In Spanish a line plays its `es:` twin; a line with no twin (the Kenzo giggle) stays as recorded.
+    if (lang() === 'es' && SOUND_BY_ID.has(`es:${id}`)) id = `es:${id}`;
     const cue = SOUND_BY_ID.get(id);
     if (!cue) console.warn('[dino] unknown voice cue', id);
     if (!cue || !this.settings.voice) return Promise.resolve();
@@ -246,9 +271,11 @@ class DinoAudio {
       }
 
       const u = new SpeechSynthesisUtterance(text);
+      u.lang = id.startsWith('es:') ? 'es-MX' : 'en-US';
       if (this.voiceName) u.voice = this.voiceName;
-      u.rate = id.startsWith('vo_letter_') || id.startsWith('vo_phonics_') ? 0.85 : 0.92;
-      u.pitch = id.startsWith('vo_hello_') || id.startsWith('vo_fact_') || id.startsWith('vo_hiding_') ? pitchFor(id) : 1.15;
+      const base = id.replace(/^es:/, '');
+      u.rate = base.startsWith('vo_letter_') || base.startsWith('vo_phonics_') ? 0.85 : 0.92;
+      u.pitch = base.startsWith('vo_hello_') || base.startsWith('vo_fact_') || base.startsWith('vo_hiding_') ? pitchFor(base) : 1.15;
       u.onend = finish;
       u.onerror = finish;
       // Some browsers never fire onend; never let the game wait forever.

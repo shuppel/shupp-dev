@@ -9,6 +9,7 @@
 
 import { audio } from './audio';
 import type { Dino } from './dinos';
+import { words } from './language';
 import { cellStyle, has, meta } from './sheets';
 
 export type Face = 'smile' | 'talk' | 'laugh' | 'surprised' | 'unsure' | 'smug' | 'wink' | 'excited';
@@ -56,9 +57,9 @@ class PortraitPop {
     this.id = id;
 
     face.setAttribute('style', cellStyle(id, 0, 0));
-    face.setAttribute('aria-label', d.name);
+    face.setAttribute('aria-label', words(d).name);
     this.setFace(OPEN[mood]);
-    (this.name as HTMLElement).innerHTML = [...`${d.name}!`]
+    (this.name as HTMLElement).innerHTML = [...`${words(d).name}!`]
       .map((c, i) => `<span style="--i:${i}">${c}</span>`)
       .join('');
     el.classList.toggle('side', side);
