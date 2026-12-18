@@ -33,6 +33,18 @@ const TAKES: Record<string, string[]> = {
   ...Object.fromEntries(VOICE_TAKES.map((id) => [id, [id, `${id}_2`]])),
 };
 
+/** Short cues that must answer a key press at once: decoded at the start and kept. */
+const resident = (id: string): boolean => id.startsWith('sfx_') || id.startsWith('ui_') || id.startsWith('vo_letter_');
+
+/**
+ * Decoded audio is about ten times its MP3 (a minute of stereo music is near 20 MB),
+ * and phones close tabs that hold too much. Every other sound loads when first
+ * used and shares this budget; the least recently played are dropped first.
+ */
+const DECODED_BUDGET = 32 * 2 ** 20;
+
+const bytesOf = (buf: AudioBuffer): number => buf.length * buf.numberOfChannels * 4;
+
 type Priority = 0 | 1 | 2 | 3; // 0 chatter, 1 letter, 2 prompt, 3 must-say
 
 class DinoAudio {
@@ -56,6 +68,8 @@ class DinoAudio {
   private speakingPrio = -1;
   /** Bumped whenever new speech takes over, so older sequences stop. */
   private seq = 0;
+  /** Bumped when speech stops or a new sequence starts, so lines still loading are dropped. */
+  private hush = 0;
   /** Bumped for every line spoken, so a cut line can tell it is no longer current. */
   private lineId = 0;
   private voiceName: SpeechSynthesisVoice | null = null;
@@ -100,15 +114,9 @@ class DinoAudio {
     this.ambGain.connect(this.bed);
     this.pickVoice();
     if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => this.pickVoice();
-    const music = [...RECORDED].filter((id) => id.startsWith('music_'));
-    const amb = [...RECORDED].filter((id) => id.startsWith('amb_'));
-    for (const id of RECORDED) if (!music.includes(id) && !amb.includes(id)) void this.load(id);
-    // Music and ambience files are big: the current ones first, then the rest one at a time.
-    void (async () => {
-      if (this.musicTrack) await this.load(this.musicTrack);
-      if (this.ambTrack) await this.load(this.ambTrack);
-      for (const id of [...music, ...amb]) await this.load(id);
-    })();
+    for (const id of RECORDED) if (resident(id)) void this.load(id);
+    if (this.musicTrack) void this.load(this.musicTrack);
+    if (this.ambTrack) void this.load(this.ambTrack);
   }
 
   private pickVoice(): void {
@@ -119,6 +127,8 @@ class DinoAudio {
   }
 
   private loading = new Map<string, Promise<void>>();
+  /** Recordings that failed to load: their placeholders play instead. */
+  private missing = new Set<string>();
 
   private load(id: string): Promise<void> {
     const cue = SOUND_BY_ID.get(id);
@@ -129,17 +139,52 @@ class DinoAudio {
     const p = (async () => {
       try {
         const res = await fetch(BASE + cue.file);
-        if (!res.ok) return;
+        if (!res.ok) return void this.missing.add(id);
         this.buffers.set(id, await ctx.decodeAudioData(await res.arrayBuffer()));
+        this.trim();
         // A track that was asked for before it arrived starts now, in place of the synth.
         if (id === this.musicTrack && !this.recordedLoop) this.refreshMusic();
         if (id === this.ambTrack && !this.ambLoop) this.refreshAmbience();
       } catch {
-        /* missing file: the placeholder plays instead */
+        this.missing.add(id);
       }
     })();
     this.loading.set(id, p);
     return p;
+  }
+
+  /** A decoded sound, marked as just used so the budget drops others first. */
+  private buffer(id: string): AudioBuffer | undefined {
+    const buf = this.buffers.get(id);
+    if (buf) {
+      this.buffers.delete(id);
+      this.buffers.set(id, buf);
+    }
+    return buf;
+  }
+
+  /** Drop the least recently used sounds until the rest fit the budget. The tracks playing now stay. */
+  private trim(): void {
+    const droppable = [...this.buffers].filter(([id]) => !resident(id) && id !== this.musicTrack && id !== this.ambTrack);
+    let bytes = droppable.reduce((sum, [, buf]) => sum + bytesOf(buf), 0);
+    for (const [id, buf] of droppable) {
+      if (bytes <= DECODED_BUDGET) return;
+      // A sound still playing keeps its own copy until it ends.
+      this.buffers.delete(id);
+      this.loading.delete(id);
+      bytes -= bytesOf(buf);
+    }
+  }
+
+  /** True when a sound has a recording that isn't decoded yet but can be. */
+  private waiting(id: string): boolean {
+    return RECORDED.has(id) && !this.buffers.has(id) && !this.missing.has(id);
+  }
+
+  /** One of a cue's recorded takes, at random. */
+  private take(id: string): string {
+    const takes = TAKES[id]?.filter((t) => RECORDED.has(t));
+    return takes?.length ? takes[Math.floor(Math.random() * takes.length)] : id;
   }
 
   /** Where an MP3 loop really starts and ends: skips the encoder's silent padding so it loops without a gap. */
@@ -155,7 +200,7 @@ class DinoAudio {
   }
 
   private playBuffer(id: string, gain = 1, loop = false, dest?: AudioNode): AudioBufferSourceNode | null {
-    const buf = this.buffers.get(id);
+    const buf = this.buffer(id);
     if (!buf || !this.ctx || !this.master) return null;
     const src = this.ctx.createBufferSource();
     src.buffer = buf;
@@ -186,7 +231,8 @@ class DinoAudio {
     // A one-shot music cue (the celebration) follows the music switch, not the effects one.
     const isMusic = id.startsWith('music_');
     if (isMusic ? !this.settings.music : !this.settings.sound) return;
-    if (isMusic && RECORDED.has(id) && !this.buffers.has(id)) void this.load(id);
+    // The celebration track loads on first use and plays when it arrives.
+    if (isMusic && this.waiting(id)) return void this.load(id).then(() => this.play(id));
     const src = this.playBuffer(id, isMusic ? 0.6 : 1, false, isMusic ? (this.musicGain ?? undefined) : undefined);
     if (src) {
       this.held.set(id, src);
@@ -203,15 +249,25 @@ class DinoAudio {
   }
 
   /** `seq` is the sequence this line belongs to; a lone line starts a new one. */
-  private speak(id: string, prio: Priority, seq?: number): Promise<void> {
+  private async speak(id: string, prio: Priority, seq?: number): Promise<void> {
     const cue = SOUND_BY_ID.get(id);
     if (!cue) console.warn('[dino] unknown voice cue', id);
-    if (!cue || !this.settings.voice) return Promise.resolve();
-    const takes = TAKES[id]?.filter((t) => this.buffers.has(t));
-    const buf = this.buffers.get(takes?.length ? takes[Math.floor(Math.random() * takes.length)] : id);
-    const text = cue.text;
+    if (!cue || !this.settings.voice) return;
+    const take = this.take(id);
+    if (this.ctx && this.waiting(take)) {
+      // Voice loads on first use. If speech was stopped or a new sequence began meanwhile, stay quiet.
+      const hush = this.hush;
+      await this.load(take);
+      if (this.hush !== hush) return;
+    }
+    return this.utter(id, take, cue.text, prio, seq);
+  }
+
+  /** Play a line now: the recording when there is one, else the browser's voice. */
+  private utter(id: string, take: string, text: string | undefined, prio: Priority, seq?: number): Promise<void> {
+    const recorded = this.buffers.has(take);
     const synthOk = 'speechSynthesis' in window && text !== undefined && text !== '';
-    if (!buf && !synthOk) return Promise.resolve();
+    if (!recorded && !synthOk) return Promise.resolve();
     // Recorded and synthesized lines share one voice: a lower priority line
     // never talks over a higher one, and taking over ends the running sequence.
     if (this.speaking && prio < this.speakingPrio) return Promise.resolve();
@@ -234,8 +290,8 @@ class DinoAudio {
         resolve();
       };
 
-      if (buf) {
-        const src = this.playBuffer(id, 1, false, this.voiceBus ?? undefined);
+      if (recorded) {
+        const src = this.playBuffer(take, 1, false, this.voiceBus ?? undefined);
         if (!src) return finish();
         this.voiceLine = src;
         src.onended = () => {
@@ -260,6 +316,7 @@ class DinoAudio {
   /** Say several lines in a row (each waits for the one before). */
   async sayAll(ids: string[], prio: Priority = 3): Promise<void> {
     const seq = ++this.seq;
+    this.hush++;
     for (const id of ids) {
       if (seq !== this.seq) return; // superseded by a newer line: stop here
       await this.speak(id, prio, seq);
@@ -272,6 +329,7 @@ class DinoAudio {
     this.speakingPrio = -1;
     this.lineId++;
     this.seq++;
+    this.hush++;
   }
 
   /** Drop music, ambience and effects about 9 dB while a line plays, so the narrator sits on top. */
@@ -308,7 +366,8 @@ class DinoAudio {
       this.musicTimer = null;
     }
     if (!id || !this.ctx || !this.settings.music) return;
-    if (RECORDED.has(id) && !this.buffers.has(id)) void this.load(id);
+    // A track not loaded yet starts when it arrives (see load); the synth stands in only for missing files.
+    if (this.waiting(id)) return void this.load(id);
     const rec = this.playBuffer(id, 0, true, this.musicGain ?? undefined);
     if (rec) {
       // Crossfade: the old track fades out while this one fades in.

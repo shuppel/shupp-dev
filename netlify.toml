@@ -44,3 +44,10 @@
   for = "/atlas/assets/*"
   [headers.values]
     Cache-Control = "public, max-age=3600, stale-while-revalidate=86400"
+
+# Dino Letters sounds and art aren't versioned either: same rule, so a returning
+# player reuses them instead of re-checking hundreds of files.
+[[headers]]
+  for = "/dino-world/*"
+  [headers.values]
+    Cache-Control = "public, max-age=3600, stale-while-revalidate=86400"
