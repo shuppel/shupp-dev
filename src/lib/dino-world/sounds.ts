@@ -41,13 +41,12 @@ const LETTER_RECORDED: Record<string, string> = { letter: 'abcdefghijklmnopqrstu
 /** Lines with a second take, played at random with the first (file name plus `_2`). */
 export const VOICE_TAKES = ['vo_fact_xenoceratops', 'vo_fact_hadrosaurus', 'vo_hello_hadrosaurus', 'vo_hello_tyrannosaurus', 'vo_phonics_o'];
 
-/** Spanish lines that are recorded, by cue id without the `es:` prefix. The narrator is done;
- *  the dinosaurs' hello and fact lines and the hiding giggles wait for their character voices. */
+/** Spanish lines that are recorded, by cue id without the `es:` prefix: every Spanish twin. */
 const ES_RECORDED: string[] = [
-  ...Object.keys(ES_LINES).filter((id) => !id.startsWith('vo_hiding_')),
+  ...Object.keys(ES_LINES),
   ...ZONES.map((z) => `vo_zone_${z.id}`),
   ...['letter', 'press', 'find', 'here', 'isfor'].flatMap((kind) => ES_LETTERS.map((L) => `vo_${kind}_${L.toLowerCase()}`)),
-  ...[...DINOS, NANDU].map((d) => `vo_name_${d.id}`),
+  ...['name', 'hello', 'fact'].flatMap((kind) => [...DINOS, NANDU].map((d) => `vo_${kind}_${d.id}`)),
 ];
 
 export const RECORDED: ReadonlySet<string> = new Set<string>([
