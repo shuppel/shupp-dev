@@ -284,7 +284,8 @@ class DinoAudio {
       u.lang = id.startsWith('es:') ? 'es-MX' : 'en-US';
       if (this.voiceName) u.voice = this.voiceName;
       const base = id.replace(/^es:/, '');
-      u.rate = base.startsWith('vo_letter_') || base.startsWith('vo_phonics_') ? 0.85 : 0.92;
+      // Spanish is a second language for most players: it goes a little slower, like the recordings.
+      u.rate = (base.startsWith('vo_letter_') || base.startsWith('vo_phonics_') ? 0.85 : 0.92) * (id.startsWith('es:') ? 0.85 : 1);
       u.pitch = base.startsWith('vo_hello_') || base.startsWith('vo_fact_') || base.startsWith('vo_hiding_') ? pitchFor(base) : 1.15;
       u.onend = finish;
       u.onerror = finish;
