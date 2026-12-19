@@ -87,6 +87,11 @@ const description =
           <h2>For grown-ups</h2>
           <p class="grown-lede">Dino Letters teaches where the letters live on a real keyboard. Every key press is answered kindly; there is no way to fail, no timer and no score.</p>
           <fieldset>
+            <legend>Language</legend>
+            <label><input type="radio" name="lang" value="en" /> English</label>
+            <label><input type="radio" name="lang" value="es" /> Español (Latinoamérica): adds Ñ, which lives on the ; key. Put an Ñ sticker on that key so the keyboard matches the screen.</label>
+          </fieldset>
+          <fieldset>
             <legend>Game</legend>
             <label><input type="radio" name="mode" value="trail" /><span class="mode-icon m0" aria-hidden="true"></span> Trail: A to Z in order</label>
             <label><input type="radio" name="mode" value="mixed" /><span class="mode-icon m1" aria-hidden="true"></span> Mixed up: random order</label>
@@ -101,7 +106,7 @@ const description =
           </fieldset>
           <fieldset>
             <legend>Letters in play</legend>
-            <label class="wide">Only these letters (blank means all 26), for example a child's name:
+            <label class="wide">Only these letters (blank means all of them), for example a child's name:
               <input type="text" name="letters" autocomplete="off" spellcheck="false" placeholder="e.g. MAYA" />
             </label>
           </fieldset>
@@ -304,6 +309,7 @@ const description =
     .kb { flex: 0 0 auto; height: var(--kb-h); overflow: hidden; background: linear-gradient(var(--kb-bg), var(--kb-edge)); border-top: 6px solid #8a6a44; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--kw) * .1); padding: 8px 8px max(8px, env(safe-area-inset-bottom)); position: relative; z-index: 3; }
     .kb-row { display: flex; gap: calc(var(--kw) * .1); }
     .key { position: relative; width: var(--kw); height: var(--kw); border: 0; border-radius: calc(var(--kw) * .2); background: var(--key-bg, var(--key)); box-shadow: 0 calc(var(--kw) * .08) 0 var(--key-shadow, var(--key-edge)); font-size: calc(var(--kw) * .56); font-weight: 700; line-height: 1; padding: calc(var(--kw) * .1) 0 0; color: var(--ink); transition: transform .08s, box-shadow .08s, background .2s; touch-action: none; }
+    .key .also { position: absolute; right: 8%; bottom: 10%; min-width: 1.1em; padding: .1em .15em; border-radius: .25em; background: rgba(43, 43, 58, .12); font: 800 .42em/1 system-ui, sans-serif; color: var(--ink); }
     .key.bump::after { content: ''; position: absolute; left: 35%; right: 35%; bottom: 14%; height: 4px; border-radius: 2px; background: rgba(0,0,0,.25); }
     .key.down { transform: translateY(calc(var(--kw) * .07)); box-shadow: 0 calc(var(--kw) * .01) 0 var(--key-edge); }
     .key.target { --key-bg: var(--target); --key-shadow: var(--target-edge); z-index: 2; animation: glow 1.4s ease-in-out infinite; }
@@ -346,6 +352,7 @@ const description =
     .dj-page { position: relative; flex: 1; overflow: hidden; border-radius: 14px; padding: 18px 20px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 4px; color: #3e2f22;
       background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48.5' viewBox='0 0 28 48.5'%3E%3Cpath d='M14 0l14 8.08v16.17L14 32.33 0 24.25V8.08z M14 32.33v16.17' fill='none' stroke='%23a07b4a' stroke-opacity='.14' stroke-width='1'/%3E%3C/svg%3E"), radial-gradient(ellipse at 50% 40%, #fbf0d4, #ecd6a4 75%, #d8b87c); box-shadow: inset 0 0 0 2px #c9a46a, inset -14px 0 24px rgba(120,80,30,.25); }
     .dj-letter { font-size: clamp(64px, 17vh, 150px); font-weight: 800; line-height: 1; padding-top: .08em; }
+    .dj-letter.tall { padding-top: .22em; font-size: clamp(56px, 15vh, 132px); }
     .dj-letter span { font-size: .66em; color: #8a6a44; }
     .dj-name { font-size: clamp(24px, 5vh, 42px); font-weight: 800; }
     .dj-sayit { color: #8a6a44; font-size: clamp(14px, 2.4vh, 18px); letter-spacing: .04em; }

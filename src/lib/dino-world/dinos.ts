@@ -79,10 +79,17 @@ export const DINOS: Dino[] = [
   { letter: 'Z', id: 'zuniceratops', name: 'Zuniceratops', speak: 'Zoo-nee-sair-ah-tops', sayIt: 'ZOO-nee-SER-ah-tops', zone: 'canyon_nest', size: 'medium', body: 'ceratopsian', diet: 'plants', fact: 'I have two big horns!', color: '#e07f9f', belly: '#f6cfdc', accent: '#a84d6c' },
 ];
 
+/**
+ * Ñ's friend in Spanish mode. No dinosaur's name starts with Ñ, so the ñandú
+ * (a rhea) stands in: birds are living dinosaurs. It shares the River Delta
+ * with N and O, and uses placeholder art until its sprites are drawn.
+ */
+export const NANDU: Dino = { letter: 'Ñ', id: 'nandu', name: 'Rhea', speak: 'Ree-ah', sayIt: 'REE-ah', zone: 'river_delta', size: 'medium', body: 'raptor', diet: 'both', fact: 'I am a bird, and birds come from dinosaurs!', color: '#a99a86', belly: '#e6ddd0', accent: '#6f6252', feature: 'feathers' };
+
 export const LETTERS = DINOS.map((d) => d.letter);
 
 export function dinoFor(letter: string): Dino {
-  const d = DINOS.find((x) => x.letter === letter.toUpperCase());
+  const d = [...DINOS, NANDU].find((x) => x.letter === letter.toUpperCase());
   if (!d) throw new Error(`No dinosaur for ${letter}`);
   return d;
 }

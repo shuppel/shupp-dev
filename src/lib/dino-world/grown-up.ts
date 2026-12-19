@@ -3,11 +3,13 @@
 
 import { audio } from './audio';
 import { byId } from './dom';
+import type { Lang } from './language';
 import { loadObject, save } from './storage';
 
 export type Mode = 'trail' | 'mixed' | 'free';
 
 export interface Settings {
+  lang: Lang;
   mode: Mode;
   layout: 'qwerty' | 'abc';
   lower: boolean;
@@ -20,7 +22,7 @@ export interface Settings {
 }
 
 const SETTINGS_KEY = 'dinoLetters:settings';
-const DEFAULTS: Settings = { mode: 'trail', layout: 'qwerty', lower: false, fingers: false, letters: '', voice: true, music: true, sound: true, lock: false };
+const DEFAULTS: Settings = { lang: 'en', mode: 'trail', layout: 'qwerty', lower: false, fingers: false, letters: '', voice: true, music: true, sound: true, lock: false };
 const TOGGLES = ['lower', 'fingers', 'voice', 'music', 'sound', 'lock'] as const;
 const HOLD_MS = 1500;
 
@@ -110,6 +112,7 @@ export class GrownUpPanel {
 
   private fill(s: Settings): void {
     const f = this.form;
+    (f.querySelector(`input[name="lang"][value="${s.lang}"]`) as HTMLInputElement).checked = true;
     (f.querySelector(`input[name="mode"][value="${s.mode}"]`) as HTMLInputElement).checked = true;
     (f.querySelector(`input[name="layout"][value="${s.layout}"]`) as HTMLInputElement).checked = true;
     for (const k of TOGGLES) (f.elements.namedItem(k) as HTMLInputElement).checked = s[k];
@@ -119,11 +122,12 @@ export class GrownUpPanel {
   private read(): Settings {
     const fd = new FormData(this.form);
     return {
+      lang: (fd.get('lang') as Lang | null) ?? 'en',
       mode: (fd.get('mode') as Mode | null) ?? 'trail',
       layout: (fd.get('layout') as Settings['layout'] | null) ?? 'qwerty',
       lower: fd.has('lower'),
       fingers: fd.has('fingers'),
-      letters: String(fd.get('letters') ?? '').toUpperCase().replace(/[^A-Z]/g, ''),
+      letters: String(fd.get('letters') ?? '').toUpperCase().replace(/[^A-ZÑ]/g, ''),
       voice: fd.has('voice'),
       music: fd.has('music'),
       sound: fd.has('sound'),

@@ -9,7 +9,7 @@
 
 import { bushSVG, dinoSVG, eggSVG, farLayer, gateSVG, handSVG, nearLayer, propSVG, speakerSVG, spriteOr, stoneSVG } from './art';
 import { audio } from './audio';
-import { LETTERS, ZONES, dinoFor, zoneFor, type Dino, type Zone } from './dinos';
+import { ZONES, dinoFor, zoneFor, type Dino, type Zone } from './dinos';
 import { Dinodex } from './dinodex';
 import { byId, replay } from './dom';
 import { Effects, type Point } from './effects';
@@ -18,6 +18,7 @@ import { burst, cellStyle, dinoHTML, has, meta, play, sheetHTML, url } from './s
 import { DELIVERED, SPRITE_BASE } from './sprites';
 import { portrait } from './portrait';
 import { GrownUpPanel, loadSettings, lockScreen, type Settings } from './grown-up';
+import { alphabet, lang, setLang, words, zoneName } from './language';
 import { loadObject, save } from './storage';
 
 type State = 'title' | 'intro' | 'hiding' | 'reveal' | 'walking' | 'free' | 'party';
@@ -28,7 +29,8 @@ interface Progress {
   found: string[];
 }
 
-const PROGRESS_KEY = 'dinoLetters:progress';
+/** Each language keeps its own trail, so switching never loses a child's place. */
+const progressKey = (): string => (lang() === 'es' ? 'dinoLetters:progress:es' : 'dinoLetters:progress');
 
 // World geometry, in world units (the world is 600 units tall, scaled to fit).
 const WORLD_H = 600;
@@ -70,6 +72,9 @@ const HEAD_TOP: Record<Dino['body'], number> = { sauropod: 0.06, theropod: 0.2, 
 
 const QWERTY = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
 const ABC = ['ABCDEFGHI', 'JKLMNOPQR', 'STUVWXYZ'];
+// Spanish keyboards put Ñ where US ones have the semicolon key, so the game does too.
+const QWERTY_ES = ['QWERTYUIOP', 'ASDFGHJKLÑ', 'ZXCVBNM'];
+const ABC_ES = ['ABCDEFGHI', 'JKLMNÑOPQ', 'RSTUVWXYZ'];
 // Typing-tutor finger groups for QWERTY (left pinky … right pinky).
 const FINGER: Record<string, number> = {
   Q: 0, A: 0, Z: 0, W: 1, S: 1, X: 1, E: 2, D: 2, C: 2, R: 3, F: 3, V: 3, T: 3, G: 3, B: 3,
@@ -84,7 +89,7 @@ const CANCELLED = Symbol('cancelled');
 type Step = <T>(p: Promise<T>) => Promise<T>;
 
 const wait = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
-const hue = (letter: string): string => `hsl(${Math.round((LETTERS.indexOf(letter) * 360) / LETTERS.length)} 75% 58%)`;
+const hue = (letter: string): string => `hsl(${Math.round((alphabet().indexOf(letter) * 360) / alphabet().length)} 75% 58%)`;
 
 class Game {
   settings: Settings = loadSettings();
@@ -157,6 +162,7 @@ class Game {
 
   // ── Setup ──────────────────────────────────────────────────────────────
   init(): void {
+    setLang(this.settings.lang);
     this.applyAudioSettings();
     this.loadProgress();
     this.buildTitle();
@@ -172,12 +178,12 @@ class Game {
   }
 
   letters(): string[] {
-    const only = [...new Set(this.settings.letters.toUpperCase().replace(/[^A-Z]/g, '').split(''))];
-    return only.length ? LETTERS.filter((l) => only.includes(l)) : [...LETTERS];
+    const only = [...new Set(this.settings.letters.toUpperCase().replace(/[^A-ZÑ]/g, '').split(''))];
+    return only.length ? alphabet().filter((l) => only.includes(l)) : [...alphabet()];
   }
 
   loadProgress(): void {
-    const p = loadObject<Progress>(PROGRESS_KEY, { order: [], found: [] });
+    const p = loadObject<Progress>(progressKey(), { order: [], found: [] });
     const want = this.letters();
     const sameSet = p.order.length === want.length && want.every((l) => p.order.includes(l));
     const orderOk = this.settings.mode !== 'trail' || p.order.join('') === want.join('');
@@ -185,7 +191,7 @@ class Game {
       this.progress = p;
     } else {
       this.progress = { order: this.newOrder(), found: [] };
-      save(PROGRESS_KEY, this.progress);
+      save(progressKey(), this.progress);
     }
     this.index = this.progress.order.findIndex((l) => !this.progress.found.includes(l));
     if (this.index < 0) this.index = 0;
@@ -204,7 +210,7 @@ class Game {
   zoneAt(i: number): Zone {
     const order = this.progress.order;
     i = Math.max(0, i);
-    if (this.settings.mode === 'trail' && order.length === LETTERS.length) return zoneFor(dinoFor(order[Math.min(i, order.length - 1)]).zone);
+    if (this.settings.mode === 'trail' && order.length === alphabet().length) return zoneFor(dinoFor(order[Math.min(i, order.length - 1)]).zone);
     // Any other trail is split evenly across the zones.
     const n = Math.max(1, order.length);
     return ZONES[Math.min(ZONES.length - 1, Math.floor((Math.min(i, n - 1) * ZONES.length) / n))];
@@ -236,7 +242,7 @@ class Game {
       rot.insertAdjacentHTML('afterbegin', sheetHTML('ui_rotate_hint', 'turn', 'rotate-art'));
     }
     document.querySelectorAll<HTMLElement>('.logo span').forEach((s, i) => {
-      s.style.setProperty('--c', hue(LETTERS[(i * 5) % LETTERS.length]));
+      s.style.setProperty('--c', hue(alphabet()[(i * 5) % alphabet().length]));
       s.style.setProperty('--i', String(i));
     });
     // The title is a live Sunny Meadow scene: its layers, corners and butterfly,
@@ -264,7 +270,7 @@ class Game {
     const cap = document.querySelector('.press-cap') as HTMLElement;
     let i = 0;
     const cycle = () => {
-      cap.textContent = this.cased(LETTERS[i++ % LETTERS.length]);
+      cap.textContent = this.cased(alphabet()[i++ % alphabet().length]);
     };
     cycle();
     // Say the title line on load and every 20 s, whenever the browser already allows sound.
@@ -298,7 +304,8 @@ class Game {
   }
 
   buildKeyboard(): void {
-    const rows = this.settings.layout === 'abc' ? ABC : QWERTY;
+    const es = lang() === 'es';
+    const rows = this.settings.layout === 'abc' ? (es ? ABC_ES : ABC) : es ? QWERTY_ES : QWERTY;
     this.kb.innerHTML = '';
     this.keys.clear();
     for (const row of rows) {
@@ -312,6 +319,8 @@ class Game {
         if (this.settings.fingers && this.settings.layout === 'qwerty') k.classList.add(`f${FINGER[l]}`);
         k.dataset.letter = l;
         k.textContent = this.cased(l);
+        // Until the child's keyboard has an Ñ sticker, the ; shows which real key it is.
+        if (l === 'Ñ' && this.settings.layout === 'qwerty') k.insertAdjacentHTML('beforeend', '<small class="also">;</small>');
         k.setAttribute('aria-label', l);
         k.addEventListener('pointerdown', (e) => {
           e.preventDefault();
@@ -520,8 +529,8 @@ class Game {
       // Found dinosaurs show their high-res portrait (the happy face) in a circle, ringed in their zone's colour.
       const pid = `dino_${d.id}_portrait`;
       const face = has(pid)
-        ? `<div class="egg-face" role="img" aria-label="${d.name}"><div style="${cellStyle(pid, 1, 0)}"></div></div>`
-        : `<div class="egg-dino">${spriteOr(`dino_${d.id}_icon`, dinoSVG(d), d.name)}</div>`;
+        ? `<div class="egg-face" role="img" aria-label="${words(d).name}"><div style="${cellStyle(pid, 1, 0)}"></div></div>`
+        : `<div class="egg-dino">${spriteOr(`dino_${d.id}_icon`, dinoSVG(d), words(d).name)}</div>`;
       e.style.setProperty('--ring', zoneFor(d.zone).groundEdge);
       e.innerHTML = `${nest}<div class="egg-shell">${shell}</div>${face}<span class="egg-letter">${this.cased(l)}</span>`;
       if (this.progress.found.includes(l)) e.classList.add('found');
@@ -668,6 +677,7 @@ class Game {
   }
 
   letterOf(e: KeyboardEvent): string | null {
+    if (lang() === 'es' && (e.key === 'ñ' || e.key === 'Ñ' || e.code === 'Semicolon')) return 'Ñ';
     if (e.key && /^[a-z]$/i.test(e.key)) return e.key.toUpperCase();
     if (e.code && /^Key[A-Z]$/.test(e.code)) return e.code.slice(3);
     return null;
@@ -786,7 +796,7 @@ class Game {
     const z = this.zoneAt(i);
     if (z.id === this.zone.id) return;
     this.setZone(z);
-    this.showBanner(z.name);
+    this.showBanner(zoneName(z));
     audio.play('sfx_zone_arrive');
     // The narrator's "Welcome to …" still plays at the next stop, before "Press …".
     this.pendingWelcome = z.id;
@@ -803,7 +813,7 @@ class Game {
         audio.ambience(`amb_${z.id}`);
       }
       if (newZone) {
-        this.showBanner(z.name);
+        this.showBanner(zoneName(z));
         audio.play('sfx_zone_arrive');
       }
     }
@@ -904,7 +914,7 @@ class Game {
 
   /** What every letter press does, wherever you are. */
   keyFx(l: string): void {
-    audio.play(`sfx_note_${l.toLowerCase()}`);
+    audio.play(`sfx_note_${l.replace('Ñ', 'N').toLowerCase()}`);
     audio.play('sfx_letter_pop');
     const k = this.keys.get(l);
     if (k) {
@@ -1053,7 +1063,7 @@ class Game {
     play(this.spot(l), 'cheer', 'talk');
     portrait.show(d);
     this.progress.found.push(l);
-    save(PROGRESS_KEY, this.progress);
+    save(progressKey(), this.progress);
     this.dex.record(l);
     this.flyEgg(l, at);
     const stone = this.world.querySelector<HTMLElement>(`.stone[data-letter="${l}"]`);
@@ -1101,7 +1111,7 @@ class Game {
 
   /** A finale dinosaur: its head icon when delivered. */
   partyDino(d: Dino): string {
-    return spriteOr(`dino_${d.id}_icon`, dinoSVG(d), d.name);
+    return spriteOr(`dino_${d.id}_icon`, dinoSVG(d), words(d).name);
   }
 
   /** A title-screen dinosaur: its sheet in a box, or the placeholder. */
@@ -1111,7 +1121,7 @@ class Game {
     if (!m) return dinoSVG(d);
     // The box is 5:4; the sheet fills its height, feet on the bottom.
     const wPct = ((m.cell[0] / m.cell[1]) * 100) / 1.25;
-    return sheetHTML(id, 'idle', 'dino-sheet', `height:100%;width:${wPct}%;left:${(100 - wPct) / 2}%;bottom:${-(m.foot ?? 0) * 100}%`, d.name);
+    return sheetHTML(id, 'idle', 'dino-sheet', `height:100%;width:${wPct}%;left:${(100 - wPct) / 2}%;bottom:${-(m.foot ?? 0) * 100}%`, words(d).name);
   }
 
   /** A bigger cheer every fifth find on longer trails. */
@@ -1223,7 +1233,7 @@ class Game {
       this.explorer.classList.remove('dance');
       // Next time the trail starts over; for now, every letter calls a friend.
       this.progress = { order: this.newOrder(), found: [] };
-      save(PROGRESS_KEY, this.progress);
+      save(progressKey(), this.progress);
       this.startFree();
     });
   }
@@ -1238,19 +1248,24 @@ class Game {
   applySettings(next: Settings, restartAsked: boolean): void {
     const prev = this.settings;
     this.settings = next;
+    const newLang = prev.lang !== next.lang;
+    if (newLang) {
+      setLang(next.lang);
+      audio.languageChanged();
+    }
     this.applyAudioSettings();
     audio.refreshMusic();
     audio.refreshAmbience();
     if (restartAsked) {
       this.progress = { order: [], found: [] };
-      save(PROGRESS_KEY, this.progress);
+      save(progressKey(), this.progress);
     }
 
-    if (prev.layout !== next.layout || prev.lower !== next.lower || prev.fingers !== next.fingers) {
+    if (newLang || prev.layout !== next.layout || prev.lower !== next.lower || prev.fingers !== next.fingers) {
       this.buildKeyboard();
       this.resize();
     }
-    if (restartAsked || prev.mode !== next.mode || prev.letters !== next.letters) {
+    if (restartAsked || newLang || prev.mode !== next.mode || prev.letters !== next.letters) {
       this.restart();
       return;
     }
