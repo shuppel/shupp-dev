@@ -35,6 +35,12 @@ const TAKES: Record<string, string[]> = {
   ...Object.fromEntries(VOICE_TAKES.map((id) => [id, [id, `${id}_2`]])),
 };
 
+/** The lines heard first, on the title and at the start of a game. */
+const FIRST_HEARD = ['vo_title', 'vo_intro', 'vo_welcome_back', 'ui_start'];
+
+/** How long a recorded line may still be downloading before the browser voice stands in. */
+const LOAD_GRACE_MS = 4000;
+
 type Priority = 0 | 1 | 2 | 3; // 0 chatter, 1 letter, 2 prompt, 3 must-say
 
 class DinoAudio {
@@ -118,7 +124,9 @@ class DinoAudio {
     // Skip the lines the other language plays: Spanish twins in English, and in
     // Spanish every English line that has a twin (recorded or spoken by the browser).
     const unheard = (id: string): boolean => (lang() === 'es' ? SOUND_BY_ID.has(`es:${id.replace(/_2$/, '')}`) : id.startsWith('es:'));
-    for (const id of RECORDED) if (!id.startsWith('music_') && !id.startsWith('amb_') && !unheard(id)) void this.load(id);
+    // The opening lines go first, so they are not queued behind every other line.
+    const first = FIRST_HEARD.flatMap((id) => [`es:${id}`, id]).filter((id) => RECORDED.has(id));
+    for (const id of new Set([...first, ...RECORDED])) if (!id.startsWith('music_') && !id.startsWith('amb_') && !unheard(id)) void this.load(id);
   }
 
   /** Call after the language changes: its recordings load and the speech placeholder changes voice. */
@@ -226,7 +234,7 @@ class DinoAudio {
   }
 
   /** `seq` is the sequence this line belongs to; a lone line starts a new one. */
-  private speak(id: string, prio: Priority, seq?: number): Promise<void> {
+  private speak(id: string, prio: Priority, seq?: number, retry = false): Promise<void> {
     // In Spanish a line plays its `es:` twin; a line with no twin (the Kenzo giggle) stays as recorded.
     if (lang() === 'es' && SOUND_BY_ID.has(`es:${id}`)) id = `es:${id}`;
     const cue = SOUND_BY_ID.get(id);
@@ -234,6 +242,8 @@ class DinoAudio {
     if (!cue || !this.settings.voice) return Promise.resolve();
     const takes = TAKES[id]?.filter((t) => this.buffers.has(t));
     const buf = this.buffers.get(takes?.length ? takes[Math.floor(Math.random() * takes.length)] : id);
+    // A recorded line that has not arrived yet waits for its file, not the browser voice.
+    if (!buf && !retry && this.ctx && RECORDED.has(id)) return this.speakWhenLoaded(id, prio, seq);
     const text = cue.text;
     const synthOk = 'speechSynthesis' in window && text !== undefined && text !== '';
     if (!buf && !synthOk) return Promise.resolve();
@@ -274,7 +284,8 @@ class DinoAudio {
       u.lang = id.startsWith('es:') ? 'es-MX' : 'en-US';
       if (this.voiceName) u.voice = this.voiceName;
       const base = id.replace(/^es:/, '');
-      u.rate = base.startsWith('vo_letter_') || base.startsWith('vo_phonics_') ? 0.85 : 0.92;
+      // Spanish is a second language for most players: it goes a little slower, like the recordings.
+      u.rate = (base.startsWith('vo_letter_') || base.startsWith('vo_phonics_') ? 0.85 : 0.92) * (id.startsWith('es:') ? 0.85 : 1);
       u.pitch = base.startsWith('vo_hello_') || base.startsWith('vo_fact_') || base.startsWith('vo_hiding_') ? pitchFor(base) : 1.15;
       u.onend = finish;
       u.onerror = finish;
@@ -282,6 +293,22 @@ class DinoAudio {
       setTimeout(finish, 900 + (text ?? '').length * 110);
       speechSynthesis.speak(u);
     });
+  }
+
+  /** Lines waiting on their file. They count as speaking, so the game waits for them. */
+  private pending = 0;
+
+  private async speakWhenLoaded(id: string, prio: Priority, seq?: number): Promise<void> {
+    const asked = this.seq;
+    this.pending++;
+    try {
+      await Promise.race([this.load(id), new Promise((r) => setTimeout(r, LOAD_GRACE_MS))]);
+    } finally {
+      this.pending--;
+    }
+    // Newer speech took over while it loaded: this line has nothing left to say.
+    if (seq === undefined ? this.seq !== asked : seq !== this.seq) return;
+    return this.speak(id, prio, seq, true);
   }
 
   /** Say several lines in a row (each waits for the one before). */
@@ -321,7 +348,7 @@ class DinoAudio {
   }
 
   get speaking(): boolean {
-    return this.voiceLine !== null || ('speechSynthesis' in window && speechSynthesis.speaking);
+    return this.voiceLine !== null || this.pending > 0 || ('speechSynthesis' in window && speechSynthesis.speaking);
   }
 
   // ── Music ──────────────────────────────────────────────────────────────

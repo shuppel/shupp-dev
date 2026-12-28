@@ -41,7 +41,9 @@ const LETTER_RECORDED: Record<string, string> = { letter: 'abcdefghijklmnopqrstu
 /** Lines with a second take, played at random with the first (file name plus `_2`). */
 export const VOICE_TAKES = ['vo_fact_xenoceratops', 'vo_fact_hadrosaurus', 'vo_hello_hadrosaurus', 'vo_hello_tyrannosaurus', 'vo_phonics_o'];
 
-/** Spanish lines that are recorded, by cue id without the `es:` prefix: every Spanish twin. */
+/** Spanish lines that are recorded, by cue id without the `es:` prefix: every Spanish twin.
+ * The files play at 85% of the speed they were recorded at (ffmpeg atempo=0.85, pitch kept)
+ * for second-language listeners; slow any new take the same way. */
 const ES_RECORDED: string[] = [
   ...Object.keys(ES_LINES),
   ...ZONES.map((z) => `vo_zone_${z.id}`),
